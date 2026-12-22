@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { Plus, Pencil, Trash2, Search, Check, Tag, RefreshCw, AlertCircle, Loader2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, Search, Check, Tag, RefreshCw, AlertCircle, Loader2, X } from 'lucide-react'
 import { inventoryService, type CategoryRecord } from '../../services/inventoryService'
 import { getErrorMessage } from '../../lib/errorMessage'
 import { useSound } from '../../context/SoundContext'
 
-export const CategoryManagerView: React.FC = () => {
+export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
   const { play } = useSound()
   const [categories, setCategories] = useState<CategoryRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -142,7 +142,7 @@ export const CategoryManagerView: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-64">
+          <div className="relative flex-1 sm:w-52">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
             <input
               type="text"
@@ -160,6 +160,17 @@ export const CategoryManagerView: React.FC = () => {
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
+              title="Close"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 

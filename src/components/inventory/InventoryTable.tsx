@@ -27,6 +27,7 @@ import { BulkSetLocationModal } from './BulkSetLocationModal'
 import { formatCurrency } from '../../lib/retail'
 import { useProductStore, useAdminAuthStore } from '../../store/store'
 import { CategoryManagerView } from './CategoryManagerView'
+import { ModalPortal } from '../ModalPortal'
 import { InventoryAnalyticsView } from './InventoryAnalyticsView'
 import { AddEditProductView } from './AddEditProductView'
 import { useSound } from '../../context/SoundContext'
@@ -36,11 +37,13 @@ import { useMetalRateStore } from '../../store/metalRateStore'
 import { currentProductPrice } from '../../lib/jewelleryProduct'
 import { formatWeight, isRatedMetal, ITEM_STATUS_LABELS, metalLabel } from '../../lib/jewellery'
 
-type InventoryTab = 'stock' | 'products' | 'categories' | 'analytics'
+type InventoryTab = 'stock' | 'products' | 'analytics'
 
 export const InventoryTable: React.FC = () => {
   const role = useAdminAuthStore((state) => state.role)
   const [activeTab, setActiveTab] = useState<InventoryTab>('stock')
+  /** Manage Categories opens as a pop-up from the stock page, as in Mr.Black. */
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
   const { products: storeProducts, fetchProducts } = useProductStore()
   const rates = useMetalRateStore((state) => state.rates)
   const productById = React.useMemo(() => new Map(storeProducts.map((p) => [String(p.id), p])), [storeProducts])
@@ -247,13 +250,6 @@ export const InventoryTable: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('categories')}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${activeTab === 'categories' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000]/70 hover:bg-[var(--accent-a10)] hover:text-[#000000]'}`}
-            >
-              <Tag className="w-4 h-4" /> Categories
-            </button>
-            <button
-              type="button"
               onClick={() => setActiveTab('analytics')}
               className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${activeTab === 'analytics' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000]/70 hover:bg-[var(--accent-a10)] hover:text-[#000000]'}`}
             >
@@ -287,7 +283,7 @@ export const InventoryTable: React.FC = () => {
               </div>
               {role === 'admin' && (
                 <>
-                  <button type="button" onClick={() => setActiveTab('categories')} className="text-[10px] font-bold px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer text-[var(--accent)] bg-white border border-[var(--accent-a40)] hover:bg-[var(--accent-a10)]">
+                  <button type="button" onClick={() => setCategoriesOpen(true)} className="text-[10px] font-bold px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer text-[var(--accent)] bg-white border border-[var(--accent-a40)] hover:bg-[var(--accent-a10)]">
                     <Tag className="w-3.5 h-3.5" /> Manage Categories
                   </button>
                   <button type="button" onClick={() => { setSelectedForReceive(null); setShowReceiveModal(true) }} title="Generate & print barcodes for items" className="text-[10px] font-bold px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer text-[#000000] bg-white border border-black/10 hover:bg-[#FAFAFA]">
@@ -581,11 +577,15 @@ export const InventoryTable: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: CATEGORIES MANAGEMENT VIEW */}
-      {activeTab === 'categories' && (
-        <div className="animate-in fade-in duration-150">
-          <CategoryManagerView />
-        </div>
+      {/* Manage Categories pop-up */}
+      {categoriesOpen && (
+        <ModalPortal>
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4" onClick={() => setCategoriesOpen(false)}>
+            <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] animate-in zoom-in-95 duration-200" onClick={(e) => e.stopPropagation()}>
+              <CategoryManagerView onClose={() => setCategoriesOpen(false)} />
+            </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* TAB 4: ANALYTICS & REPORTS VIEW */}
