@@ -379,7 +379,7 @@ export const InventoryTable: React.FC = () => {
                   <thead className="border-b border-black/10 text-xs font-bold text-gray-700 bg-[#F9FAFB]">
                     <tr>
                       {role === 'admin' && (
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">
+                        <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">
                           <input
                             type="checkbox"
                             checked={filtered.length > 0 && filtered.every((item) => selectedIds.has(item.id))}
@@ -389,20 +389,20 @@ export const InventoryTable: React.FC = () => {
                           />
                         </th>
                       )}
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Item &amp; Jewellery Details</th>
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Barcode</th>
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Location</th>
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Category</th>
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Stock Level</th>
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Price / Current Value</th>
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Actions</th>
+                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Item &amp; Jewellery Details</th>
+                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Barcode</th>
+                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Location</th>
+                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Category</th>
+                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Stock Level</th>
+                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Price / Current Value</th>
+                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {filtered.map((item) => (
                       <tr key={item.id} className="hover:bg-black/[0.03] transition-colors">
                         {role === 'admin' && (
-                          <td className="p-3.5">
+                          <td className="px-3 py-3 whitespace-nowrap">
                             <input
                               type="checkbox"
                               checked={selectedIds.has(item.id)}
@@ -412,7 +412,7 @@ export const InventoryTable: React.FC = () => {
                           </td>
                         )}
                         {/* Name & Variant */}
-                        <td className="p-3.5">
+                        <td className="px-3 py-3 whitespace-nowrap">
                           <div className="font-black text-gray-900 text-xs">
                             {item.name}
                           </div>
@@ -440,7 +440,7 @@ export const InventoryTable: React.FC = () => {
                         </td>
 
                         {/* Barcode */}
-                        <td className="p-3.5">
+                        <td className="px-3 py-3 whitespace-nowrap">
                           {item.barcode ? (
                             <span className="font-mono text-xs font-bold text-gray-800 bg-gray-100 px-2 py-1 rounded-md">
                               {item.barcode}
@@ -451,19 +451,19 @@ export const InventoryTable: React.FC = () => {
                         </td>
 
                         {/* Location */}
-                        <td className="p-3.5 text-gray-600 font-semibold">
+                        <td className="px-3 py-3 whitespace-nowrap text-gray-600 font-semibold">
                           {item.location || <span className="text-gray-400 italic font-normal">—</span>}
                         </td>
 
                         {/* Category */}
-                        <td className="p-3.5 text-gray-600 font-semibold">
+                        <td className="px-3 py-3 whitespace-nowrap text-gray-600 font-semibold">
                           {item.category || 'General'}
                         </td>
 
                         {/* Stock */}
-                        <td className="p-3.5 text-center">
+                        <td className="px-3 py-3 whitespace-nowrap text-center">
                           <span
-                            className={`inline-block px-2.5 py-1 rounded-full text-xs font-black ${
+                            className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-black ${
                               item.stock <= 0
                                 ? 'bg-red-50 text-red-700 border border-red-200'
                                 : item.stock <= lowStockLimit(item.low_stock_alert)
@@ -476,10 +476,10 @@ export const InventoryTable: React.FC = () => {
                         </td>
 
                         {/* Price */}
-                        <td className="p-3.5 text-right font-black text-xs text-gray-900">
+                        <td className="px-3 py-3 whitespace-nowrap text-right font-black text-xs text-gray-900">
                           <div className="inline-flex items-center justify-end gap-1.5 group">
                             {isRatedMetal(jewelleryOf(item)?.metalType) ? (
-                              <span className="flex flex-col items-end leading-tight" title="Calculated from today's metal rate">
+                              <span className="flex flex-col items-end whitespace-nowrap leading-tight" title="Calculated from today's metal rate">
                                 {currentProductPrice(jewelleryOf(item)!, rates) == null
                                   ? <span className="text-amber-700">Rate missing</span>
                                   : formatCurrency(currentProductPrice(jewelleryOf(item)!, rates)!)}
@@ -502,8 +502,8 @@ export const InventoryTable: React.FC = () => {
                         </td>
 
                         {/* Actions */}
-                        <td className="p-3.5 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
+                        <td className="px-3 py-3 whitespace-nowrap text-right">
+                          <div className="flex flex-nowrap items-center justify-end gap-1.5">
                             {/* Adjust Stock (Admin Only) */}
                             {role === 'admin' && (
                               <button
