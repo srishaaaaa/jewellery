@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Plus, Edit2, Trash2, Search, Check, Tag, Layers, RefreshCw, AlertCircle } from 'lucide-react'
+import { Plus, Pencil, Trash2, Search, Check, Tag, RefreshCw, AlertCircle, Loader2 } from 'lucide-react'
 import { inventoryService, type CategoryRecord } from '../../services/inventoryService'
 import { getErrorMessage } from '../../lib/errorMessage'
 import { useSound } from '../../context/SoundContext'
@@ -125,39 +125,37 @@ export const CategoryManagerView: React.FC = () => {
       (c.name_ta && c.name_ta.toLowerCase().includes(search.toLowerCase()))
   )
 
+  const labelCls = 'block text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-1.5'
+  const inputCls = 'w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-[#D4AF37] rounded-lg px-3.5 py-2.5 text-sm font-semibold text-black focus:outline-none transition-colors shadow-xs'
+
   return (
-    <div className="space-y-6">
-      {/* Top Banner & Search */}
-      <div className="bg-white border border-[var(--accent-a40)] rounded-xl p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center font-black">
-            <Layers size={18} />
-          </div>
+    <div className="bg-white rounded-2xl border border-black/10 shadow-sm overflow-hidden">
+      {/* Header: same as the Mr.Black Manage Categories panel */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-black/10">
+        <div className="flex items-center gap-2">
+          <Tag className="w-5 h-5 text-shop" />
           <div>
-            <h3 className="text-sm font-black uppercase tracking-wider text-black">
-              Category Taxonomy
-            </h3>
-            <p className="text-xs text-gray-500 font-semibold">
-              Manage shop product categories and classifications ({categories.length} total)
+            <h3 className="text-base font-black text-black tracking-tight">Manage Categories</h3>
+            <p className="text-[10px] font-semibold text-black/50">
+              Create, rename or delete product categories ({categories.length} total)
             </p>
           </div>
         </div>
-
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-64">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
             <input
               type="text"
               placeholder="Search categories..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white"
+              className="w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-[#D4AF37] rounded-lg pl-9 pr-3 py-2 text-xs font-semibold text-black focus:outline-none transition-colors"
             />
           </div>
           <button
             type="button"
             onClick={loadCategories}
-            className="w-9 h-9 rounded-xl border border-gray-300 flex items-center justify-center text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+            className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
             title="Refresh"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -165,230 +163,129 @@ export const CategoryManagerView: React.FC = () => {
         </div>
       </div>
 
-      {/* Status Messages */}
-      {errorMessage && (
-        <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs font-bold flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AlertCircle size={15} />
-            <span>{errorMessage}</span>
+      <div className="p-5 space-y-4">
+        {/* Status Messages */}
+        {errorMessage && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs font-bold flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <AlertCircle size={15} />
+              <span>{errorMessage}</span>
+            </div>
+            <button onClick={() => setErrorMessage('')} className="font-black text-gray-500 cursor-pointer">✕</button>
           </div>
-          <button onClick={() => setErrorMessage('')} className="font-black text-gray-500">✕</button>
-        </div>
-      )}
-
-      {successMessage && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Check size={15} />
-            <span>{successMessage}</span>
+        )}
+        {successMessage && (
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-bold flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Check size={15} />
+              <span>{successMessage}</span>
+            </div>
+            <button onClick={() => setSuccessMessage('')} className="font-black text-gray-500 cursor-pointer">✕</button>
           </div>
-          <button onClick={() => setSuccessMessage('')} className="font-black text-gray-500">✕</button>
-        </div>
-      )}
+        )}
 
-      {/* Main 2-Column Grid: Left (Add/Edit Form) | Right (Category List) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
-        {/* Form Card */}
-        <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-black/10 pb-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
-              <Tag size={14} className="text-[var(--accent)]" />
-              {editingId ? 'Edit Category' : 'Add New Category'}
-            </h4>
-            {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="text-[11px] font-bold text-gray-500 hover:text-black hover:underline cursor-pointer"
-              >
-                Cancel Edit
-              </button>
+        {/* Add / edit category */}
+        <form onSubmit={handleSave} className={`flex flex-wrap items-end gap-2 ${editingId ? 'rounded-lg border border-[#D4AF37]/40 bg-[#FBF3DE] p-3' : ''}`}>
+          <div className="flex-1 min-w-[200px]">
+            <label className={labelCls}>{editingId ? 'Edit Category' : 'New Category'}</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g., Rings, Chains, Bangles"
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div className="w-24">
+            <label className={labelCls}>Order</label>
+            <input
+              type="number"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(parseInt(e.target.value) || 0)}
+              className={`${inputCls} font-bold`}
+            />
+          </div>
+          <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 cursor-pointer shadow-xs">
+            <input
+              type="checkbox"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+              className="accent-[#A88426] w-4 h-4 rounded cursor-pointer"
+            />
+            <span className="text-sm font-semibold text-black">Active</span>
+          </label>
+          <button
+            type="submit"
+            disabled={saving}
+            className="py-2.5 px-4 bg-[#A88426] hover:bg-[#8A6A1E] text-white rounded-lg font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : editingId ? (
+              <Check className="w-4 h-4" />
+            ) : (
+              <Plus className="w-4 h-4" />
             )}
-          </div>
+            {editingId ? 'Save' : 'Add'}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="py-2.5 px-4 text-xs font-bold text-black/70 hover:text-black bg-black/5 hover:bg-black/10 rounded-lg uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+          )}
+        </form>
 
-          <form onSubmit={handleSave} className="space-y-3.5">
-            <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700 mb-1">
-                Category Name (English) <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Linen Shirts, Sarees, Trousers"
-                value={nameEn}
-                onChange={(e) => setNameEn(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700 mb-1">
-                  Sort Order
-                </label>
-                <input
-                  type="number"
-                  value={sortOrder}
-                  onChange={(e) => setSortOrder(parseInt(e.target.value) || 0)}
-                  className="w-full h-10 px-3 rounded-xl border border-gray-300 bg-white text-xs font-black text-gray-900 outline-none focus:border-[#D4AF37]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700 mb-1">
-                  Status
-                </label>
-                <label className="flex items-center gap-2 h-10 px-3 rounded-xl border border-gray-300 bg-white cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isActive}
-                    onChange={(e) => setIsActive(e.target.checked)}
-                    className="accent-[#0A0A0A] w-4 h-4 rounded cursor-pointer"
-                  />
-                  <span className="text-xs font-bold text-gray-800">Active</span>
-                </label>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full py-2.5 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white text-xs font-black uppercase tracking-wider hover:bg-[var(--accent-dark)] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {saving ? (
-                  <>
-                    <span className="w-3.5 h-3.5 border-2 border-[var(--accent-a30)] border-t-[var(--accent)] rounded-full animate-spin inline-block" />
-                    Saving...
-                  </>
-                ) : editingId ? (
-                  <>
-                    <Check size={14} /> Update Category
-                  </>
-                ) : (
-                  <>
-                    <Plus size={14} /> Create Category
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        </div>
-
-        {/* Categories List Table */}
-        <div className="bg-white border border-black/10 rounded-xl overflow-hidden shadow-sm flex flex-col">
-          <div className="p-4 border-b border-black/10 bg-white flex items-center justify-between">
-            <h4 className="text-xs font-black uppercase tracking-wider text-gray-800">
-              All Categories ({filtered.length})
-            </h4>
-          </div>
-
+        {/* Category list */}
+        <div className="border border-black/10 rounded-lg divide-y divide-black/5">
           {filtered.length === 0 ? (
-            <div className="p-12 text-center text-gray-400 text-xs font-bold">
-              {categories.length === 0 ? 'No categories created yet.' : 'No matching categories found.'}
+            <div className="p-6 text-center text-xs font-semibold text-black/50">
+              {categories.length === 0 ? 'No categories yet. Add your first one above.' : 'No matching categories found.'}
             </div>
           ) : (
-            <>
-            <div className="md:hidden divide-y divide-gray-100">
-              {filtered.map((cat) => (
-                <div key={cat.id} className="p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-bold text-gray-900 text-xs break-words">{cat.name_en}</p>
-                      <p className="text-[11px] text-gray-500 mt-0.5 break-words">
-                        {cat.name_ta || 'No Tamil name'}
-                        {' · '}{cat.product_count ?? 0} SKUs
-                        {' · '}{cat.is_active !== false ? 'Active' : 'Inactive'}
-                      </p>
-                    </div>
-                    <div className="shrink-0 flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => startEdit(cat)}
-                        className="p-2 rounded-lg border border-black/10 text-gray-600 hover:text-black hover:bg-gray-100 transition-colors cursor-pointer"
-                        title="Edit"
-                      >
-                        <Edit2 size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(cat)}
-                        className="p-2 rounded-lg border border-black/10 text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                        title="Delete"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
+            filtered.map((cat) => (
+              <div
+                key={cat.id}
+                className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 ${editingId === cat.id ? 'bg-[#FBF3DE]' : ''}`}
+              >
+                <span className="w-8 shrink-0 text-center text-[11px] font-black text-black/40" title="Order">
+                  {cat.sort_order ?? 0}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-black truncate">{cat.name_en}</p>
+                  <p className="text-[10px] font-semibold text-black/50 truncate">
+                    {cat.name_ta ? `${cat.name_ta} · ` : ''}{cat.product_count ?? 0} {(cat.product_count ?? 0) === 1 ? 'product' : 'products'}
+                  </p>
                 </div>
-              ))}
-            </div>
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-black/10 text-[10px] font-bold uppercase tracking-widest text-gray-600 bg-[#F9FAFB]">
-                  <tr>
-                    <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Order</th>
-                    <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Category Name</th>
-                    <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Tamil Name</th>
-                    <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Products</th>
-                    <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Status</th>
-                    <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filtered.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-black/[0.03] transition-colors">
-                      <td className="p-3 text-center font-mono font-bold text-gray-400">
-                        {cat.sort_order ?? 0}
-                      </td>
-                      <td className="p-3 font-bold text-gray-900">
-                        {cat.name_en}
-                      </td>
-                      <td className="p-3 text-gray-500 font-medium">
-                        {cat.name_ta || '—'}
-                      </td>
-                      <td className="p-3 text-center">
-                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-black">
-                          {cat.product_count ?? 0} SKUs
-                        </span>
-                      </td>
-                      <td className="p-3 text-center">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest ${
-                            cat.is_active !== false
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : 'bg-gray-100 text-gray-600'
-                          }`}
-                        >
-                          {cat.is_active !== false ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                      <td className="p-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => startEdit(cat)}
-                            className="p-1.5 rounded-lg border border-black/10 text-gray-600 hover:text-black hover:bg-gray-100 transition-colors cursor-pointer"
-                            title="Edit"
-                          >
-                            <Edit2 size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(cat)}
-                            className="p-1.5 rounded-lg border border-black/10 text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                            title="Delete"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            </>
+                <span
+                  className={`shrink-0 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                    cat.is_active !== false
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-black/5 text-black/50 border border-black/10'
+                  }`}
+                >
+                  {cat.is_active !== false ? 'Active' : 'Inactive'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => startEdit(cat)}
+                  className="text-[10px] font-bold text-shop hover:text-white hover:bg-[#A88426] border border-[#D4AF37]/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                >
+                  <Pencil className="w-3 h-3" /> Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(cat)}
+                  className="text-[10px] font-bold text-[#DC2626] hover:text-white hover:bg-[#DC2626] border border-[#DC2626]/30 px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                >
+                  <Trash2 className="w-3 h-3" /> Delete
+                </button>
+              </div>
+            ))
           )}
         </div>
       </div>
