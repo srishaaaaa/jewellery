@@ -3,7 +3,7 @@ import {
   BarChart2, Trash2, Edit2, ShoppingCart, LayoutDashboard,
   Box, AlertCircle, Download, TrendingUp, TrendingDown,
   Package, Search, RefreshCw, ShieldCheck, ShieldOff, Trophy,
-  MessageCircle, Eye, FileText, X, Receipt, Wallet,
+  MessageCircle, Eye, X, Receipt, Wallet,
   QrCode, Gem, PiggyBank, Briefcase, Truck, LogOut, Menu, Boxes, Clock, History, Banknote, Tag, Settings2, Users, Cake, CheckCircle2, Percent, Info, Sparkles, Ticket,
 } from 'lucide-react'
 
@@ -76,7 +76,7 @@ import { UpiClaimWatcher } from '../components/dashboard/UpiClaimWatcher'
 import DueAlertsCenter from '../components/dashboard/DueAlertsCenter'
 import { OutstandingCreditsView } from '../components/dashboard/OutstandingCreditsView'
 import { creditService } from '../services/creditService'
-import { exportAnalyticsToExcel, exportAnalyticsToPDF } from '../services/analyticsExport'
+import { exportAnalyticsToExcel } from '../services/analyticsExport'
 import StoreSettingsView from '../components/dashboard/StoreSettingsView'
 import LowStockAlarmModal from '../components/dashboard/LowStockAlarmModal'
 import { BRAND_LOGO, BRAND_EN } from '../lib/brand'
@@ -279,7 +279,6 @@ export default function Dashboard() {
   }
 
   const [posAnalyticsTab, setPosAnalyticsTab] = useState<PosAnalyticsTab>('revenue')
-  const [exportingPdf, setExportingPdf] = useState(false)
   const [, setLoading] = useState(false)
   const [orders, setOrders] = useState<DashboardOrder[]>([])
   const [orderItems, setOrderItems] = useState<DashboardOrderItem[]>([])
@@ -1061,7 +1060,8 @@ export default function Dashboard() {
   const [editForm, setEditForm] = useState({ customer_name: '', phone: '', address: '', customer_gstin: '', customer_pan: '', reference_number: '', remarks: '' })
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState('')
-  const openEditOrder = (o: DashboardOrder) => {
+  // Edit button removed from Order History (UI request); the edit pop-up is kept for later use.
+  const _openEditOrder = (o: DashboardOrder) => {
     setEditOrder(o)
     setEditError('')
     setEditForm({
@@ -2496,35 +2496,6 @@ export default function Dashboard() {
                   <span>Export Excel</span>
                 </button>
 
-                <button
-                  type="button"
-                  disabled={exportingPdf}
-                  onClick={async () => {
-                    try {
-                      setExportingPdf(true)
-                      await exportAnalyticsToPDF({
-                        data: analytics,
-                        activeTab: posAnalyticsTab,
-                        datePreset: analyticsDatePreset,
-                        dateFrom: analyticsDateFrom,
-                        dateTo: analyticsDateTo,
-                      })
-                    } catch (err) {
-                      console.error('PDF export error:', err)
-                    } finally {
-                      setExportingPdf(false)
-                    }
-                  }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white font-black text-xs hover:bg-[var(--accent-dark)] shadow-md transition-all cursor-pointer hover:scale-[1.02] disabled:opacity-60"
-                  title="Export formatted executive PDF with chart diagrams"
-                >
-                  {exportingPdf ? (
-                    <RefreshCw size={14} className="animate-spin text-[var(--accent)]" />
-                  ) : (
-                    <FileText size={14} className="text-[var(--accent)]" />
-                  )}
-                  <span>{exportingPdf ? 'Generating PDF...' : 'Export PDF (Charts)'}</span>
-                </button>
               </div>
             </div>
 
@@ -3496,9 +3467,6 @@ export default function Dashboard() {
                           <button onClick={() => void openOrderInvoice(o, 'view')} title="View invoice" aria-label="View invoice" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}>
                             <DocIcon className="w-4 h-4" />
                           </button>
-                          <button onClick={() => openEditOrder(o)} title="Edit order details" aria-label="Edit order details" className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`}>
-                            <Edit2 className="w-4 h-4" />
-                          </button>
                         </div>
                         <div className="flex gap-2 w-full sm:flex-1">
                         {role === 'admin' ? (
@@ -3592,9 +3560,6 @@ export default function Dashboard() {
                               <button onClick={() => void openOrderInvoice(o, 'view')} title="View invoice" aria-label="View invoice" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}>
                                 <DocIcon className="w-4 h-4" />
                               </button>
-                              <button onClick={() => openEditOrder(o)} title="Edit order details" aria-label="Edit order details" className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`}>
-                                <Edit2 className="w-4 h-4" />
-                              </button>
                               <button onClick={() => setHistoryExpandedId(historyExpandedId === o.id ? null : o.id)} title="Order details" aria-label="Order details"
                                 className={`${actionBtn} ${historyExpandedId === o.id ? 'bg-[var(--accent)] text-white' : 'bg-black/5 hover:bg-black/10 text-[#000000]'}`}>
                                 <EyeIcon className="w-4 h-4" />
@@ -3613,8 +3578,8 @@ export default function Dashboard() {
                           const created = new Date(o.created_at)
                           const Info = ({ label, value }: { label: string; value: React.ReactNode }) => (
                             <div className="min-w-0">
-                              <p className="text-[10px] font-bold uppercase text-[#9BAB9A] tracking-wider mb-1">{label}</p>
-                              <p className="font-semibold text-[#000000] break-words">{value || '—'}</p>
+                              <p className="text-[10px] font-black uppercase text-black/50 tracking-wider mb-1">{label}</p>
+                              <p className="text-sm font-semibold text-[#111111] break-words">{value || '—'}</p>
                             </div>
                           )
                           const Money = ({ label, value, tone }: { label: string; value: string; tone?: string }) => (
@@ -3639,30 +3604,28 @@ export default function Dashboard() {
                                   : { label: 'Status', value: normalizeStatus(o.status).toUpperCase(), tone: normalizeStatus(o.status) === 'completed' ? 'green' as const : undefined },
                               ]}
                             >
-                              <div className="grid grid-cols-2 gap-4 text-xs rounded-xl border border-black/10 p-4">
-                                <Info label="Customer" value={o.customer_name} />
-                                <Info label="Mobile Number" value={o.phone ? formatPhoneDisplay(o.phone) : ''} />
-                                <Info label="Address" value={o.address} />
-                                <Info label="Date & Time" value={`${created.toLocaleDateString('en-IN')} • ${created.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`} />
-                                <Info label="Reference No" value={o.reference_number} />
-                                <Info label="Remarks" value={o.remarks} />
-                                <Info label="Customer GSTIN" value={o.customer_gstin} />
-                                <Info label="Customer PAN" value={o.customer_pan} />
+                              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+                                <Info label="Customer Name" value={o.customer_name} />
+                                <Info label="Contact Number" value={o.phone ? formatPhoneDisplay(o.phone) : ''} />
+                                <Info label="Bill Type" value={<span className="inline-block rounded-md bg-[#FBF3DE] px-2 py-0.5 text-xs font-black text-[#8A6A1E]">{toNumber(o.total_gst, 0) > 0 ? 'GST' : 'NON-GST'}</span>} />
                                 <Info label="Payment" value={formatPaymentMode(o.payment_mode || o.payment_method, o.split_details)} />
-                                <Info label="Bill Type" value={toNumber(o.total_gst, 0) > 0 ? 'GST Invoice' : 'Non-GST Bill'} />
-                                <Info label="Status" value={normalizeStatus(o.status).toUpperCase()} />
+                                <Info label="Date & Time" value={`${created.toLocaleDateString('en-IN')}, ${created.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`} />
+                                <Info label="Status" value={<span className={`inline-block rounded-md px-2 py-0.5 text-xs font-black ${normalizeStatus(o.status) === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black'}`}>{normalizeStatus(o.status).toUpperCase()}</span>} />
+                                {o.address && o.address !== 'POS Counter' && <Info label="Address" value={o.address} />}
+                                {o.reference_number && <Info label="Reference No" value={o.reference_number} />}
+                                {o.customer_gstin && <Info label="Customer GSTIN" value={o.customer_gstin} />}
+                                {o.customer_pan && <Info label="Customer PAN" value={o.customer_pan} />}
                                 {o.scheme_number && <Info label="Scheme" value={o.scheme_number} />}
+                                {o.remarks && <div className="col-span-2"><Info label="Remarks" value={o.remarks} /></div>}
                               </div>
 
-                              <div className="mt-4 grid grid-cols-1 gap-4 text-xs">
-                                <div className="rounded-xl border border-black/10 bg-white overflow-hidden">
-                                  <div className="grid grid-cols-[minmax(0,1fr)_70px_100px_110px] gap-3 px-4 py-2.5 border-b border-black/10 text-[10px] font-bold uppercase tracking-wider text-[#000000]">
-                                    <span>Item</span><span className="text-center">Qty</span><span className="text-right">Rate</span><span className="text-right">Amount</span>
-                                  </div>
+                              <div className="mt-5 text-sm">
+                                <p className="pb-2 border-b border-black/10 text-[11px] font-black uppercase tracking-[0.15em] text-[#111111]">Order Items</p>
+                                <div>
                                   {detailItems.length === 0 ? (
                                     <p className="px-4 py-4 text-[#000000]/60 font-semibold">No item details saved on this bill.</p>
                                   ) : detailItems.map((item, i) => (
-                                    <div key={i} className="grid grid-cols-[minmax(0,1fr)_70px_100px_110px] gap-3 px-4 py-2.5 border-b border-black/5 last:border-0">
+                                    <div key={i} className="flex items-start justify-between gap-4 py-3 border-b border-black/5">
                                       <div className="min-w-0">
                                         <p className="font-bold text-[#000000] break-words">{String(item.name)}</p>
                                         {item.jewellery && (
@@ -3674,15 +3637,16 @@ export default function Dashboard() {
                                           </p>
                                         )}
                                       </div>
-                                      <span className="text-center font-semibold">{toNumber(item.quantity, 1)}</span>
-                                      <span className="text-right font-semibold">{formatCurrency(toNumber(item.base_price, 0))}</span>
-                                      <span className="text-right font-bold">{formatCurrency(toNumber(item.line_total, 0))}</span>
+                                      <div className="shrink-0 text-right">
+                                        <p className="font-black text-[#111111]">{formatCurrency(toNumber(item.line_total, 0))}</p>
+                                        <p className="text-[10px] font-semibold text-black/50">{toNumber(item.quantity, 1)} x {formatCurrency(toNumber(item.base_price, 0))}</p>
+                                      </div>
                                     </div>
                                   ))}
                                 </div>
 
-                                <div className="rounded-xl border border-black/10 bg-white p-4 space-y-1.5 h-fit">
-                                  <Money label="Items Total" value={formatCurrency(itemsTotal)} />
+                                <div className="pt-3 space-y-1.5">
+                                  <Money label="Subtotal" value={formatCurrency(itemsTotal)} />
                                   {toNumber(o.discount_amount, 0) > 0 && <Money label={`Coupon${o.coupon_code ? ` (${o.coupon_code})` : ''}`} value={`−${formatCurrency(toNumber(o.discount_amount, 0))}`} tone="text-emerald-700" />}
                                   {toNumber(o.manual_discount_amount, 0) > 0 && <Money label="Discount" value={`−${formatCurrency(toNumber(o.manual_discount_amount, 0))}`} tone="text-emerald-700" />}
                                   {toNumber(o.scheme_discount, 0) > 0 && <Money label="Scheme Benefit" value={`−${formatCurrency(toNumber(o.scheme_discount, 0))}`} tone="text-emerald-700" />}

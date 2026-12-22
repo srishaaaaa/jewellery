@@ -6,7 +6,7 @@ export type SplitMode = typeof SPLIT_MODES[number]
 export type SplitAmounts = Partial<Record<SplitMode, string>>
 
 const LABELS: Record<string, string> = {
-  cash: 'Cash', upi: 'UPI', qr: 'UPI', gpay: 'UPI', card: 'Card', bank: 'Bank', bank_transfer: 'Bank', cheque: 'Cheque', mixed: 'Mixed', split: 'Mixed',
+  cash: 'Cash', upi: 'UPI', qr: 'UPI', gpay: 'UPI', card: 'Card', bank: 'Bank', bank_transfer: 'Bank', cheque: 'Cheque', mixed: 'Split', split: 'Split',
 }
 
 export const paymentModeLabel = (mode: string | null | undefined) => {
@@ -28,8 +28,8 @@ export function splitError(mode: PaymentMode, split: SplitAmounts, total: number
   if (mode !== 'mixed') return ''
   const sum = Math.round(splitTotal(split) * 100) / 100
   const due = Math.round(total * 100) / 100
-  if (SPLIT_MODES.filter(m => (Number(split[m]) || 0) > 0).length < 2) return 'For Mixed, enter amounts for at least two payment modes.'
-  if (sum !== due) return `Mixed amounts add up to ₹${sum.toLocaleString('en-IN')} but ₹${due.toLocaleString('en-IN')} is due.`
+  if (SPLIT_MODES.filter(m => (Number(split[m]) || 0) > 0).length < 2) return 'For Split, enter amounts for at least two payment modes.'
+  if (sum !== due) return `Split amounts add up to ₹${sum.toLocaleString('en-IN')} but ₹${due.toLocaleString('en-IN')} is due.`
   return ''
 }
 

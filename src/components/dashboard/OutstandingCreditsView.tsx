@@ -220,10 +220,10 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
   return (
     <div className="flex-1 flex flex-col w-full pb-8 space-y-6 animate-in fade-in duration-300">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="flex flex-col gap-4">
         <div>
           <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-            <Banknote className="w-7 h-7 text-[var(--accent)]" />
+            <Banknote className="w-7 h-7 text-[#A88426]" />
             Outstanding Credits
           </h2>
           <p className="text-xs text-[#000000] font-semibold mt-1">

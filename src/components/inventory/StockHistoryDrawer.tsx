@@ -4,6 +4,9 @@ import { inventoryService, type InventoryMovement, type InventoryStockItem } fro
 import { BRAND_EN } from '../../lib/brand'
 import { ModalPortal } from '../ModalPortal'
 
+/** Movements loaded per page; Load More fetches the next page. */
+const HISTORY_PAGE = 20
+
 export interface StockHistoryDrawerProps {
   isOpen: boolean
   onClose: () => void
@@ -16,7 +19,9 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
   item,
 }) => {
   const [movements, setMovements] = useState<InventoryMovement[]>([])
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -31,9 +36,9 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
         const res = await inventoryService.fetchMovements({
           product_id: item.product_id,
           variant_id: item.variant_id || null,
-          limit: 50,
+          limit: HISTORY_PAGE,
         })
-        if (isMounted) setMovements(res.movements)
+        if (isMounted) { setMovements(res.movements); setTotal(res.total) }
       } catch (err) {
         if (isMounted) setError((err as Error).message || 'Failed to load stock movements')
       } finally {
@@ -47,6 +52,30 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
       isMounted = false
     }
   }, [isOpen, item])
+
+  /** Loads the next page of older movements under the ones already shown. */
+  const loadMore = async () => {
+    if (!item || loadingMore) return
+    setLoadingMore(true)
+    setError('')
+    try {
+      const res = await inventoryService.fetchMovements({
+        product_id: item.product_id,
+        variant_id: item.variant_id || null,
+        limit: HISTORY_PAGE,
+        offset: movements.length,
+      })
+      setMovements((cur) => {
+        const seen = new Set(cur.map((m) => m.id))
+        return [...cur, ...res.movements.filter((m) => !seen.has(m.id))]
+      })
+      setTotal(res.total)
+    } catch (err) {
+      setError((err as Error).message || 'Failed to load more stock movements')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   if (!isOpen || !item) return null
 
@@ -180,13 +209,8 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
                     </div>
                   </div>
 
-                  {(m.reference_id || m.note || m.created_by_name) && (
+                  {(m.note || m.created_by_name) && (
                     <div className="text-[11px] text-gray-600 bg-white p-2 rounded-xl border border-black/10 space-y-0.5">
-                      {m.reference_id && (
-                        <div>
-                          <span className="text-gray-400">Ref:</span> #{m.reference_id}
-                        </div>
-                      )}
                       {m.note && <div>{m.note}</div>}
                       {m.created_by_name && (
                         <div className="text-[10px] text-gray-400">
@@ -198,6 +222,17 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
                 </div>
               )
             })
+          )}
+          {!loading && movements.length > 0 && (
+            <div className="flex flex-col items-center gap-1 pt-1 pb-2">
+              {movements.length < total ? (
+                <button type="button" onClick={() => void loadMore()} disabled={loadingMore}
+                  className="rounded-xl border border-[#D4AF37]/50 bg-white px-5 py-2 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5">
+                  {loadingMore && <RefreshCw size={12} className="animate-spin" />} {loadingMore ? 'Loading…' : 'Load More'}
+                </button>
+              ) : null}
+              <span className="text-[10px] font-semibold text-black/50">Showing {movements.length} of {total} movements</span>
+            </div>
           )}
         </div>
       </div>

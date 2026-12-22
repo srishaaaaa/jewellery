@@ -10,7 +10,7 @@ import {
   Search, Trash2, Plus, Receipt, Printer,
   ShoppingBag, MessageCircle,
   X, ChevronDown, Power, Calculator, Check, Clock, Loader2, ArrowLeft, Copy,
-  Gem, SlidersHorizontal, UserRound,
+  SlidersHorizontal, UserRound, RotateCcw, Scale,
 } from 'lucide-react'
 import { toolbarBtn, toolbarBtnDark } from '../components/invoice/invoiceStyle'
 import { PrintSettingsModal } from '../components/invoice/PrintSettingsModal'
@@ -27,6 +27,7 @@ import { invoicePdfFile } from '../lib/invoicePdf'
 import { uploadInvoicePdf } from '../lib/storage'
 import { createOrderWithStock } from '../services/orderService'
 import { ModalPortal } from '../components/ModalPortal'
+import SalesDesk from './SalesDesk'
 import { createAdvanceOrder, type AdvanceOrder, type AdvancePaymentMethod } from '../services/advanceOrderService'
 import { printAdvanceReceipt } from '../lib/advanceReceipt'
 import { printThermalReceipt } from '../lib/thermalPrint'
@@ -144,7 +145,7 @@ type MixedPart = { method: CounterPaymentMethod; amount: string }
 /** One look for every field on the billing panel. */
 const posLabel = 'mb-1.5 block text-[10px] font-black uppercase tracking-[0.14em] text-[#000000]/70'
 const posField = 'h-10 w-full min-w-0 rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] shadow-sm transition-colors placeholder:font-normal placeholder:text-black/35 hover:border-black/20 focus:border-[var(--accent)] focus:outline-none'
-const PAYMENT_BUTTON_LABELS: Record<string, string> = { cash: 'Cash', qr: 'UPI', card: 'Card', bank: 'Bank', cheque: 'Cheque', split: 'Mixed' }
+const PAYMENT_BUTTON_LABELS: Record<string, string> = { cash: 'Cash', qr: 'UPI', card: 'Card', bank: 'Bank', cheque: 'Cheque', split: 'Split' }
 const EMPTY_OLD_GOLD = { description: '', metalType: 'gold', purity: '22K', testedPurity: '', grossWeight: '', stoneWeight: '', meltingDeduction: '', exchangeRate: '', otherDeduction: '' }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -351,6 +352,8 @@ export default function Pos(props: PosProps = {}) {
   const { products, fetchProducts } = useProductStore()
   const { getVariants, fetchVariants } = useVariantStore()
   const navigate = useNavigate()
+  /** Returns & Exchanges / Old Gold desk, opened from the Billing Panel header. */
+  const [deskOpen, setDeskOpen] = useState<'returns' | 'old_gold' | null>(null)
   const { logout, role } = useAdminAuthStore()
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [billingAdjOpen, setBillingAdjOpen] = useState(false)
@@ -1916,6 +1919,22 @@ export default function Pos(props: PosProps = {}) {
         headerSlot,
       )}
 
+      {deskOpen && (
+        <ModalPortal>
+          <div className="fixed inset-0 z-[996] flex items-center justify-center bg-black/55 p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setDeskOpen(null) }}>
+            <div className="flex w-full max-w-6xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+              <div className="shrink-0 flex items-center justify-between gap-3 mb-modal-head px-6 py-4">
+                <h3 className="text-xl font-black text-[#111111]">Returns &amp; Old Gold</h3>
+                <button type="button" onClick={() => setDeskOpen(null)} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-black/5 cursor-pointer"><X size={18} /></button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                <SalesDesk sections={['returns', 'old_gold']} initialTab={deskOpen} embedded />
+              </div>
+            </div>
+          </div>
+        </ModalPortal>
+      )}
+
       {/* Subheader accent bar and title */}
       <div className="shrink-0 mb-6">
         <div className="flex flex-wrap justify-between items-center gap-3 w-full py-2 border-b border-black/10">
@@ -1943,6 +1962,14 @@ export default function Pos(props: PosProps = {}) {
           </div>
           {!embeddedMode && (
             <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => setDeskOpen('returns')}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 text-[10px] font-black uppercase tracking-wider text-[#111111] shadow-sm hover:border-[#A88426] hover:text-[#8A6A1E] cursor-pointer">
+                <RotateCcw size={13} /> Returns &amp; Exchange
+              </button>
+              <button type="button" onClick={() => setDeskOpen('old_gold')}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 text-[10px] font-black uppercase tracking-wider text-[#111111] shadow-sm hover:border-[#A88426] hover:text-[#8A6A1E] cursor-pointer">
+                <Scale size={13} /> Old Gold
+              </button>
               <div className="flex items-center bg-[#FFFFFF]/60 border border-black/10 rounded-full p-1 shadow-sm">
                 <button
                   type="button"
@@ -2104,7 +2131,7 @@ export default function Pos(props: PosProps = {}) {
                 <BarcodeScannerInput onItemScanned={handleScannedItem} onNotFound={setQuickAddBarcode} clearSignal={scanResetTick} />
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {/* Button 1: Search Catalog */}
                 <button
                   type="button"
@@ -2113,15 +2140,6 @@ export default function Pos(props: PosProps = {}) {
                 >
                   <Search className="w-3.5 h-3.5 text-[var(--accent)]" />
                   <span>Search Catalog</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setLoosePickerOpen(true)}
-                  className="flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-black/10 bg-white px-3.5 text-[10px] font-bold uppercase tracking-wider text-[#000000] transition-colors hover:border-[var(--accent)] hover:bg-black/[0.03] cursor-pointer"
-                >
-                  <Gem className="w-3.5 h-3.5" />
-                  <span>Loose Stone</span>
                 </button>
 
                 {/* Button 2: Add Item (Ad-Hoc Unregistered) */}
@@ -2151,7 +2169,7 @@ export default function Pos(props: PosProps = {}) {
                 <div className="flex h-full min-h-[260px] flex-col items-center justify-center px-4 py-10 text-center">
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-a10)] text-[var(--accent)]"><ShoppingBag className="h-6 w-6" /></span>
                   <p className="mt-4 text-[15px] font-black text-[#000000]">No items yet</p>
-                  <p className="mt-1 max-w-xs text-[12px] font-semibold leading-relaxed text-black/50">Scan a tag above, or use Search Catalog, Loose Stone or Add Custom Item.</p>
+                  <p className="mt-1 max-w-xs text-[12px] font-semibold leading-relaxed text-black/50">Scan a tag above, or use Search Catalog or Add Custom Item.</p>
                 </div>
               )}
 
@@ -2926,7 +2944,7 @@ export default function Pos(props: PosProps = {}) {
                 ) : paymentType === 'split' ? (
                 <div className="space-y-2 rounded-xl border border-black/10 bg-[#FAFAFA] p-3">
                   <label className="block text-[10px] font-black uppercase tracking-[0.14em] text-[#000000]/70">
-                    Mixed Payment (₹)
+                    Split Payment (₹)
                   </label>
                   {mixedParts.map((part, idx) => (
                     <div key={idx} className="grid grid-cols-[1fr_1fr_28px] gap-2 items-center">

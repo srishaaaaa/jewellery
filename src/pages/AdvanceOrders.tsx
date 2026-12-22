@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Box, Check, Clock, Eye, FileText, IndianRupee, Plus, RefreshCw, Trash2, Wallet, X } from 'lucide-react'
+import { Check, Clock, Eye, IndianRupee, RefreshCw, Trash2, Wallet, X } from 'lucide-react'
 import { customerService } from '../services/customerService'
 import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency } from '../lib/retail'
@@ -65,7 +65,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [createOpen, setCreateOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false) // eslint-disable-line @typescript-eslint/no-unused-vars -- create form kept; new orders come from the Billing Panel
   const [form, setForm] = useState(initialForm)
   const linkedStockItem = stockItemFor(form.productName, form.category)
   const [saving, setSaving] = useState(false)
@@ -276,12 +276,18 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
   const columns = 'md:grid-cols-[1.1fr_1.3fr_1.5fr_1.5fr_0.9fr_1.1fr_1.4fr]'
 
   return <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 animate-in fade-in duration-300">
-    {/* Header: title left; period, New Advance Order, refresh and dates right */}
-    <div className="flex flex-col xl:flex-row justify-between items-start gap-4 mb-6">
+    {/* Header: title and refresh, then the period bar (new advance orders are taken from the Billing Panel) */}
+    <div className="flex items-center justify-between gap-4 mb-4">
       <div className="min-w-0">
         <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Advance Orders</h2>
-        <p className="text-xs text-[#000000] font-semibold mt-1">Partial-payment holds — revenue is recognized only when the balance is collected.</p>
+        <p className="text-xs text-black/60 font-semibold mt-1">Deposits are held here until the balance is collected, then they become a sale.</p>
       </div>
+      <button type="button" onClick={() => void load()} title="Refresh" aria-label="Refresh"
+        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] px-3 text-xs font-bold text-[#111111] cursor-pointer">
+        <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
+      </button>
+    </div>
+    <div className="mb-5">
       <PeriodBar
         preset={dateFilter}
         from={dateFilter === 'custom' ? fromDate : periodRange(dateFilter).from}
@@ -291,38 +297,27 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
         onTo={v => { setDateFilter('custom'); setToDate(v) }}
         onExport={exportCsv}
         exportDisabled={filtered.length === 0}
-      >
-        <button type="button" onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-black uppercase tracking-wider text-white shadow-sm hover:bg-[var(--accent-dark)] cursor-pointer whitespace-nowrap">
-          <Plus size={14} /> New Advance Order
-        </button>
-        <button type="button" onClick={() => void load()} title="Refresh" aria-label="Refresh"
-          className="rounded-xl border border-black/10 bg-white p-2 text-[#000000] shadow-xs hover:bg-black/5 cursor-pointer">
-          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
-      </PeriodBar>
+      />
     </div>
 
     {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
     {notice && <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
-    {/* Summary cards */}
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+    {/* Summary cards, as in Mr.Black */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
       {([
-        ['Pending Deposit Amount Received', money(analytics.openDeposits), `${analytics.openDepositCount} bill${analytics.openDepositCount === 1 ? '' : 's'} with pending deposits`, <IndianRupee key="d" className="w-3.5 h-3.5 text-emerald-700" />],
-        ['Needed to Receive (Pending)', money(analytics.outstanding), `${analytics.balanceDueCount} bill${analytics.balanceDueCount === 1 ? '' : 's'} with balance due`, <Wallet key="r" className="w-3.5 h-3.5 text-orange-700" />],
-        ['Total Advance Orders Value', money(analytics.totalValue), `${analytics.liveCount} total advance order${analytics.liveCount === 1 ? '' : 's'}`, <FileText key="v" className="w-3.5 h-3.5 text-fuchsia-700" />],
-        ['Ready for Delivery', String(analytics.ready), 'Ready for customer pickup/delivery', <Box key="p" className="w-3.5 h-3.5 text-blue-700" />],
-        ['Pending Orders', String(analytics.pending), 'Awaiting balance or confirmation', <Clock key="c" className="w-3.5 h-3.5 text-rose-700" />],
-        ['Completed Deposits', String(analytics.completed), 'Balance collected and billed', <Check key="k" className="w-3.5 h-3.5 text-green-700" />],
-      ] as const).map(([label, value, note, icon]) => (
-        <div key={label} className="bg-white border border-black/10 rounded-xl px-3.5 py-3 shadow-xs flex flex-col min-w-0" title={note}>
-          <div className="flex items-start gap-1.5 min-w-0">
-            <span className="mt-px shrink-0">{icon}</span>
-            <p className="text-[10px] font-black text-[#000000]/80 uppercase tracking-wide leading-snug min-w-0">{label}</p>
+        ['Deposits Received', money(analytics.openDeposits), `${analytics.openDepositCount} open order${analytics.openDepositCount === 1 ? '' : 's'}`, 'text-emerald-600', 'bg-emerald-50', <IndianRupee key="d" className="w-5 h-5" />],
+        ['Balance to Collect', money(analytics.outstanding), `${analytics.balanceDueCount} order${analytics.balanceDueCount === 1 ? '' : 's'} with balance due`, 'text-rose-600', 'bg-rose-50', <Wallet key="r" className="w-5 h-5" />],
+        ['Ready for Collection', String(analytics.ready), `${analytics.pending} still pending`, 'text-blue-600', 'bg-blue-50', <Clock key="c" className="w-5 h-5" />],
+        ['Completed & Settled', String(analytics.completed), `${money(analytics.totalValue)} across ${analytics.liveCount} orders`, 'text-[#A88426]', 'bg-[#FBF3DE]', <Check key="k" className="w-5 h-5" />],
+      ] as const).map(([label, value, note, tone, bg, icon]) => (
+        <div key={label} className="bg-white p-4 rounded-xl border border-black/10 shadow-xs flex justify-between items-center gap-3 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold text-black/55 uppercase tracking-wider">{label}</p>
+            <p className={`text-2xl font-black mt-1 break-words ${tone}`}>{value}</p>
+            <p className="text-[10px] text-black/45 mt-0.5">{note}</p>
           </div>
-          <p className="mt-2 text-xl font-black text-[#000000] leading-tight break-words">{value}</p>
-          <p className="mt-auto pt-2 text-[10.5px] font-medium text-[#000000]/65 leading-snug">{note}</p>
+          <div className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${bg} ${tone}`}>{icon}</div>
         </div>
       ))}
     </div>

@@ -9,7 +9,7 @@ export const PERIODS: [Exclude<PeriodPreset, 'custom'>, string][] = [
 ]
 
 export const filterLabel = 'block text-[10px] font-bold text-[#000000] uppercase tracking-[0.15em] mb-2'
-export const filterInput = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
+export const filterInput = 'w-full h-9 bg-white border border-black/10 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 rounded-xl px-3 text-[#000000] text-xs font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal'
 
 /** From / to (YYYY-MM-DD) for a period button; empty strings for "All Time". */
 export function periodRange(preset: PeriodPreset, from = '', to = ''): { from: string; to: string } {

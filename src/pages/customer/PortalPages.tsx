@@ -487,8 +487,8 @@ export function PortalBillDetail() {
   const s = d.summary
   return (
     <div className="space-y-4">
-      <Title back="/customer/bills">{props.invoiceNo}</Title>
-      <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+      <div className="print:hidden"><Title back="/customer/bills">{props.invoiceNo}</Title></div>
+      <div className={`${card} print:hidden flex flex-wrap items-center justify-between gap-3`}>
         <div className="flex flex-wrap gap-5 text-xs">
           <span>Total <b className="block text-base">{inr(s.total)}</b></span><span>Paid <b className="block text-base">{inr(s.paid)}</b></span>
           <span>Balance <b className={`block text-base ${s.balance > 0 ? 'text-red-600' : ''}`}>{inr(s.balance)}</b></span>
@@ -501,11 +501,11 @@ export function PortalBillDetail() {
         </div>
       </div>
       {d.payments.length > 0 && (
-        <div className={card}><h2 className="mb-2 text-sm font-black uppercase tracking-wider">Payments on this bill</h2>
+        <div className={`${card} print:hidden`}><h2 className="mb-2 text-sm font-black uppercase tracking-wider">Payments on this bill</h2>
           {d.payments.map((p, k) => <p key={k} className="text-xs">{shortDate(p.at)} · {inr(p.amount)} · {p.method.toUpperCase()}{p.utr ? ` · UTR ${p.utr}` : ''}</p>)}
         </div>
       )}
-      <div className="overflow-x-auto rounded-2xl border border-black/10 bg-white"><Invoice {...props} /></div>
+      <div className="overflow-x-auto rounded-2xl border border-black/10 bg-white print:overflow-visible print:rounded-none print:border-0"><Invoice {...props} /></div>
     </div>
   )
 }

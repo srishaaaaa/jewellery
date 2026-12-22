@@ -14,7 +14,7 @@ import { cashLimitCheck, useAdminAuthStore, useSettingsStore } from '../store/st
 import { sheetPdfFile } from '../lib/sheetPdf'
 import { printDeskReceipt, storeDeskDoc, type DeskReceipt } from '../lib/deskReceipt'
 import { useNavigate } from 'react-router-dom'
-import { DocIcon, EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
+import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { DetailDrawer, DrawerTable } from '../components/DetailDrawer'
 import { parseSplitNote, splitError, splitSummary, stripSplitNote, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
@@ -34,7 +34,7 @@ import { deleteDeskRecord, updateDeskRecord, type DeskTable,
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 
-type DeskTab = 'quotations' | 'returns' | 'old_gold' | 'advances' | 'repairs'
+export type DeskTab = 'quotations' | 'returns' | 'old_gold' | 'advances' | 'repairs'
 const TABS: Array<{ key: DeskTab; label: string; icon: typeof FileText }> = [
   { key: 'quotations', label: 'Quotations', icon: FileText },
   { key: 'returns', label: 'Returns & Exchanges', icon: RotateCcw },
@@ -64,11 +64,20 @@ const thead = (cols: string[]) => (
 const emptyRow = (cols: number, text: string) => <tr><td colSpan={cols} className="px-4 py-12 text-center text-[#000000]">{text}</td></tr>
 const iconBtn = 'w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer shrink-0'
 
-export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quotation: Quotation) => void } = {}) {
+/**
+ * Sales Desk. The page shows Quotations; the Billing Panel opens the same desk with
+ * Returns & Exchanges and Old Gold (sections + initialTab, embedded without the page heading).
+ */
+export default function SalesDesk({ onBillQuotation, sections = ['quotations'], initialTab, embedded = false }: {
+  onBillQuotation?: (quotation: Quotation) => void
+  sections?: DeskTab[]
+  initialTab?: DeskTab
+  embedded?: boolean
+} = {}) {
   const role = useAdminAuthStore((s) => s.role)
   const isAdmin = role === 'admin'
   const navigate = useNavigate()
-  const [tab, setTab] = useState<DeskTab>('quotations')
+  const [tab, setTab] = useState<DeskTab>(initialTab && sections.includes(initialTab) ? initialTab : sections[0])
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -184,9 +193,6 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
   }
   const editBtn = (table: DeskTable, id: string, number: string, name: string, phone: string, note: string) => (
     <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20`} title="Edit details" onClick={() => { setModalError(''); setEditRec({ table, id, number, name, phone, note }) }}><Edit2 className="w-4 h-4" /></button>
-  )
-  const viewBtn = (d: DeskReceipt) => (
-    <button className={`${iconBtn} bg-black/10 text-[#000000] hover:bg-black/15`} title="View slip / invoice" onClick={() => viewDoc(d)}><DocIcon className="w-4 h-4" /></button>
   )
   // Eye: details drawer (Print / View Bill / WhatsApp), same as the purchase details
   const [drawer, setDrawer] = useState<{ doc: DeskReceipt; send?: () => void } | null>(null)
@@ -581,32 +587,48 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
       : tab === 'repairs' ? { label: 'New Repair', onClick: () => { setRepairForm(emptyRepair); setModalError(''); setRepairOpen(true) } }
         : null
 
+  const visibleTabs = TABS.filter((t) => sections.includes(t.key))
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Sales Desk</h2>
-        <p className="mt-1 text-xs font-semibold text-[#000000]">Quotations, returns and exchanges, old gold, customer advances and repairs. Original invoices are never changed.</p>
-      </div>
+      {embedded ? (
+        visibleTabs.length > 1 ? (
+          <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+            {visibleTabs.map(({ key, label, icon: Icon }) => (
+              <button key={key} onClick={() => setTab(key)}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer ${tab === key ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                <Icon size={14} /> {label}
+              </button>
+            ))}
+          </div>
+        ) : <span />
+      ) : (
+        <div>
+          <h2 className="text-[28px] font-black text-[#000000] tracking-tight">{visibleTabs.length === 1 ? visibleTabs[0].label : 'Sales Desk'}</h2>
+          <p className="mt-1 text-xs font-semibold text-black/60">{tab === 'quotations' ? 'Quotations saved from the Billing Panel. Use the bill button to load one back into billing at the quoted prices.' : 'Original invoices are never changed.'}</p>
+        </div>
+      )}
       <div className="flex gap-2">
         {newButton && (
-          <button onClick={newButton.onClick} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:opacity-90 cursor-pointer">
+          <button onClick={newButton.onClick} className="flex h-10 items-center gap-2 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] px-4 text-xs font-black uppercase tracking-wider text-white cursor-pointer">
             <Plus size={16} /> {newButton.label}
           </button>
         )}
-        <button onClick={() => void load()} className="rounded-xl border bg-white p-3 text-[#000000] cursor-pointer" title="Refresh">
-          <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+        <button onClick={() => void load()} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] px-3 text-xs font-bold text-[#111111] cursor-pointer" title="Refresh">
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
       </div>
     </div>
 
-    <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
-      {TABS.map(({ key, label, icon: Icon }) => (
-        <button key={key} onClick={() => setTab(key)}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
-          <Icon size={15} /> {label}
-        </button>
-      ))}
-    </div>
+    {!embedded && visibleTabs.length > 1 && (
+      <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+        {visibleTabs.map(({ key, label, icon: Icon }) => (
+          <button key={key} onClick={() => setTab(key)}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer ${tab === key ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+            <Icon size={14} /> {label}
+          </button>
+        ))}
+      </div>
+    )}
 
     {/* Summary boxes for the open section */}
     {(() => {
@@ -640,16 +662,14 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
           ['Charges to Collect', formatCurrency(sum(repairs.filter((x) => x.status !== 'delivered' && x.status !== 'cancelled').map((x) => Math.max(0, x.repairCharge - x.advancePaid)))), <Wallet key="d" className="w-5 h-5 text-[#B45309]" />, 'bg-[#FEF3C7]'],
         ]
       return (
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
           {cards.map(([label, value, icon, bg]) => (
-            <div key={label} className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
-                  <p className="mt-2 text-base sm:text-2xl font-black text-[#000000] break-words">{value}</p>
-                </div>
-                <div className={`rounded-xl p-3 ${bg} shrink-0`}>{icon}</div>
+            <div key={label} className="rounded-xl border border-black/10 bg-white p-4 shadow-xs flex items-center justify-between gap-3 min-w-0">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-black/55">{label}</p>
+                <p className="mt-1 text-lg sm:text-2xl font-black text-[#111111] break-words">{value}</p>
               </div>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${bg} shrink-0`}>{icon}</div>
             </div>
           ))}
         </div>
@@ -692,21 +712,20 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
         <input className={filterInput} inputMode="tel" placeholder="Search phone..." value={draft.phone} onChange={(e) => setDraft((d) => ({ ...d, phone: e.target.value }))} />
       </FilterField>
     </FilterCard>
-    <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm empty:hidden">
-      {tab === 'quotations' && <p className="mt-2 text-[11px] font-semibold text-[#000000]">Create a quotation from the Billing Panel with "Save as Quotation". It uses today's metal rate and is not an invoice. Use the bill button to load it into the Billing Panel: quoted prices are kept until it expires.</p>}
+    {(tab === 'old_gold' || (tab === 'returns' && !isAdmin)) && <div className="-mt-2">
       {tab === 'old_gold' && <>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {([['all', 'All'], ['billing', 'Billing exchange'], ['counter', 'Counter purchase']] as const).map(([key, label]) => (
             <button key={key} onClick={() => setOgFilter(key)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-black transition-colors cursor-pointer ${ogFilter === key ? 'bg-[var(--accent-dark)] text-white' : 'bg-black/[0.03] text-[#000000] hover:text-[#000000]'}`}>
+              className={`rounded-xl px-3 py-1.5 text-xs font-black transition-colors cursor-pointer ${ogFilter === key ? 'bg-[#A88426] text-white' : 'bg-[#F3F4F6] text-[#000000] hover:bg-black/10'}`}>
               {label} <span className="opacity-70">({ogSourceCounts[key]})</span>
             </button>
           ))}
         </div>
         <p className="mt-2 text-[11px] font-semibold text-[#000000]"><b>Billing exchange</b>: old gold taken as part-payment in the Billing Panel, linked to that invoice. <b>Counter purchase</b>: old gold bought here without a bill, paid to the customer or kept as store credit.</p>
       </>}
-      {tab === 'returns' && !isAdmin && <p className="mt-2 text-[11px] font-semibold text-[#000000]">Returns recorded by staff wait for admin approval before stock and refunds are updated.</p>}
-    </div>
+      {tab === 'returns' && !isAdmin && <p className="text-[11px] font-semibold text-black/60">Returns recorded by staff wait for admin approval before stock and refunds are updated.</p>}
+    </div>}
 
     <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
       <div className="overflow-x-auto">
@@ -724,7 +743,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
                     <td className="px-4 py-3.5 text-xs">{fmtDate(x.validUntil)}</td>
                     <td className="px-4 py-3.5">{statusChip(x.status === 'open' ? 'Open' : x.status === 'converted' ? 'Billed' : 'Cancelled', x.status === 'open' ? 'blue' : x.status === 'converted' ? 'green' : 'gray')}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                      {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}{viewBtn(quotationDoc(x))}{editBtn('quotations', x.id, x.quotationNumber, x.customerName, x.phone, x.notes || '')}{eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
+                      {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}{editBtn('quotations', x.id, x.quotationNumber, x.customerName, x.phone, x.notes || '')}{eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
                       <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Download PDF" onClick={() => void quotationPdf(x)}><Download size={15} /></button>
                       {x.status === 'open' && onBillQuotation && <button className={`${iconBtn} bg-[var(--accent)] text-white hover:bg-[var(--accent-dark)]`} title={x.validUntil && x.validUntil < new Date().toISOString().slice(0, 10) ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={15} /></button>}
                       {x.status === 'open' && <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Mark as billed" onClick={() => void setQuotationStatus(x, 'converted')}><CheckCircle2 size={15} /></button>}
@@ -749,7 +768,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
                     <td className="px-4 py-3.5 font-black">{formatCurrency(x.refundAmount)}</td>
                     <td className="px-4 py-3.5">{statusChip(x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Pending approval', x.status === 'approved' ? 'green' : x.status === 'rejected' ? 'gray' : 'amber')}{x.approvedBy && <p className="mt-1 text-[10px] text-[#000000]">by {x.approvedBy}</p>}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                      {waBtn(returnDoc(x))}{viewBtn(returnDoc(x))}{editBtn('sales_returns', x.id, x.returnNumber, x.customerName, x.phone, x.reason)}{eyeBtn(returnDoc(x))}
+                      {waBtn(returnDoc(x))}{editBtn('sales_returns', x.id, x.returnNumber, x.customerName, x.phone, x.reason)}{eyeBtn(returnDoc(x))}
                       {isAdmin && x.status === 'pending' && <>
                         <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Approve" onClick={() => void decideReturn(x, true)}><CheckCircle2 size={15} /></button>
                         <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Reject" onClick={() => void decideReturn(x, false)}><XCircle size={15} /></button>
@@ -778,7 +797,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
                     <td className="px-4 py-3.5 text-xs">Melting {x.meltingDeductionPercent}%<br />Other {formatCurrency(x.otherDeduction)}</td>
                     <td className="px-4 py-3.5 font-black">{formatCurrency(x.netValue)}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                      {waBtn(oldGoldDoc(x))}{viewBtn(oldGoldDoc(x))}{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}{eyeBtn(oldGoldDoc(x))}
+                      {waBtn(oldGoldDoc(x))}{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}{eyeBtn(oldGoldDoc(x))}
                       {isAdmin && (x.source === 'billing'
                         ? <span className="text-[10px] font-semibold text-[#000000]" title="Part-payment on a bill: delete the bill to remove it">On bill</span>
                         : deleteBtn(() => void deleteRecord('old_gold_exchanges', x.id, x.exchangeNumber, 'old gold purchase', x.settlement === 'credit' ? 'Its store credit is removed too (not allowed once the credit is used on a bill).' : '')))}
@@ -801,7 +820,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
                     <td className="px-4 py-3.5 text-xs"><p>Used {formatCurrency(x.amountUsed)}</p><p className="font-black text-emerald-700">Balance {formatCurrency(x.balance)}</p></td>
                     <td className="px-4 py-3.5">{statusChip(x.status === 'active' ? 'Available' : x.status === 'used' ? 'Fully used' : 'Cancelled', x.status === 'active' ? 'green' : 'gray')}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                      {waBtn(advanceDoc(x), () => whatsappAdvance(x))}{viewBtn(advanceDoc(x))}{editBtn('customer_advances', x.id, x.receiptNumber, x.customerName, x.phone, x.purpose)}{eyeBtn(advanceDoc(x), () => whatsappAdvance(x))}
+                      {waBtn(advanceDoc(x), () => whatsappAdvance(x))}{editBtn('customer_advances', x.id, x.receiptNumber, x.customerName, x.phone, x.purpose)}{eyeBtn(advanceDoc(x), () => whatsappAdvance(x))}
                       {isAdmin && x.status === 'active' && x.amountUsed === 0 && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Cancel / refund advance" onClick={() => void cancelAdvance(x)}><XCircle size={15} /></button>}
                       {isAdmin && x.amountUsed === 0 && x.source !== 'old_gold' && deleteBtn(() => void deleteRecord('customer_advances', x.id, x.receiptNumber, 'advance', x.status === 'active' ? 'Only delete an advance entered by mistake. To give money back, use Cancel / refund instead.' : ''))}
                     </div></td>
@@ -828,7 +847,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
                       </select>
                     </td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                      {waBtn(repairDoc(x), () => whatsappRepair(x))}{viewBtn(repairDoc(x))}{editBtn('repairs', x.id, x.repairNumber, x.customerName, x.phone, x.notes)}{eyeBtn(repairDoc(x), () => whatsappRepair(x))}
+                      {waBtn(repairDoc(x), () => whatsappRepair(x))}{editBtn('repairs', x.id, x.repairNumber, x.customerName, x.phone, x.notes)}{eyeBtn(repairDoc(x), () => whatsappRepair(x))}
                       <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Update charges" onClick={() => { setRepairEdit(x); setRepairEditForm({ charge: String(x.repairCharge), advance: String(x.advancePaid), expectedDate: x.expectedDate || '', assignedTo: x.assignedTo }); setModalError('') }}><Wallet size={15} /></button>
                       {deleteBtn(() => void deleteRecord('repairs', x.id, x.repairNumber, 'repair'))}
                     </div></td>

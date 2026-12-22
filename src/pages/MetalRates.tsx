@@ -5,8 +5,6 @@ import { formatCurrency } from '../lib/retail'
 import { csvDate, downloadCsv } from '../lib/csv'
 import { ModalPortal } from '../components/ModalPortal'
 import { useAdminAuthStore } from '../store/store'
-import { PriceListView, StoneRateHistory } from '../components/rates/RateManagement'
-import { CATEGORY_LABELS, materialRateService, type MaterialCategory, type MaterialRate } from '../services/stoneRateService'
 import { useMetalRateStore } from '../store/metalRateStore'
 import { metalRateService, type NewRateEntry } from '../services/metalRateService'
 import {
@@ -24,7 +22,7 @@ import {
 } from '../lib/jewellery'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
-const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
+const inputClass = 'w-full bg-white border border-black/10 focus:border-[#D4AF37] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 
 const fmtDateTime = (iso: string) => {
   const d = new Date(iso)
@@ -183,19 +181,28 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
     ])
   }
 
-  const renderRateRow = (metal: RatedMetal, purity: string) => {
+  /** Every current rate, in board order: gold purities (standard, then custom), silver, platinum. */
+  const rateSlots: Array<[RatedMetal, string]> = [
+    ...[...GOLD_PURITIES, ...customPurities].map((p) => ['gold', p] as [RatedMetal, string]),
+    ['silver', STANDARD_PURITY],
+    ['platinum', STANDARD_PURITY],
+  ]
+  const metalTone: Record<RatedMetal, string> = { gold: 'bg-[#D4AF37]', silver: 'bg-slate-400', platinum: 'bg-sky-400' }
+  const slotLabel = (metal: RatedMetal, purity: string) => (purity === STANDARD_PURITY ? METAL_LABELS[metal] : `${METAL_LABELS[metal]} ${purity}`)
+
+  const renderRateTile = (metal: RatedMetal, purity: string) => {
     const current = rates[rateKey(metal, purity)]
     const updatedToday = current && localIsoDate(new Date(current.effectiveFrom)) === today
     return (
-      <div key={purity} className="flex items-center justify-between gap-3 py-2 border-b border-[#F0EEE9] last:border-b-0">
-        <div className="min-w-0">
-          <p className="text-sm font-black text-[#000000]">{purity === STANDARD_PURITY ? METAL_LABELS[metal] : purity}</p>
-          <p className={`text-[10px] font-bold ${updatedToday ? 'text-emerald-600' : 'text-amber-700'}`}>
-            {current ? (updatedToday ? `Today, ${new Date(current.effectiveFrom).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : `Last updated ${fmtDateTime(current.effectiveFrom)}`) : 'Not set'}
-          </p>
-        </div>
-        <p className="text-lg sm:text-xl font-black text-[#000000] whitespace-nowrap">
-          {current ? <>{formatCurrency(current.ratePerGram)}<span className="text-xs font-bold text-[#000000]"> / g</span></> : <span className="text-sm text-[#9CA3AF]">—</span>}
+      <div key={rateKey(metal, purity)} className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
+        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-[#A88426]">
+          <span className={`h-2 w-2 rounded-full ${metalTone[metal]}`} /> {slotLabel(metal, purity)}
+        </p>
+        <p className="mt-2 text-xl font-black text-[#000000] whitespace-nowrap">
+          {current ? <>{formatCurrency(current.ratePerGram)}<span className="text-xs font-bold"> / g</span></> : <span className="text-sm text-[#9CA3AF]">Not set</span>}
+        </p>
+        <p className={`mt-0.5 text-[10px] font-bold ${updatedToday ? 'text-emerald-600' : 'text-black/45'}`}>
+          {current ? (updatedToday ? `Today, ${new Date(current.effectiveFrom).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : `Updated ${fmtDateTime(current.effectiveFrom)}`) : 'No rate yet'}
         </p>
       </div>
     )
@@ -209,7 +216,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
       </div>
       <div className="flex gap-2">
         {role === 'admin' ? (
-        <button onClick={openUpdate} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:opacity-90 cursor-pointer">
+        <button onClick={openUpdate} className="flex items-center gap-2 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white transition-colors cursor-pointer">
           <Gem size={16} /> Update Rates
         </button>
         ) : (
@@ -224,46 +231,23 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
     {(error || rateError) && !updateOpen && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error || rateError}</div>}
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
-    {/* Current rates */}
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-      <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm md:row-span-2">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Gold</p>
-          <div className="rounded-xl p-2 text-amber-700 bg-amber-50"><Gem size={18} /></div>
-        </div>
-        {[...GOLD_PURITIES, ...customPurities].map((purity) => renderRateRow('gold', purity))}
-      </div>
-      <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Silver</p>
-          <div className="rounded-xl p-2 text-slate-600 bg-slate-100"><Gem size={18} /></div>
-        </div>
-        {renderRateRow('silver', STANDARD_PURITY)}
-      </div>
-      <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Platinum</p>
-          <div className="rounded-xl p-2 text-sky-700 bg-sky-50"><Gem size={18} /></div>
-        </div>
-        {renderRateRow('platinum', STANDARD_PURITY)}
-      </div>
+    {/* Current rates: every rate in one even grid */}
+    <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+      {rateSlots.map(([metal, purity]) => renderRateTile(metal, purity))}
     </div>
 
     {/* Rate history */}
     <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h3 className="flex items-center gap-2 text-sm font-black text-[#000000]"><History size={16} className="text-[var(--accent)]" /> Rate History</h3>
-        <button onClick={exportHistory} disabled={!history.length} className="flex items-center gap-1.5 rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-200 disabled:opacity-40 cursor-pointer">
-          <Download size={13} /> Export CSV
-        </button>
+        <h3 className="flex items-center gap-2 text-sm font-black text-[#000000]"><History size={16} className="text-[#A88426]" /> Rate History</h3>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <select className={inputClass} value={filterMetal} onChange={(e) => { setFilterMetal(e.target.value as RatedMetal | ''); setFilterPurity('') }} aria-label="Metal">
+      <div className="flex flex-wrap items-center gap-3">
+        <select className={`${inputClass} sm:w-48`} value={filterMetal} onChange={(e) => { setFilterMetal(e.target.value as RatedMetal | ''); setFilterPurity('') }} aria-label="Metal">
           <option value="">All Metals</option>
           {(['gold', 'silver', 'platinum'] as const).map((m) => <option key={m} value={m}>{METAL_LABELS[m]}</option>)}
         </select>
         <select
-          className={inputClass}
+          className={`${inputClass} sm:w-56`}
           value={filterPurity}
           onChange={(e) => {
             const purity = e.target.value
@@ -278,8 +262,21 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
           {(filterMetal === '' || filterMetal === 'gold') && GOLD_PURITIES.map((p) => <option key={p} value={p}>Gold {p}</option>)}
           {filterMetal !== 'gold' && <option value={STANDARD_PURITY}>Standard (Silver / Platinum)</option>}
         </select>
-        <input type="date" className={inputClass} value={filterFrom} onChange={(e) => setFilterFrom(e.target.value)} aria-label="From date" />
-        <input type="date" className={inputClass} value={filterTo} onChange={(e) => setFilterTo(e.target.value)} aria-label="To date" />
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2 shadow-sm">
+          <label className="flex items-center gap-1.5">
+            <span className="text-[9px] font-black uppercase tracking-wider text-[#000000]">From:</span>
+            <input type="date" value={filterFrom} onChange={(e) => setFilterFrom(e.target.value)} aria-label="From date"
+              className="w-[130px] bg-transparent text-xs font-bold text-[#000000] outline-none cursor-pointer" />
+          </label>
+          <label className="flex items-center gap-1.5">
+            <span className="text-[9px] font-black uppercase tracking-wider text-[#000000]">To:</span>
+            <input type="date" value={filterTo} onChange={(e) => setFilterTo(e.target.value)} aria-label="To date"
+              className="w-[130px] bg-transparent text-xs font-bold text-[#000000] outline-none cursor-pointer" />
+          </label>
+        </div>
+        <button onClick={exportHistory} disabled={!history.length} className="ml-auto flex items-center gap-1.5 rounded-xl border-2 border-[#A88426] px-4 py-2 text-xs font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426] hover:text-white disabled:opacity-40 transition-colors cursor-pointer">
+          <Download size={13} /> Export CSV
+        </button>
       </div>
     </div>
 
@@ -318,13 +315,13 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
     </div>
 
     {updateOpen && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
-      <form onSubmit={reviewChanges} className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
+      <form onSubmit={reviewChanges} className="flex w-full max-w-3xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
         <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div>
-            <p className="text-xs font-black uppercase tracking-wider text-emerald-600">{new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+            <p className="text-xs font-black uppercase tracking-wider text-[#A88426]">{new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
             <h3 className="text-xl font-black text-[#000000]">{confirming ? 'Confirm Rate Update' : "Update Today's Rates"}</h3>
           </div>
-          <button type="button" onClick={() => setUpdateOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
+          <button type="button" onClick={() => setUpdateOpen(false)} className="shrink-0 flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"><X size={18} /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
           {error && <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</div>}
@@ -344,46 +341,48 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
           ) : (
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Gold (₹ per gram)</p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {GOLD_PURITIES.map((purity) => (
-                    <Field key={purity} label={purity}>
-                      <input type="number" min="0.01" step="0.01" inputMode="decimal" className={inputClass} placeholder="0.00"
-                        value={form[rateKey('gold', purity)] ?? ''}
-                        onChange={(e) => setForm((f) => ({ ...f, [rateKey('gold', purity)]: e.target.value }))} />
-                    </Field>
-                  ))}
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#A88426]">All rates (₹ per gram)</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {RATE_SLOTS.map((slot) => {
+                    const key = rateKey(slot.metal, slot.purity)
+                    const current = rates[key]
+                    return (
+                      <Field key={key} label={slotLabel(slot.metal, slot.purity)}>
+                        <input type="number" min="0.01" step="0.01" inputMode="decimal" className={inputClass} placeholder="0.00"
+                          value={form[key] ?? ''}
+                          onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />
+                        <span className="mt-1 block text-[10px] font-semibold text-black/50">Now {current ? formatCurrency(current.ratePerGram) : 'not set'}</span>
+                      </Field>
+                    )
+                  })}
+                  {customRows.map((row, i) => {
+                    const current = rates[rateKey('gold', row.purity.trim().toUpperCase())]
+                    return (
+                      <div key={`custom-${i}`} className="block">
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Gold</span>
+                          <button type="button" title="Remove this row (the saved rate stays in history)" onClick={() => setCustomRows((rows) => rows.filter((_, k) => k !== i))} className="text-[#DC2626] cursor-pointer"><X size={13} /></button>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <input className={`${inputClass} !w-16 !px-2 text-center`} placeholder="23K" aria-label="Purity" value={row.purity} onChange={(e) => setCustomRows((rows) => rows.map((r, k) => (k === i ? { ...r, purity: e.target.value } : r)))} />
+                          <input type="number" min="0.01" step="0.01" inputMode="decimal" className={`${inputClass} min-w-0 !px-3`} placeholder="0.00" aria-label="Rate" value={row.rate} onChange={(e) => setCustomRows((rows) => rows.map((r, k) => (k === i ? { ...r, rate: e.target.value } : r)))} />
+                        </div>
+                        <span className="mt-1 block text-[10px] font-semibold text-black/50">Now {current ? formatCurrency(current.ratePerGram) : 'not set'}</span>
+                      </div>
+                    )
+                  })}
+                  <button type="button" onClick={() => setCustomRows((rows) => [...rows, { purity: '', rate: '' }])} className="self-start mt-5 h-[42px] rounded-lg border border-dashed border-[#A88426]/60 px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] cursor-pointer">+ Add purity</button>
                 </div>
+                <p className="mt-2 text-[10px] font-semibold text-[#000000]/60">Extra gold purities (e.g. 23K, 9K): items in a purity without its own rate are priced from the 24K rate × karat / 24.</p>
               </div>
-              <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Other gold purities (₹ per gram)</p>
-                <div className="space-y-2">
-                  {customRows.map((row, i) => (
-                    <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-                      <Field label="Purity"><input className={inputClass} placeholder="e.g. 23K" value={row.purity} onChange={(e) => setCustomRows((rows) => rows.map((r, k) => (k === i ? { ...r, purity: e.target.value } : r)))} /></Field>
-                      <Field label="Rate"><input type="number" min="0.01" step="0.01" inputMode="decimal" className={inputClass} placeholder="0.00" value={row.rate} onChange={(e) => setCustomRows((rows) => rows.map((r, k) => (k === i ? { ...r, rate: e.target.value } : r)))} /></Field>
-                      <button type="button" title="Remove this row (the saved rate stays in history)" onClick={() => setCustomRows((rows) => rows.filter((_, k) => k !== i))} className="mb-1 flex h-9 w-9 items-center justify-center rounded-lg bg-[#DC2626]/10 text-[#DC2626] cursor-pointer"><X size={16} /></button>
-                    </div>
-                  ))}
-                  <button type="button" onClick={() => setCustomRows((rows) => [...rows, { purity: '', rate: '' }])} className="rounded-lg border border-dashed border-black/30 px-3 py-2 text-[11px] font-black uppercase tracking-wider hover:bg-black/5 cursor-pointer">+ Add purity (e.g. 23K, 9K)</button>
-                  <p className="text-[10px] font-semibold text-[#000000]/60">Items in a purity without its own rate are priced from the 24K rate × karat / 24.</p>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Field label="Effective from (leave blank for now)">
+                  <input type="datetime-local" className={inputClass} value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
+                </Field>
+                <Field label="Note (optional)">
+                  <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Morning board rate" />
+                </Field>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                {(['silver', 'platinum'] as const).map((metal) => (
-                  <Field key={metal} label={`${METAL_LABELS[metal]} (₹ / g)`}>
-                    <input type="number" min="0.01" step="0.01" inputMode="decimal" className={inputClass} placeholder="0.00"
-                      value={form[rateKey(metal, STANDARD_PURITY)] ?? ''}
-                      onChange={(e) => setForm((f) => ({ ...f, [rateKey(metal, STANDARD_PURITY)]: e.target.value }))} />
-                  </Field>
-                ))}
-              </div>
-              <Field label="Effective from (leave blank for now)">
-                <input type="datetime-local" className={inputClass} value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
-              </Field>
-              <Field label="Note (optional)">
-                <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Morning board rate" />
-              </Field>
             </div>
           )}
         </div>
@@ -395,8 +394,8 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
             </>
           ) : (
             <>
-              <button type="button" onClick={() => setUpdateOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button>
-              <button type="submit" className="flex-[1.5] rounded-xl bg-[var(--accent-dark)] py-3 text-xs font-black uppercase tracking-wider text-white">Review Changes</button>
+              <button type="button" onClick={() => setUpdateOpen(false)} className="flex-1 rounded-xl border border-black/10 py-3 text-sm font-black hover:bg-black/5 cursor-pointer">Cancel</button>
+              <button type="submit" className="flex-[1.5] rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] py-3 text-xs font-black uppercase tracking-wider text-white transition-colors cursor-pointer">Review Changes</button>
             </>
           )}
         </div>
@@ -405,49 +404,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
   </div>
 }
 
-type RateTab = 'metal' | MaterialCategory | 'history'
-
-/** Rate Management: metal rates plus price lists for diamonds, gemstones, pearls and traditional work. */
+/** Metal Rates: today's gold, silver and platinum rates and their history. */
 export default function MetalRates() {
-  const role = useAdminAuthStore((s) => s.role)
-  const [tab, setTab] = useState<RateTab>('metal')
-  const [stoneRates, setStoneRates] = useState<MaterialRate[]>([])
-  const [loadError, setLoadError] = useState('')
-  const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    if (tab === 'metal' || loaded) return
-    let live = true
-    materialRateService.list()
-      .then((rows) => { if (live) { setStoneRates(rows); setLoaded(true) } })
-      .catch((err) => { if (live) setLoadError(getErrorMessage(err, 'Unable to load price lists')) })
-    return () => { live = false }
-  }, [tab, loaded])
-
-  const tabs: Array<[RateTab, string]> = [['metal', 'Metal Rates'], ...(Object.keys(CATEGORY_LABELS) as MaterialCategory[]).map((c) => [c, CATEGORY_LABELS[c]] as [RateTab, string]), ['history', 'Stone Rate History']]
-  return (
-    <div className="space-y-5">
-      <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
-        {tabs.map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setTab(id)}
-            className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === id ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab === 'metal' ? <MetalRatesPanel /> : (
-        <div className="space-y-4">
-          <div>
-            <h2 className="text-[28px] font-black text-[#000000] tracking-tight">{tab === 'history' ? 'Stone Rate History' : `${CATEGORY_LABELS[tab]} Price List`}</h2>
-            <p className="mt-1 text-xs font-semibold text-[#000000]">
-              {tab === 'history' ? 'Every stone rate entered, with the change from the previous price. Nothing is overwritten.'
-                : 'Rates by grade and size. Stones on items pick the matching rate; a stone with no matching rate is flagged instead of guessing.'}
-            </p>
-          </div>
-          {loadError && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{loadError}</p>}
-          {tab === 'history' ? <StoneRateHistory rates={stoneRates} /> : <PriceListView key={tab} category={tab} rates={stoneRates} onChange={setStoneRates} isAdmin={role === 'admin'} />}
-        </div>
-      )}
-    </div>
-  )
+  return <MetalRatesPanel />
 }

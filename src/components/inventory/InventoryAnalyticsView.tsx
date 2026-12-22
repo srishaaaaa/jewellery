@@ -19,6 +19,9 @@ import { downloadCsv, type XlsxColumn } from '../../lib/xlsxExport'
 import { getPresetDates } from '../../lib/dateRanges'
 import { csvDate } from '../../lib/csv'
 
+/** Ledger rows shown per page. */
+const LEDGER_PAGE = 50
+
 export const InventoryAnalyticsView: React.FC = () => {
   const [range, setRange] = useState<'all' | 'today' | 'week' | 'month'>('all')
   const [loading, setLoading] = useState(true)
@@ -59,6 +62,8 @@ export const InventoryAnalyticsView: React.FC = () => {
   }, [loadAnalytics])
 
   // Filter movements for the table
+  /** Rows shown in the ledger table; Load More shows the next page. */
+  const [shownCount, setShownCount] = useState(LEDGER_PAGE)
   const filteredMovements = data.movements.filter((m) => {
     if (filterType !== 'all' && m.movement_type !== filterType) return false
     if (search.trim()) {
@@ -319,7 +324,6 @@ export const InventoryAnalyticsView: React.FC = () => {
                   <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Date &amp; Time</th>
                   <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Type</th>
                   <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Product / Variant</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Barcode</th>
                   <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Qty Delta</th>
                   <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Before → After</th>
                   <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">User</th>
@@ -327,7 +331,7 @@ export const InventoryAnalyticsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {filteredMovements.map((m) => (
+                {filteredMovements.slice(0, shownCount).map((m) => (
                   <tr key={m.id} className="hover:bg-black/[0.03] transition-colors">
                     <td className="p-3 font-mono text-[11px] text-gray-500">
                       {new Date(m.created_at).toLocaleString('en-IN', {
@@ -349,9 +353,6 @@ export const InventoryAnalyticsView: React.FC = () => {
                           Size / Variant: {m.variant.variant_name}
                         </div>
                       )}
-                    </td>
-                    <td className="p-3 font-mono text-xs font-bold text-gray-700">
-                      {m.barcode_id || '—'}
                     </td>
                     <td className="p-3 text-center font-black">
                       <span
@@ -380,6 +381,15 @@ export const InventoryAnalyticsView: React.FC = () => {
               </tbody>
             </table>
           </div>
+          {filteredMovements.length > shownCount && (
+            <div className="flex flex-col items-center gap-1 border-t border-black/10 p-4">
+              <button type="button" onClick={() => setShownCount((n) => n + LEDGER_PAGE)}
+                className="rounded-xl border border-[#D4AF37]/50 bg-white px-5 py-2 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] transition-colors cursor-pointer">
+                Load More
+              </button>
+              <span className="text-[10px] font-semibold text-black/50">Showing {shownCount} of {filteredMovements.length}</span>
+            </div>
+          )}
           </>
         )}
       </div>

@@ -2323,7 +2323,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                   </div>
 
                   <div className="space-y-4">
-                    {/* Category, Barcode, Storage Location and Low Stock Alert */}
+                    {/* Two even rows: Category, Barcode, Location / Photo, Low Stock Alert, Description */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 items-start">
                       <div>
                         <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
@@ -2386,7 +2386,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         </label>
                         <div className="flex items-center gap-2">
                           {imageUrl && <img src={imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg border border-black/10 object-cover" />}
-                          <label className="flex-1 h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-700 flex items-center gap-2 cursor-pointer hover:border-[#0A0A0A]">
+                          <label className="flex-1 h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-700 flex items-center gap-2 cursor-pointer hover:border-[#D4AF37]">
                             <ImagePlus size={14} className="text-[var(--accent)]" />
                             {imageUploading ? 'Uploading…' : imageUrl ? 'Change photo' : 'Upload photo'}
                             <input type="file" accept="image/*" className="sr-only" disabled={imageUploading} onChange={(e) => void handleImageFile(e.target.files?.[0])} />
@@ -2394,21 +2394,6 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                           {imageUrl && <button type="button" onClick={() => setImageUrl('')} className="text-[11px] font-bold text-red-600 hover:underline">Remove</button>}
                         </div>
                       </div>
-
-                      {hasVariants && (
-                      <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
-                          Description / Notes <span className="text-gray-400 font-normal ml-1">(Optional)</span>
-                        </label>
-                        <textarea
-                        rows={1}
-                        placeholder="Product material, care instructions, or rack location notes..."
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        className="w-full h-10 px-3.5 py-2.5 leading-5 rounded-xl border border-black/10 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] resize-none"
-                      />
-                      </div>
-                      )}
 
                       <div>
                         <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
@@ -2424,23 +2409,20 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         />
                       </div>
 
-                    </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                          Description / Notes <span className="text-gray-400 font-normal ml-1">(Optional)</span>
+                        </label>
+                        <textarea
+                          rows={1}
+                          placeholder="Material, care or rack notes…"
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          className="w-full min-h-10 h-10 px-3.5 py-2.5 leading-5 rounded-xl border border-black/10 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] resize-y"
+                        />
+                      </div>
 
-                    {/* Description (with pack sizes it sits beside Low Stock Alert above) */}
-                    {!hasVariants && (
-                    <div>
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
-                        Description / Notes <span className="text-gray-400 font-normal ml-1">(Optional)</span>
-                      </label>
-                      <textarea
-                        rows={2}
-                        placeholder="Product material, care instructions, or rack location notes..."
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        className="w-full p-3.5 rounded-xl border border-black/10 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] resize-none"
-                      />
                     </div>
-                    )}
 
                     {/* Special Offer / Free Gift */}
                     <div className="border border-black/10 rounded-xl p-4 bg-white space-y-3">

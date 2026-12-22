@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { filterInput } from '../components/filters/filterStyles'
 import {
-  AlertTriangle, CalendarDays, CheckCircle2, Clock3, Download, Edit2, Eye, Gem, MessageCircle, PiggyBank, Trash2,
+  AlertTriangle, CalendarDays, CheckCircle2, Clock3, Download, Edit2, Gem, MessageCircle, PiggyBank, Trash2,
   Plus, Printer, RefreshCw, Search, Settings, Trophy, Wallet, X,
 } from 'lucide-react'
 import { getErrorMessage } from '../lib/errorMessage'
@@ -155,6 +156,9 @@ export default function Schemes() {
 
   // Details
   const [detail, setDetail] = useState<JewelleryScheme | null>(null)
+  /** Installments in the details pop-up: which ones to list and how many (keeps the list short). */
+  const [instFilter, setInstFilter] = useState<'pending' | 'paid' | 'all'>('pending')
+  const [instShown, setInstShown] = useState(8)
   const [detailInstallments, setDetailInstallments] = useState<SchemeInstallment[]>([])
   const [detailRedemptions, setDetailRedemptions] = useState<SchemeRedemption[]>([])
   const [detailAction, setDetailAction] = useState<'cancel' | 'transfer' | 'close' | null>(null)
@@ -448,6 +452,7 @@ export default function Schemes() {
   // ── Details ─────────────────────────────────────────────────────────────
   const openDetail = async (scheme: JewelleryScheme) => {
     setDetail(scheme)
+    setInstFilter('pending'); setInstShown(8)
     setDetailAction(null)
     setModalError('')
     setDetailInstallments([])
@@ -818,20 +823,18 @@ export default function Schemes() {
     </div>
 
     {view === 'dashboard' ? <SchemeDashboard schemes={schemes} today={today} /> : view === 'schemes' ? <>
-      <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-        <div className="grid gap-3 lg:grid-cols-[1fr_auto_auto]">
-          <label className="relative"><Search className="absolute left-3 top-3 text-[#9CA3AF]" size={17} /><input className={`${inputClass} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search scheme ID, customer, phone or scheme name" /></label>
-          <div className="flex flex-wrap gap-2">
-            {(['all', 'active', 'payment_due', 'completed', 'matured', 'redeemed', 'cancelled'] as const).map((value) => (
-              <button key={value} onClick={() => setStatusFilter(value)} className={`rounded-lg px-3 py-2 text-xs font-black ${statusFilter === value ? 'bg-[var(--accent-dark)] text-white' : 'bg-black/[0.03] text-[#000000]'}`}>
-                {value === 'all' ? 'All' : SCHEME_STATUS_LABELS[value]}
-              </button>
-            ))}
-          </div>
-          <button onClick={exportSchemes} disabled={!filtered.length} className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-200 disabled:opacity-40 cursor-pointer">
-            <Download size={13} /> Export CSV
-          </button>
+      <div className="rounded-2xl border border-black/10 bg-white p-3 shadow-xs flex flex-wrap items-center gap-3">
+        <label className="relative flex-1 min-w-[260px]"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" size={16} /><input className={`${filterInput} pl-9`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search scheme ID, customer, phone or scheme name" /></label>
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+          {(['all', 'active', 'payment_due', 'completed', 'matured', 'redeemed', 'cancelled'] as const).map((value) => (
+            <button key={value} onClick={() => setStatusFilter(value)} className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer ${statusFilter === value ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+              {value === 'all' ? 'All' : SCHEME_STATUS_LABELS[value]}
+            </button>
+          ))}
         </div>
+        <button onClick={exportSchemes} disabled={!filtered.length} className="flex h-9 items-center gap-1.5 px-4 border border-[#A88426] bg-white text-[#8A6A1E] hover:bg-[#A88426] hover:text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40">
+          <Download size={13} /> Export CSV
+        </button>
       </div>
 
       <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
@@ -880,10 +883,10 @@ export default function Schemes() {
                       <p className="text-[#000000]">{redemptionLabel(s)}</p>
                     </td>
                     <td className="px-4 py-3.5 align-middle">
-                      <span className={`inline-block rounded-xl border px-2.5 py-1.5 text-xs font-black ${STATUS_STYLES[status]}`}>{SCHEME_STATUS_LABELS[status]}</span>
+                      <span className={`inline-block whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-black ${STATUS_STYLES[status]}`}>{SCHEME_STATUS_LABELS[status]}</span>
                     </td>
                     <td className="px-4 py-3.5 align-middle">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-nowrap items-center gap-1.5">
                         {canCollect && (
                           <button type="button" onClick={() => void openCollect(s)} className="flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 text-xs font-black shadow-xs transition-all active:scale-95 cursor-pointer whitespace-nowrap" title="Collect Installment">
                             Collect
@@ -1232,19 +1235,22 @@ export default function Schemes() {
     </div></ModalPortal>}
 
     {/* ── Details drawer ── */}
-    {detail && <ModalPortal><div className="fixed inset-0 z-[997] flex justify-end bg-black/45">
-      <div className="h-full w-full max-w-2xl overflow-y-auto bg-white p-5 sm:p-6 shadow-2xl">
-        <div className="flex items-start justify-between">
-          <div><p className="text-xs font-black text-emerald-600">{detail.schemeNumber}</p><h3 className="text-2xl font-black">{detail.schemeName}</h3><p className="text-xs text-[#000000]">{detail.customerName}{detail.phone ? ` • ${detail.phone}` : ''}</p></div>
-          <button onClick={() => setDetail(null)}><X /></button>
+    {detail && <ModalPortal><div className="fixed inset-0 z-[997] flex items-center justify-center bg-black/55 p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setDetail(null) }}>
+      <div className="w-full max-w-4xl max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-black/10 bg-white px-6 pt-5 pb-4">
+          <div className="min-w-0">
+            <h3 className="text-2xl font-black text-[#111111]">{detail.schemeName}</h3>
+            <p className="mt-0.5 font-mono text-xs font-bold text-[#A88426]">{detail.schemeNumber}</p>
+            <p className="text-xs font-semibold text-black/55">{detail.customerName}{detail.phone ? ` • ${detail.phone}` : ''}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" disabled={detail.installmentsPaid === 0 || !detail.phone} onClick={() => void latestReceipt(detail, 'whatsapp')} title="Send the latest receipt on WhatsApp" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20 cursor-pointer disabled:opacity-40"><WhatsAppIcon className="w-4 h-4" /></button>
+            <button onClick={() => setDetail(null)} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 hover:bg-black/5 cursor-pointer"><X size={18} /></button>
+          </div>
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <button type="button" disabled={detail.installmentsPaid === 0} onClick={() => void latestReceipt(detail, 'page')} title="Print the latest receipt" className="flex items-center justify-center gap-2 rounded-xl border border-black/15 bg-white py-3 text-[11px] font-black uppercase tracking-wider text-[#000000] hover:bg-black/5 cursor-pointer disabled:opacity-40"><Printer className="w-4 h-4 text-[var(--accent)]" /> Print</button>
-          <button type="button" disabled={detail.installmentsPaid === 0} onClick={() => void latestReceipt(detail, 'print')} title="View the latest receipt" className="flex items-center justify-center gap-2 rounded-xl border border-black/15 bg-white py-3 text-[11px] font-black uppercase tracking-wider text-[#000000] hover:bg-black/5 cursor-pointer disabled:opacity-40"><Eye className="w-4 h-4 text-[var(--accent)]" /> View Receipt</button>
-          <button type="button" disabled={detail.installmentsPaid === 0 || !detail.phone} onClick={() => void latestReceipt(detail, 'whatsapp')} className="flex items-center justify-center gap-2 rounded-xl bg-[#10B981] hover:bg-[#059669] py-3 text-[11px] font-black uppercase tracking-wider text-white cursor-pointer disabled:opacity-40"><WhatsAppIcon className="w-4 h-4" /> WhatsApp</button>
-        </div>
+        <div className="px-6 py-5">
         {modalError && <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-4">
           {[
             ['Customer', detail.customerName || '—'], ['Phone', detail.phone], ['Status', SCHEME_STATUS_LABELS[deriveSchemeStatus(detail, today)]],
             ['Start Date', fmtDate(detail.startDate)], ['Maturity Date', fmtDate(detail.maturityDate)], ['Next Due', fmtDate(detail.nextDueDate)],
@@ -1254,7 +1260,7 @@ export default function Schemes() {
             ['Gold Saved', `${detail.totalGrams.toFixed(3)} g (${detail.goldPurity})${detail.gramsRedeemed > 0 ? ` • ${schemeGramsLeft(detail).toFixed(3)} g left` : ''}`],
             ['Redeem By', gramRedemptionAllowed(detail, rules, today).allowed ? 'Value or grams (admin)' : `Value only${detail.totalGrams > 0 ? ` (${gramRedemptionAllowed(detail, rules, today).reason.replace(/^Value only:? ?/, '').replace(/\.$/, '') || 'no grams'})` : ''}`],
             ['Gift', detail.giftGiven ? `Given${detail.giftGivenAt ? ` ${fmtDate(detail.giftGivenAt)}` : ''}` : 'Not given'],
-          ].map(([k, v]) => <div key={k} className="rounded-xl bg-black/[0.03] p-3"><p className="text-[10px] font-bold uppercase text-[#000000]">{k}</p><p className="mt-1 break-words text-sm font-bold">{v}</p></div>)}
+          ].map(([k, v]) => <div key={k} className="min-w-0"><p className="text-[10px] font-black uppercase tracking-wider text-black/50">{k}</p><p className="mt-1 break-words text-sm font-bold text-[#111111]">{v}</p></div>)}
         </div>
         {detail.cancelReason && <div className="mt-3 rounded-xl border border-black/10 bg-gray-50 p-3 text-sm"><b>Cancelled:</b> {detail.cancelReason}</div>}
         {detail.closedEarlyAt && <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm"><b>Closed early</b> on {fmtDate(detail.closedEarlyAt)}.{detail.benefitForfeited ? ' Benefit does not apply.' : ''} {gramRedemptionAllowed(detail, rules, today).allowed ? 'Can be redeemed by value or grams.' : 'Redeemed by value.'}</div>}
@@ -1290,13 +1296,36 @@ export default function Schemes() {
         )}
         {detail.notes && <div className="mt-3 rounded-xl border p-3"><p className="text-[10px] font-bold uppercase text-[#000000]">Notes</p><p className="text-sm">{detail.notes}</p></div>}
 
+        {(() => {
+          const pendingOf = (st: string) => st === 'due' || st === 'overdue' || st === 'upcoming'
+          const listed = detailInstallments.filter((i) => {
+            const st = installmentDisplayStatus(i, detail.status, today)
+            return instFilter === 'all' ? true : instFilter === 'paid' ? st === 'paid' : pendingOf(st)
+          })
+          const counts = {
+            pending: detailInstallments.filter((i) => pendingOf(installmentDisplayStatus(i, detail.status, today))).length,
+            paid: detailInstallments.filter((i) => installmentDisplayStatus(i, detail.status, today) === 'paid').length,
+            all: detailInstallments.length,
+          }
+          return (
         <div className="mt-6">
-          <h4 className="font-black">Installments</h4>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h4 className="text-sm font-black uppercase tracking-wider text-[#A88426]">Installments</h4>
+            <div className="flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+              {([['pending', 'Pending'], ['paid', 'Paid'], ['all', 'All']] as const).map(([k, label]) => (
+                <button key={k} type="button" onClick={() => { setInstFilter(k); setInstShown(8) }}
+                  className={`px-3 py-1.5 rounded-lg text-xs cursor-pointer ${instFilter === k ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                  {label} <span className="text-[10px] opacity-60">{counts[k]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="mt-2 overflow-x-auto rounded-xl border border-black/10">
-            <table className="w-full text-left text-xs">
-              <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]"><tr>{['#', 'Due', 'Amount', 'Status', 'Paid On', 'Method', 'Gold Rate', 'Gold (g)', 'Receipt', ''].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+            <table className="w-full text-left text-xs whitespace-nowrap">
+              <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]"><tr>{['#', 'Due', 'Amount', 'Status', 'Paid On', 'Method', 'Gold Rate', 'Gold (g)', 'Receipt', ''].map((h) => <th key={h} className="px-4 py-3 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-black/5">
-                {detailInstallments.map((i) => (
+                {listed.length === 0 && <tr><td colSpan={10} className="px-4 py-6 text-center text-black/50">Nothing here.</td></tr>}
+                {listed.slice(0, instShown).map((i) => (
                   <tr key={i.id}>
                     <td className="px-4 py-2 font-bold">{i.installmentNumber}</td>
                     <td className={`px-3 py-2 ${installmentDisplayStatus(i, detail.status, today) === 'overdue' ? 'text-red-600 font-bold' : ''}`}>{fmtDate(i.dueDate)}</td>
@@ -1322,10 +1351,17 @@ export default function Schemes() {
               </tbody>
             </table>
           </div>
+          {listed.length > instShown && (
+            <button type="button" onClick={() => setInstShown((n) => n + 12)} className="mt-2 w-full rounded-xl border border-dashed border-[#A88426]/50 py-2 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] cursor-pointer">
+              Show more ({listed.length - instShown} left)
+            </button>
+          )}
         </div>
+          )
+        })()}
 
         <div className="mt-6">
-          <h4 className="font-black">Redemptions</h4>
+          <h4 className="text-sm font-black uppercase tracking-wider text-[#A88426]">Redemptions</h4>
           <div className="mt-2 space-y-2">
             {detailRedemptions.length === 0 ? <p className="text-sm text-[#000000]">Not redeemed yet.</p> : detailRedemptions.map((r) => (
               <div key={r.id} className={`flex flex-wrap justify-between gap-2 rounded-xl p-3 text-sm ${r.status === 'reversed' ? 'bg-gray-50 text-gray-400 line-through' : 'bg-emerald-50'}`}>
@@ -1454,6 +1490,7 @@ export default function Schemes() {
             )}
           </div>
         )}
+        </div>
       </div>
     </div></ModalPortal>}
 

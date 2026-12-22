@@ -1,7 +1,7 @@
 import { PAYMENT_MODES, SPLIT_MODES, paymentModeLabel, splitTotal, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
 
 /**
- * Cash / UPI / Card / Bank / Cheque / Mixed buttons. With Mixed, one amount box per mode
+ * Cash / UPI / Card / Bank / Cheque / Split as one segmented bar. With Split, one amount box per mode
  * appears and the running total is checked against `total`.
  */
 export function PaymentModePicker({ mode, onMode, split, onSplit, total, label = 'Payment Mode' }: {
@@ -14,34 +14,38 @@ export function PaymentModePicker({ mode, onMode, split, onSplit, total, label =
 }) {
   const entered = splitTotal(split)
   const left = Math.round((total - entered) * 100) / 100
+  const fmt = (v: number) => v.toLocaleString('en-IN', { maximumFractionDigits: 2 })
   return (
     <div>
       <p className="mb-2 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="flex w-full flex-wrap gap-1 rounded-xl border border-black/10 bg-[#F7F7F7] p-1">
         {PAYMENT_MODES.map(m => (
           <button key={m} type="button" onClick={() => onMode(m)}
-            className={`py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.12em] border-2 transition-colors cursor-pointer ${mode === m ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white text-[#000000] border-black/10 hover:border-black/25'}`}>
+            className={`flex-1 min-w-[64px] h-9 rounded-lg text-[11px] font-black uppercase tracking-[0.08em] transition-colors cursor-pointer ${mode === m ? 'bg-[#A88426] text-white shadow-sm' : 'text-[#000000] hover:bg-white'}`}>
             {paymentModeLabel(m)}
           </button>
         ))}
       </div>
       {mode === 'mixed' && (
-        <div className="mt-3 rounded-xl border border-black/10 bg-[#FAFAFA] p-3 space-y-2">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="mt-3 rounded-xl border border-black/10 bg-white p-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-2">
             {SPLIT_MODES.map(m => (
-              <label key={m} className="block">
-                <span className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-[#000000]/70">{paymentModeLabel(m)}</span>
+              <label key={m} className="flex h-10 items-center overflow-hidden rounded-lg border border-black/10 bg-white focus-within:border-[#D4AF37]">
+                <span className="flex h-full w-[68px] shrink-0 items-center bg-[#F7F7F7] px-2.5 text-[10px] font-black uppercase tracking-wider text-[#000000] border-r border-black/10">{paymentModeLabel(m)}</span>
+                <span className="pl-2.5 text-xs font-bold text-black/40">₹</span>
                 <input type="number" min="0" step="0.01" inputMode="decimal" value={split[m] ?? ''} placeholder="0"
                   onChange={e => onSplit({ ...split, [m]: e.target.value })}
                   onWheel={e => e.currentTarget.blur()}
-                  className="w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-bold text-[#000000] focus:border-[var(--accent)] focus:outline-none" />
+                  className="min-w-0 flex-1 h-full bg-transparent px-1.5 text-sm font-bold text-[#000000] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
               </label>
             ))}
           </div>
-          <p className={`text-[11px] font-bold ${left === 0 ? 'text-emerald-700' : 'text-[#B45309]'}`}>
-            Entered ₹{entered.toLocaleString('en-IN', { maximumFractionDigits: 2 })} of ₹{total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-            {left === 0 ? ' — matches' : left > 0 ? ` — ₹${left.toLocaleString('en-IN', { maximumFractionDigits: 2 })} still to split` : ` — ₹${Math.abs(left).toLocaleString('en-IN', { maximumFractionDigits: 2 })} too much`}
-          </p>
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-black/5 pt-2.5 text-[11px] font-bold">
+            <span className="text-black/60">Entered ₹{fmt(entered)} of ₹{fmt(total)}</span>
+            <span className={left === 0 ? 'text-emerald-700' : 'text-[#B45309]'}>
+              {left === 0 ? 'Matches' : left > 0 ? `₹${fmt(left)} left` : `₹${fmt(Math.abs(left))} too much`}
+            </span>
+          </div>
         </div>
       )}
     </div>

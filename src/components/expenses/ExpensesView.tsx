@@ -148,18 +148,24 @@ export const ExpensesView: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col w-full pb-8 animate-in fade-in duration-300">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+      {/* Header: title left, one action right; the period bar on its own row (Mr.Black layout) */}
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
         <div>
           <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-            <Wallet className="w-7 h-7 text-[var(--accent)]" />
+            <Wallet className="w-7 h-7 text-[#A88426]" />
             Expense Tracker
           </h2>
-          <p className="text-xs text-[#000000] font-semibold mt-1">
-            Record what the shop spends. Expenses are offset against sales to show your real Net Profit on the dashboard.
+          <p className="text-xs text-black/60 font-semibold mt-1">
+            Record what the shop spends. Expenses are offset against sales to show your real Net Profit.
           </p>
         </div>
-        {view === 'expenses' ? (
+        <button type="button" onClick={() => setView(view === 'expenses' ? 'categories' : 'expenses')}
+          className="inline-flex h-10 items-center gap-1.5 px-4 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111111] rounded-xl text-xs font-bold transition-colors cursor-pointer">
+          {view === 'expenses' ? <><Tag className="w-3.5 h-3.5" /> Manage Categories</> : <><Receipt className="w-3.5 h-3.5" /> Back to Expenses</>}
+        </button>
+      </div>
+      {view === 'expenses' && (
+        <div className="mb-5">
           <PeriodBar
             preset={period}
             from={range.from}
@@ -169,26 +175,16 @@ export const ExpensesView: React.FC = () => {
             onTo={v => { setEndDate(v); setStartDate(range.from); setPeriod('custom') }}
             onExport={() => exportExpensesToCSV(stats.filtered)}
             exportDisabled={stats.filtered.length === 0}
-          >
-            <button type="button" onClick={() => setView('categories')}
-              className="flex items-center gap-1.5 px-3 py-2 border border-black/10 bg-white text-[#000000] hover:bg-black/5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer">
-              <Tag className="w-3.5 h-3.5" /> Manage Categories
-            </button>
-          </PeriodBar>
-        ) : (
-          <button type="button" onClick={() => setView('expenses')}
-            className="flex items-center gap-1.5 px-3 py-2 border border-black/10 bg-white text-[#000000] hover:bg-black/5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer">
-            <Receipt className="w-3.5 h-3.5" /> Back to Expenses
-          </button>
-        )}
-      </div>
+          />
+        </div>
+      )}
 
       {view === 'categories' ? (
         <ExpenseCategoriesView categories={categories} onCategoriesUpdated={() => { void loadCategories(); void loadExpenses() }} />
       ) : (
         <>
           <FilterCard
-            tabs={[{ id: 'ALL', label: 'All' }, ...PAYMENT_MODES.map(m => ({ id: m, label: m }))]}
+            tabs={[{ id: 'ALL', label: 'All' }, ...PAYMENT_MODES.map(m => ({ id: m, label: m === 'MIXED' ? 'SPLIT' : m }))]}
             activeTab={modeFilter}
             onTab={setModeFilter}
             onSearch={() => setSearch(searchDraft)}

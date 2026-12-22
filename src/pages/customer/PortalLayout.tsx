@@ -114,10 +114,10 @@ export default function PortalLayout() {
   const Badge = () => unread > 0 ? <span className="ml-auto rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-black leading-none text-white">{unread}</span> : null
 
   return (
-    <div className="min-h-dvh h-dvh overflow-y-auto bg-white text-[#111111]">
+    <div className="min-h-dvh h-dvh overflow-y-auto bg-white text-[#111111] print:h-auto print:overflow-visible">
       <div className="flex w-full gap-6 lg:pr-6">
         {/* ── Desktop side menu ── */}
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/20 bg-shop px-3 pb-3 text-white shadow-2xl lg:flex">
+        <aside className="print:hidden sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/20 bg-shop px-3 pb-3 text-white shadow-2xl lg:flex">
           {/* Mr.Black wordmark: logo, first word in gold script, the rest in white serif */}
           <div className="-mx-3 flex items-center gap-3 border-b border-white/20 px-5 py-5">
             <img src={settings?.logoUrl || BRAND_LOGO} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-black object-cover ring-1 ring-[#D4AF37]/60" />
@@ -157,9 +157,9 @@ export default function PortalLayout() {
           </div>
         </aside>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 flex min-h-dvh flex-col">
           {/* ── Phone / tablet top bar ── */}
-          <header className="sticky top-0 z-30 border-b border-black/10 bg-white/95 backdrop-blur lg:hidden">
+          <header className="print:hidden sticky top-0 z-30 border-b border-black/10 bg-white/95 backdrop-blur lg:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
                 <img src={settings?.logoUrl || BRAND_LOGO} alt="" className="h-9 w-9 rounded-xl border border-black/10 object-contain" />
@@ -180,16 +180,24 @@ export default function PortalLayout() {
             </div>
           </header>
 
-          <main className="px-3 py-4 pb-28 sm:px-5 lg:px-0 lg:py-5 lg:pb-8">
+          <main className="flex-1 px-3 py-4 sm:px-5 lg:px-0 lg:py-5">
             {error && <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}
             {loading && !data ? <div className="flex items-center justify-center py-24 text-sm font-semibold text-black/50"><Gem className="mr-2 h-5 w-5 animate-pulse" /> Loading your account…</div>
               : <Outlet context={{ data, notifications, refresh, loading, error } satisfies PortalContext} />}
           </main>
+
+          {/* Footer with a divider line, as on the shop pages */}
+          <footer className="print:hidden mt-6 mb-24 lg:mb-0 border-t border-black/10 px-3 sm:px-5 lg:px-0 py-5 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold text-black/55">
+            <span>© {new Date().getFullYear()} {shopName.toUpperCase()}. All Rights Reserved</span>
+            <span>Powered by <b className="text-[#A88426]">Cenexa Systems</b> © {new Date().getFullYear()}</span>
+            <button type="button" onClick={(e) => (e.currentTarget.closest('.overflow-y-auto') as HTMLElement | null)?.scrollTo({ top: 0, behavior: 'smooth' })}
+              aria-label="Back to top" className="flex h-10 w-10 items-center justify-center rounded-full border border-black/15 text-black hover:border-[#A88426] hover:text-[#A88426] cursor-pointer">↑</button>
+          </footer>
         </div>
       </div>
 
       {/* ── Phone bottom bar ── */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Main">
+      <nav className="print:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Main">
         <div className="mx-auto grid max-w-lg grid-cols-5 items-end px-2">
           {([['/customer/dashboard', 'Home', Home], ['/customer/bills', 'Bills', FileText], ['/customer/pay-upi', 'Pay', QrCode], ['/customer/schemes', 'Schemes', PiggyBank]] as const).map(([to, label, Icon]) => (
             to === '/customer/pay-upi' ? (
