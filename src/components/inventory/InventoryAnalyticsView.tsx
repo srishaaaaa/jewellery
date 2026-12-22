@@ -13,13 +13,11 @@ import {
   inventoryService,
   type InventoryAnalyticsSummary,
   type InventoryMovement,
-  type InventoryStockItem,
 } from '../../services/inventoryService'
 import { BRAND_MONOGRAM } from '../../lib/brand'
 import { downloadCsv, type XlsxColumn } from '../../lib/xlsxExport'
 import { getPresetDates } from '../../lib/dateRanges'
 import { csvDate } from '../../lib/csv'
-import { lowStockLimit } from '../../lib/stockLevels'
 
 export const InventoryAnalyticsView: React.FC = () => {
   const [range, setRange] = useState<'all' | 'today' | 'week' | 'month'>('all')
@@ -75,67 +73,6 @@ export const InventoryAnalyticsView: React.FC = () => {
     }
     return true
   })
-
-  const [exportingSnapshot, setExportingSnapshot] = useState(false)
-
-  const exportSnapshotCsv = async () => {
-    setExportingSnapshot(true)
-    try {
-      const items: InventoryStockItem[] = await inventoryService.fetchInventoryItems()
-      if (!items || items.length === 0) return
-
-      const columns: XlsxColumn[] = [
-        { header: 'Product ID', width: 12 },
-        { header: 'Product Name', width: 30 },
-        { header: 'Variant ID', width: 14 },
-        { header: 'Variant Name (Size)', width: 20 },
-        { header: 'Category', width: 18 },
-        { header: 'Barcode', width: 18 },
-        { header: 'Current Stock (Units)', width: 16 },
-        { header: 'Purchase Price (INR)', width: 16 },
-        { header: 'Selling Price (INR)', width: 16 },
-        { header: 'Total Valuation Cost (INR)', width: 20 },
-        { header: 'Total Valuation Retail (INR)', width: 22 },
-        { header: 'Stock Status', width: 14 },
-        { header: 'Last Updated', width: 20 },
-      ]
-
-      const rows = items.map((it: InventoryStockItem) => {
-        const costPrice = it.purchase_price ?? 0
-        const sellingPrice = it.price ?? 0
-        const stock = it.stock ?? 0
-        const valCost = Math.round(costPrice * stock * 100) / 100
-        const valRetail = Math.round(sellingPrice * stock * 100) / 100
-        const status = stock <= 0 ? 'Out of Stock' : stock <= lowStockLimit(it.low_stock_alert) ? 'Low Stock' : 'In Stock'
-
-        return [
-          it.product_id,
-          it.name || '',
-          it.variant_id || '',
-          it.variant_name || '',
-          it.category || 'General',
-          it.barcode || '',
-          stock,
-          costPrice,
-          sellingPrice,
-          valCost,
-          valRetail,
-          status,
-          csvDate(it.updated_at, true)
-        ]
-      })
-
-      downloadCsv({
-        filename: `${BRAND_MONOGRAM}_Inventory_Snapshot_${new Date().toISOString().slice(0, 10)}`,
-        columns,
-        rows,
-      })
-    } catch (err) {
-      console.error('Failed to export inventory snapshot:', err)
-    } finally {
-      setExportingSnapshot(false)
-    }
-  }
 
   const exportCsv = async () => {
     if (filteredMovements.length === 0) return
@@ -250,22 +187,6 @@ export const InventoryAnalyticsView: React.FC = () => {
             title="Refresh"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-          </button>
-
-          {/* Export Current Inventory Snapshot CSV */}
-          <button
-            type="button"
-            onClick={exportSnapshotCsv}
-            disabled={exportingSnapshot}
-            className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-black hover:bg-emerald-100 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap"
-            title="Export complete current stock snapshot with valuations"
-          >
-            {exportingSnapshot ? (
-              <span className="w-3.5 h-3.5 border-2 border-emerald-800/30 border-t-emerald-800 rounded-full animate-spin inline-block" />
-            ) : (
-              <Download size={13} className="text-emerald-700" />
-            )}
-            <span>Export Snapshot CSV</span>
           </button>
 
           {/* Export Movements Ledger CSV */}
