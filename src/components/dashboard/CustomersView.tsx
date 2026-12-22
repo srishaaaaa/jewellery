@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import { csvDate, csvPhone, downloadCsv } from '../../lib/csv'
-import { ChevronRight, KeyRound, Plus, Search, Users } from 'lucide-react'
+import { Cake, ChevronRight, Gift, Heart, KeyRound, Plus, Search, Users } from 'lucide-react'
+import { filterInput } from '../filters/filterStyles'
 import { customerService, maskAadhaar, type CustomerRecord } from '../../services/customerService'
 import { formatPhoneDisplay } from '../../lib/phone'
 import { CustomerFormModal } from './CustomerFormModal'
@@ -54,95 +55,127 @@ export default function CustomersView() {
     )
   }
 
+  const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?'
+  const stats = [
+    { label: 'Total Customers', value: customers.length, sub: 'Saved in the shop', Icon: Users, tile: 'bg-[#FBF3DE] text-[#A88426]' },
+    { label: 'Birthdays Saved', value: customers.filter((c) => c.birthday).length, sub: 'Get birthday wishes', Icon: Cake, tile: 'bg-black/5 text-black' },
+    { label: 'Anniversaries Saved', value: customers.filter((c) => c.anniversary).length, sub: 'Get anniversary wishes', Icon: Heart, tile: 'bg-[#D4AF37]/15 text-[#8A6A1E]' },
+    { label: 'Offers Allowed', value: customers.filter((c) => c.allowOffers !== false).length, sub: 'Can receive WhatsApp offers', Icon: Gift, tile: 'bg-emerald-50 text-emerald-700' },
+  ]
+  const dash = <span className="text-black/25">—</span>
+
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
       {adding && (
         <CustomerFormModal customer={null} onClose={() => setAdding(false)}
           onSaved={(saved) => { upsert(saved); setAdding(false); setSelected(saved) }} />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl p-3 bg-[var(--accent-a10)] text-[var(--accent-dark)]"><Users size={20} /></div>
-          <div>
-            <h2 className="text-xl font-black text-[#000000]">Customers</h2>
-            <p className="text-xs font-semibold text-[#000000]">{loading ? 'Loading…' : `${customers.length} saved customer${customers.length === 1 ? '' : 's'}`}</p>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Customers</h2>
+          <p className="mt-1 text-xs font-semibold text-black/70">{loading ? 'Loading…' : 'Everyone you have billed or added. Open a customer to see their full profile.'}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="flex items-center gap-1.5 px-4 py-2 border-2 border-[var(--accent)] bg-transparent text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm"
-            onClick={() => downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}`, [
-              ['Name', 'Phone', 'Email', 'Address', 'Birthday', 'Anniversary', 'PAN'],
-              ...matches.map((c) => [c.name, csvPhone(c.phone), c.email || '', c.address, c.birthday ? csvDate(c.birthday) : '', c.anniversary ? csvDate(c.anniversary) : '', c.pan || '']),
-            ])}>
-            <Download size={14} /> Export CSV
-          </button>
-          <button type="button" onClick={() => setAdding(true)}
-            className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:opacity-90 cursor-pointer">
-            <Plus size={16} /> Add Customer
-          </button>
-        </div>
+        <button type="button" onClick={() => setAdding(true)}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#A88426] px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#8A6A1E] cursor-pointer">
+          <Plus size={14} /> Add Customer
+        </button>
       </div>
 
-      <label className="relative block">
-        <Search className="absolute left-3 top-3 text-[#9CA3AF]" size={17} />
-        <input
-          className="w-full h-11 rounded-xl border border-black/10 bg-white pl-10 pr-3 text-sm font-semibold text-[#000000] outline-none focus:border-[var(--accent)] shadow-sm"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name, mobile, email, address or PAN"
-        />
-      </label>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((c) => (
+          <div key={c.label} className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{c.label}</p>
+              <p className="mt-1.5 text-xl font-black text-black">{c.value}</p>
+              <p className="truncate text-[10px] font-semibold text-black/50">{c.sub}</p>
+            </div>
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 ${c.tile}`}><c.Icon size={18} /></div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/10 bg-white p-2 shadow-sm">
+        <label className="relative min-w-[220px] flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" size={14} />
+          <input className={`${filterInput} pl-9`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, mobile, email, address or PAN..." />
+        </label>
+        <span className="px-2 text-[11px] font-bold text-black/55 whitespace-nowrap">{matches.length} of {customers.length}</span>
+        <button type="button" disabled={matches.length === 0}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 disabled:opacity-40 cursor-pointer"
+          onClick={() => downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}`, [
+            ['Name', 'Phone', 'Email', 'Address', 'Birthday', 'Anniversary', 'PAN'],
+            ...matches.map((c) => [c.name, csvPhone(c.phone), c.email || '', c.address, c.birthday ? csvDate(c.birthday) : '', c.anniversary ? csvDate(c.anniversary) : '', c.pan || '']),
+          ])}>
+          <Download size={13} /> Export
+        </button>
+      </div>
 
       {!loading && matches.length === 0 ? (
-        <div className="rounded-xl border border-black/10 bg-white p-10 text-center text-sm font-semibold text-[#000000] shadow-sm">
-          {customers.length === 0 ? 'No customers saved yet. They are added automatically when you bill them, or use Add Customer.' : 'No customers match your search.'}
+        <div className="flex flex-col items-center rounded-2xl border border-black/10 bg-white px-5 py-14 text-center shadow-sm">
+          <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D4AF37]/10 text-[#A88426]"><Users size={24} /></span>
+          <p className="text-sm font-black text-black">{customers.length === 0 ? 'No customers saved yet' : 'No customers match your search'}</p>
+          {customers.length === 0 && <p className="mt-1 text-[11px] font-medium text-black/50">They are added automatically when you bill them, or use Add Customer.</p>}
         </div>
       ) : <>
         {/* Phones: one card per customer */}
-        <div className="space-y-2 md:hidden">
+        <div className="divide-y divide-black/5 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm md:hidden">
           {matches.map((c) => (
             <button key={c.id} type="button" onClick={() => setSelected(c)}
-              className="w-full flex items-center gap-3 rounded-xl border border-black/10 bg-white p-3 text-left shadow-sm hover:bg-black/[0.02] cursor-pointer">
+              className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#FAFAF7] cursor-pointer">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#A88426] text-xs font-black text-white">{initials(c.name)}</span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-black text-[#000000] break-words">{c.name || 'Customer'}</p>
-                <p className="text-xs font-semibold text-[#000000]">{formatPhoneDisplay(c.phone) || c.phone}</p>
-                {c.address && <p className="text-xs text-[#000000] break-words">{c.address}</p>}
+                <p className="truncate text-sm font-black text-black">{c.name || 'Customer'}</p>
+                <p className="font-mono text-[11px] font-semibold text-black/55">{formatPhoneDisplay(c.phone) || c.phone}</p>
               </div>
-              <ChevronRight size={18} className="shrink-0 text-[#9CA3AF]" />
+              <ChevronRight size={16} className="shrink-0 text-black/30" />
             </button>
           ))}
         </div>
 
         {/* Larger screens: full table */}
-        <div className="hidden md:block rounded-xl border border-black/10 bg-white shadow-sm overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#F9FAFB]">
-              <tr>
-                {['Name', 'Mobile', 'Email', 'Address', 'Birthday', 'Anniversary', 'PAN', 'Aadhaar', 'Offers', 'Portal'].map((h) => (
-                  <th key={h} className="px-4 py-3 text-[10px] font-bold text-[#000000] uppercase tracking-widest whitespace-nowrap">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/5">
-              {matches.map((c) => (
-                <tr key={c.id} onClick={() => setSelected(c)} className="cursor-pointer hover:bg-[#FFF9E6] align-top">
-                  <td className="px-4 py-2.5 font-black text-[#000000]">{c.name || 'Customer'}</td>
-                  <td className="px-4 py-2.5 font-semibold text-[#000000] whitespace-nowrap">{formatPhoneDisplay(c.phone) || c.phone}</td>
-                  <td className="px-4 py-2.5 text-[#000000] break-all">{c.email || '—'}</td>
-                  <td className="px-4 py-2.5 text-[#000000] min-w-[160px]">{c.address || '—'}</td>
-                  <td className="px-4 py-2.5 text-[#000000] whitespace-nowrap">{fmtDate(c.birthday) || '—'}</td>
-                  <td className="px-4 py-2.5 text-[#000000] whitespace-nowrap">{fmtDate(c.anniversary) || '—'}</td>
-                  <td className="px-4 py-2.5 text-[#000000] whitespace-nowrap">{c.pan || '—'}</td>
-                  <td className="px-4 py-2.5 text-[#000000] whitespace-nowrap">{maskAadhaar(c.aadhaar) || '—'}</td>
-                  <td className="px-4 py-2.5 text-[#000000] whitespace-nowrap">{c.allowOffers === false ? 'No' : 'Yes'}</td>
-                  <td className="px-4 py-1.5">
-                    <button type="button" onClick={(e) => { e.stopPropagation(); setPasswordFor(c) }} aria-label={`Portal password for ${c.name || c.phone}`} title="Set or reset portal password" className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white hover:bg-black/5 cursor-pointer"><KeyRound className="h-3.5 w-3.5" /></button>
-                  </td>
+        <div className="hidden overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm md:block">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-black/10 bg-[#F9FAFB]">
+                <tr>
+                  {['Customer', 'Address', 'Birthday', 'Anniversary', 'PAN / Aadhaar', 'Offers', ''].map((h, i) => (
+                    <th key={i} className={`whitespace-nowrap px-4 py-3 text-[10px] font-black uppercase tracking-wider text-black/60 ${i === 6 ? 'text-right' : ''}`}>{h}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-black/5">
+                {matches.map((c) => (
+                  <tr key={c.id} onClick={() => setSelected(c)} className="cursor-pointer hover:bg-[#FAFAF7]">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#A88426] text-[11px] font-black text-white">{initials(c.name)}</span>
+                        <div className="min-w-0">
+                          <p className="truncate font-black text-black">{c.name || 'Customer'}</p>
+                          <p className="truncate text-[11px] font-semibold text-black/55"><span className="font-mono">{formatPhoneDisplay(c.phone) || c.phone}</span>{c.email && <> · {c.email}</>}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="max-w-[260px] px-4 py-3 font-semibold text-black/80"><p className="line-clamp-2">{c.address || dash}</p></td>
+                    <td className="whitespace-nowrap px-4 py-3 font-bold text-black">{fmtDate(c.birthday) || dash}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-bold text-black">{fmtDate(c.anniversary) || dash}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] font-bold text-black/70">
+                      {c.pan || maskAadhaar(c.aadhaar) ? <>{c.pan && <p>{c.pan}</p>}{maskAadhaar(c.aadhaar) && <p className="text-black/50">{maskAadhaar(c.aadhaar)}</p>}</> : dash}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${c.allowOffers === false ? 'border-black/10 bg-white text-black/45' : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}>{c.allowOffers === false ? 'Off' : 'On'}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2">
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setPasswordFor(c) }} aria-label={`Portal password for ${c.name || c.phone}`} title="Set or reset portal password" className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white hover:bg-[#A88426] hover:text-white transition-colors cursor-pointer"><KeyRound className="h-3.5 w-3.5" /></button>
+                        <ChevronRight size={16} className="text-black/30" />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </>}
       {passwordFor && <CustomerPasswordModal customer={passwordFor} onClose={() => setPasswordFor(null)} />}

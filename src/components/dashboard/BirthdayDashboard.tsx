@@ -1,53 +1,56 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { Cake, CalendarX, Heart, Plus } from 'lucide-react'
 import BirthdayView from './BirthdayView'
 import AnniversaryView from './AnniversaryView'
 import MissingDatesView from './MissingDatesView'
+import { CustomerFormModal } from './CustomerFormModal'
 
 type TabType = 'birthday' | 'anniversary' | 'missing'
 
+const TABS = [
+  { id: 'birthday' as const, label: 'Birthdays', Icon: Cake },
+  { id: 'anniversary' as const, label: 'Anniversaries', Icon: Heart },
+  { id: 'missing' as const, label: 'No Dates Saved', Icon: CalendarX },
+]
+
 export default function BirthdayDashboard() {
   const [activeTab, setActiveTab] = useState<TabType>('birthday')
+  const [adding, setAdding] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   return (
-    <div className="space-y-6">
-      {/* Tab Switcher */}
-      <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
-        <button
-          onClick={() => setActiveTab('birthday')}
-          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-            activeTab === 'birthday'
-              ? 'bg-[#A88426] text-white shadow-sm'
-              : 'text-black hover:bg-black/5'
-          }`}
-        >
-          🎂 Birthdays
-        </button>
-        <button
-          onClick={() => setActiveTab('anniversary')}
-          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-            activeTab === 'anniversary'
-              ? 'bg-[#A88426] text-white shadow-sm'
-              : 'text-black hover:bg-black/5'
-          }`}
-        >
-          💍 Anniversaries
-        </button>
-        <button
-          onClick={() => setActiveTab('missing')}
-          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-            activeTab === 'missing'
-              ? 'bg-[#A88426] text-white shadow-sm'
-              : 'text-black hover:bg-black/5'
-          }`}
-        >
-          📋 No Dates Saved
-        </button>
+    <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
+      {adding && (
+        <CustomerFormModal customer={null} onClose={() => setAdding(false)}
+          onSaved={() => { setAdding(false); setReloadKey((k) => k + 1) }} />
+      )}
+
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Special Occasions</h2>
+          <p className="mt-1 text-xs font-semibold text-black/70">Never miss a birthday or anniversary. Send a personal offer on WhatsApp in one tap.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+            {TABS.map(({ id, label, Icon }) => (
+              <button key={id} type="button" onClick={() => setActiveTab(id)}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${activeTab === id ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                <Icon size={13} className={activeTab === id ? 'text-[#A88426]' : ''} /> {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => setAdding(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#A88426] px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#8A6A1E] cursor-pointer">
+            <Plus size={14} /> Add Customer
+          </button>
+        </div>
       </div>
 
-      {/* Tab Content */}
-      {activeTab === 'birthday' && <BirthdayView />}
-      {activeTab === 'anniversary' && <AnniversaryView />}
-      {activeTab === 'missing' && <MissingDatesView />}
+      <div key={reloadKey}>
+        {activeTab === 'birthday' && <BirthdayView />}
+        {activeTab === 'anniversary' && <AnniversaryView />}
+        {activeTab === 'missing' && <MissingDatesView />}
+      </div>
     </div>
   )
 }

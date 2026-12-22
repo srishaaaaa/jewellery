@@ -58,9 +58,10 @@ import {
   type SchemeStatus,
 } from '../lib/jewellery'
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
-const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black/70">{label}</span>{children}</label> }
+const inputClass = 'w-full h-10 bg-white border border-black/10 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15 rounded-xl px-3 text-black text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal disabled:bg-black/[0.03]'
 
+const textareaClass = inputClass.replace('h-10 ', '') + ' py-2'
 const STATUS_STYLES: Record<SchemeStatus, string> = {
   active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   payment_due: 'bg-red-50 text-red-700 border-red-200',
@@ -773,23 +774,31 @@ export default function Schemes() {
 
   const createTarget = form ? (Number(form.monthlyAmount) || 0) * (form.frequency === 'one_time' ? 1 : (Number(form.totalInstallments) || 0)) : 0
 
-  return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Schema</h2>
-        <p className="mt-1 text-xs font-semibold text-[#000000]">Daily, weekly or monthly savings and one-time deposits that customers redeem against a jewellery purchase with a making / wastage benefit.</p>
+  return <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Schema</h2>
+        <p className="mt-1 text-xs font-semibold text-black/70">Savings plans and deposits customers redeem on a jewellery bill, with a making / wastage benefit.</p>
       </div>
-      <div className="flex gap-2">
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:opacity-90 cursor-pointer">
-          <Plus size={16} /> New Scheme
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+          {([['dashboard', 'Dashboard'], ['schemes', 'Schemes'], ['payments', 'Payment History']] as const).map(([key, label]) => (
+            <button key={key} type="button" onClick={() => setView(key)}
+              className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${view === key ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
         {isAdmin && (
-          <button onClick={() => { setRulesForm(rules); setModalError(''); setRulesOpen(true) }} className="rounded-xl border bg-white p-3 text-[#000000] cursor-pointer" title="Scheme Rules">
-            <Settings size={18} />
+          <button onClick={() => { setRulesForm(rules); setModalError(''); setRulesOpen(true) }} className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-black/5 cursor-pointer" title="Scheme Rules">
+            <Settings size={16} />
           </button>
         )}
-        <button onClick={() => { void load(); if (view === 'payments') void loadPayments() }} className="rounded-xl border bg-white p-3 text-[#000000] cursor-pointer" title="Refresh">
-          <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+        <button onClick={() => { void load(); if (view === 'payments') void loadPayments() }} className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-black/5 cursor-pointer" title="Refresh">
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+        </button>
+        <button onClick={openCreate} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#A88426] px-5 text-[11px] font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#8A6A1E] cursor-pointer">
+          <Plus size={14} /> New Scheme
         </button>
       </div>
     </div>
@@ -798,29 +807,18 @@ export default function Schemes() {
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
     {(view === 'schemes' || view === 'payments') && (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map(([label, value, Icon, color]) => (
-        <div key={label} className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
-              <p className="mt-2 text-base sm:text-2xl font-black text-[#000000] break-words">{value}</p>
-            </div>
-            <div className={`rounded-xl p-3 ${color}`}><Icon size={21} /></div>
+    <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      {cards.map(([label, value, Icon], i) => (
+        <div key={label} className="flex items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
+            <p className="mt-1.5 break-words text-xl font-black text-black">{value}</p>
           </div>
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 ${['bg-[#FBF3DE] text-[#A88426]', 'bg-black/5 text-black', 'bg-[#D4AF37]/15 text-[#8A6A1E]', 'bg-emerald-50 text-emerald-700'][i % 4]}`}><Icon size={18} /></div>
         </div>
       ))}
     </div>
     )}
-
-    <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
-      {([['dashboard', 'Dashboard'], ['schemes', 'Schemes'], ['payments', 'Payment History']] as const).map(([key, label]) => (
-        <button key={key} onClick={() => setView(key)}
-          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${view === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
-          {label}
-        </button>
-      ))}
-    </div>
 
     {view === 'dashboard' ? <SchemeDashboard schemes={schemes} today={today} /> : view === 'schemes' ? <>
       <div className="rounded-2xl border border-black/10 bg-white p-3 shadow-xs flex flex-wrap items-center gap-3">
@@ -973,14 +971,18 @@ export default function Schemes() {
 
     {/* ── Create scheme ── */}
     {createOpen && form && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
-      <form onSubmit={submitCreate} className="flex w-full max-w-3xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
-          <div><h3 className="text-xl font-black text-[#000000]">Create Scheme</h3><p className="text-xs text-[#000000]">Installment rows are created automatically — collect each payment from the scheme list.</p></div>
-          <button type="button" onClick={() => setCreateOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
+      <form onSubmit={submitCreate} className="flex w-full max-w-3xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="shrink-0 flex items-center justify-between gap-3 mb-modal-head border-b border-black/10 px-5 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A88426] text-white"><PiggyBank size={18} /></span>
+            <div className="min-w-0"><h3 className="text-lg font-black text-black">Create Scheme</h3><p className="text-[11px] font-medium text-black/60">Installments are created automatically. Collect each one from the scheme list.</p></div>
+          </div>
+          <button type="button" onClick={() => setCreateOpen(false)} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"><X size={16} /></button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[#FAFAF7] px-5 py-5 sm:px-6">
           {modalError && <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Customer</p>
+          <div className="rounded-2xl border border-black/10 bg-white p-4">
+          <p className="mb-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#A88426]"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A88426] text-[10px] text-white">1</span>Customer</p>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Mobile Number *">
               <input required className={inputClass} list="scheme-customers" value={form.phone} onChange={(e) => updateForm({ phone: e.target.value })} onBlur={() => void lookupCustomer()} placeholder="Existing or new customer" />
@@ -988,7 +990,9 @@ export default function Schemes() {
             </Field>
             <Field label="Customer Name"><input className={inputClass} value={form.customerName} onChange={(e) => updateForm({ customerName: e.target.value })} placeholder="Filled in for existing customers" /></Field>
           </div>
-          <p className="mt-5 mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Scheme Details</p>
+          </div>
+          <div className="rounded-2xl border border-black/10 bg-white p-4">
+          <p className="mb-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#A88426]"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A88426] text-[10px] text-white">2</span>Scheme Details</p>
           {(activeTypes.length > 0 || termsLocked) && (
             <div className="mb-4">
               <Field label="Scheme Type *">
@@ -1008,7 +1012,7 @@ export default function Schemes() {
               </select>
             </Field>
             <Field label="Scheme Name *"><input required className={inputClass} value={form.schemeName} onChange={(e) => updateForm({ schemeName: e.target.value })} /></Field>
-            <Field label="Scheme Number"><div className="rounded-xl bg-black/[0.03] px-3.5 py-2.5 text-sm font-bold text-[#000000]">Auto (SCH…)</div></Field>
+            <Field label="Scheme Number"><div className="flex h-10 items-center rounded-xl bg-black/[0.04] px-3 text-sm font-bold text-black/60">Auto (SCH…)</div></Field>
             <Field label={form.frequency === 'one_time' ? 'Deposit Amount (₹) *' : `${form.frequency === 'daily' ? 'Daily' : form.frequency === 'weekly' ? 'Weekly' : 'Monthly'} Installment (₹) *`}>
               <input required type="number" min="1" step="0.01" className={inputClass} value={form.monthlyAmount} onChange={(e) => updateForm({ monthlyAmount: e.target.value })} placeholder={form.frequency === 'monthly' ? `Min ${rules.minMonthlyAmount}` : '0'} />
             </Field>
@@ -1027,9 +1031,11 @@ export default function Schemes() {
           <div className="grid gap-4 md:grid-cols-3 mt-4">
             <Field label="Start Date *"><input required type="date" className={inputClass} value={form.startDate} onChange={(e) => updateForm({ startDate: e.target.value })} /></Field>
             <Field label="Maturity Date *"><input required type="date" className={inputClass} value={form.maturityDate} onChange={(e) => updateForm({ maturityDate: e.target.value, maturityTouched: true })} /></Field>
-            <Field label={form.frequency === 'one_time' ? 'Deposit' : 'Total to be saved'}><div className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm font-black text-emerald-800">{formatCurrency(createTarget)}</div></Field>
+            <Field label={form.frequency === 'one_time' ? 'Deposit' : 'Total to be saved'}><div className="flex h-10 items-center rounded-xl bg-black px-3 text-sm font-black text-[#F3E5AB]">{formatCurrency(createTarget)}</div></Field>
           </div>
-          <p className="mt-5 mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Benefit on redemption</p>
+          </div>
+          <div className="rounded-2xl border border-black/10 bg-white p-4">
+          <p className="mb-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#A88426]"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A88426] text-[10px] text-white">3</span>Benefit on Redemption</p>
           <fieldset disabled={termsLocked} className="contents">
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Benefit Type">
@@ -1040,7 +1046,7 @@ export default function Schemes() {
             {form.benefitType !== 'wastage' && (
               <Field label="Making Charge Discount">
                 <div className="flex gap-2">
-                  <select className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-black text-[#000000] outline-none" value={form.makingBenefitUnit} onChange={(e) => updateForm({ makingBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
+                  <select className="h-10 rounded-xl border border-black/10 bg-white px-3 text-sm font-black text-black outline-none focus:border-[#D4AF37]" value={form.makingBenefitUnit} onChange={(e) => updateForm({ makingBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
                   <input type="number" min="0" step="0.01" className={`${inputClass} flex-1`} value={form.makingBenefitValue} onChange={(e) => updateForm({ makingBenefitValue: e.target.value })} />
                 </div>
               </Field>
@@ -1048,7 +1054,7 @@ export default function Schemes() {
             {form.benefitType !== 'making' && (
               <Field label="Wastage Discount">
                 <div className="flex gap-2">
-                  <select className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-black text-[#000000] outline-none" value={form.wastageBenefitUnit} onChange={(e) => updateForm({ wastageBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
+                  <select className="h-10 rounded-xl border border-black/10 bg-white px-3 text-sm font-black text-black outline-none focus:border-[#D4AF37]" value={form.wastageBenefitUnit} onChange={(e) => updateForm({ wastageBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
                   <input type="number" min="0" step="0.01" className={`${inputClass} flex-1`} value={form.wastageBenefitValue} onChange={(e) => updateForm({ wastageBenefitValue: e.target.value })} />
                 </div>
               </Field>
@@ -1056,13 +1062,14 @@ export default function Schemes() {
           </div>
           </fieldset>
           <div className="mt-4"><Field label="Notes"><input className={inputClass} value={form.notes} onChange={(e) => updateForm({ notes: e.target.value })} placeholder="Optional" /></Field></div>
-          <p className="mt-4 rounded-xl bg-amber-50 p-3 text-[11px] font-semibold text-amber-800">
+          </div>
+          <p className="rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] p-3 text-[11px] font-semibold text-[#8A6A1E]">
             The benefit only reduces making charges / wastage when the scheme is redeemed on a jewellery bill — never the metal value. These terms are saved with the customer's scheme; later changes to scheme types do not affect it.
           </p>
         </div>
         <div className="shrink-0 flex gap-3 border-t border-black/10 bg-white px-4 py-3 sm:px-6">
-          <button type="button" onClick={() => setCreateOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button>
-          <button disabled={saving} className="flex-[1.5] rounded-xl bg-[var(--accent-dark)] py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50">{saving ? 'Creating…' : 'Create Scheme'}</button>
+          <button type="button" onClick={() => setCreateOpen(false)} className="h-11 flex-1 rounded-xl border border-black/10 text-xs font-black uppercase tracking-wider hover:bg-black/5 cursor-pointer">Cancel</button>
+          <button disabled={saving} className="h-11 flex-[1.5] rounded-xl bg-[#A88426] text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] disabled:opacity-50 cursor-pointer">{saving ? 'Creating…' : 'Create Scheme'}</button>
         </div>
       </form>
     </div></ModalPortal>}
@@ -1168,7 +1175,7 @@ export default function Schemes() {
           {modalError && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
           <p className="text-xs font-semibold text-[#000000]">Amount {formatCurrency(editPay.payment.amountPaid)} • Installment {editPay.payment.installmentNumber}</p>
           <PaymentModePicker mode={editPay.mode} onMode={(mode) => setEditPay((f) => f && ({ ...f, mode }))} split={editPay.split} onSplit={(split) => setEditPay((f) => f && ({ ...f, split }))} total={editPay.payment.amountPaid} />
-          <Field label="Notes"><textarea rows={3} className={inputClass} value={editPay.notes} onChange={(e) => setEditPay((f) => f && ({ ...f, notes: e.target.value }))} /></Field>
+          <Field label="Notes"><textarea rows={3} className={textareaClass} value={editPay.notes} onChange={(e) => setEditPay((f) => f && ({ ...f, notes: e.target.value }))} /></Field>
           <p className="rounded-lg bg-[#FEF3C7] border border-[#F59E0B]/30 px-3 py-2 text-[11px] font-semibold text-[#78350F]">The amount cannot be changed. To fix a wrong amount, remove the payment and collect it again.</p>
         </div>
         <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
@@ -1188,7 +1195,7 @@ export default function Schemes() {
           {modalError && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
           <Field label="Customer name"><input className={inputClass} value={editSchemeForm.customerName} onChange={(e) => setEditSchemeForm((f) => ({ ...f, customerName: e.target.value }))} /></Field>
           <Field label="Plan name"><input className={inputClass} value={editSchemeForm.schemeName} onChange={(e) => setEditSchemeForm((f) => ({ ...f, schemeName: e.target.value }))} /></Field>
-          <Field label="Notes"><textarea rows={3} className={inputClass} value={editSchemeForm.notes} onChange={(e) => setEditSchemeForm((f) => ({ ...f, notes: e.target.value }))} /></Field>
+          <Field label="Notes"><textarea rows={3} className={textareaClass} value={editSchemeForm.notes} onChange={(e) => setEditSchemeForm((f) => ({ ...f, notes: e.target.value }))} /></Field>
           <p className="rounded-lg bg-[#FEF3C7] border border-[#F59E0B]/30 px-3 py-2 text-[11px] font-semibold text-[#78350F]">Amounts, dates and payments are not changed here. To move the scheme to another mobile number, use Transfer in the scheme details.</p>
         </div>
         <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">

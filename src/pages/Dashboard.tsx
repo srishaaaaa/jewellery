@@ -2469,15 +2469,23 @@ export default function Dashboard() {
 
         {/* ——— POS ANALYTICS ——— */}
         {tab === 'pos_analytics' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h2 className="text-[28px] font-black text-[#000000] tracking-tight">POS Analytics</h2>
-                <p className="text-xs text-[#000000]">Real time store & channel intelligence</p>
+          <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">POS Analytics</h2>
+                <p className="mt-1 text-xs font-semibold text-black/70">Sales, money in and money out for the shop, live.</p>
               </div>
 
-              {/* Export Actions */}
-              <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="flex flex-wrap items-center gap-2">
+                {/* All bills / GST invoices / Non-GST bills */}
+                <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+                  {([['all', 'All Bills'], ['gst', 'GST Invoices'], ['non_gst', 'Non-GST Bills']] as const).map(([kind, label]) => (
+                    <button key={kind} type="button" onClick={() => setAnalyticsBillKind(kind)}
+                      className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${analyticsBillKind === kind ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -2489,101 +2497,84 @@ export default function Dashboard() {
                       dateTo: analyticsDateTo,
                     })
                   }}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[var(--accent-a40)] text-[#000000] font-bold text-xs hover:bg-black/[0.03] shadow-xs transition-all cursor-pointer hover:scale-[1.02]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 cursor-pointer"
                   title="Export current analytics view to Excel"
                 >
-                  <Download size={14} className="text-[var(--accent-dark)]" />
+                  <Download size={13} />
                   <span>Export Excel</span>
                 </button>
 
               </div>
             </div>
 
-            {/* All bills / GST invoices / Non-GST bills */}
-            <div className="inline-flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1 gap-1 max-w-full">
-              {([['all', 'All Bills'], ['gst', 'GST Invoices'], ['non_gst', 'Non-GST Bills']] as const).map(([kind, label]) => (
-                <button key={kind} type="button" onClick={() => setAnalyticsBillKind(kind)}
-                  className={`px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${analyticsBillKind === kind ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {/* Period filter (hidden for Today's Sales), IGMOLS pill bar + date range */}
-            {posAnalyticsTab !== 'today' && (
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-xl p-1 gap-1 max-w-full">
-                  <span className="text-[9px] font-bold text-[#000000] uppercase tracking-wider px-2">Period:</span>
-                  {(['all', 'today', 'week', 'month', 'year'] as const).map(preset => (
-                    <button key={preset} type="button" onClick={() => applyAnalyticsPreset(preset)}
-                      className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${analyticsDatePreset === preset ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
-                      {preset === 'all' ? 'All Time' : preset === 'today' ? 'Today' : preset === 'week' ? 'This Week' : preset === 'month' ? 'This Month' : 'This Year'}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center border rounded-xl px-3 py-1.5 gap-2 shadow-sm bg-white border-black/10 min-w-0">
-                  <div className="flex items-center gap-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">From:</span>
-                    <input type="date" value={analyticsDateFrom} onChange={e => { setAnalyticsDateFrom(e.target.value); setAnalyticsDatePreset('custom'); }} className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[118px]" />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">To:</span>
-                    <input type="date" value={analyticsDateTo} onChange={e => { setAnalyticsDateTo(e.target.value); setAnalyticsDatePreset('custom'); }} className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[118px]" />
-                  </div>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+                {([
+                  { id: 'revenue' as const,    label: 'Revenue' },
+                  { id: 'today' as const,      label: "Today's Sales" },
+                  { id: 'products' as const,   label: 'Products' },
+                  { id: 'coupons' as const,    label: 'Coupons' },
+                  { id: 'jewellery' as const,  label: 'Jewellery' },
+                ]).map(({ id, label }) => (
+                  <button key={id} type="button" onClick={() => setPosAnalyticsTab(id as PosAnalyticsTab)}
+                    className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${posAnalyticsTab === id ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                    {label}
+                  </button>
+                ))}
               </div>
-            )}
-
-            {/* Sub-tabs */}
-            <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
-              {([
-                { id: 'revenue' as const,    label: 'Revenue' },
-                { id: 'today' as const,      label: "Today's Sales" },
-                { id: 'products' as const,   label: 'Products' },
-                { id: 'coupons' as const,    label: 'Coupons' },
-                { id: 'jewellery' as const,  label: 'Jewellery' },
-              ]).map(({ id, label }) => (
-                <button key={id} onClick={() => setPosAnalyticsTab(id as PosAnalyticsTab)}
-                  className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${posAnalyticsTab === id ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
-                  {label}
-                </button>
-              ))}
+              {posAnalyticsTab !== 'today' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+                    {(['all', 'today', 'week', 'month', 'year'] as const).map(preset => (
+                      <button key={preset} type="button" onClick={() => applyAnalyticsPreset(preset)}
+                        className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] transition-all cursor-pointer ${analyticsDatePreset === preset ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                        {preset === 'all' ? 'All Time' : preset === 'today' ? 'Today' : preset === 'week' ? 'This Week' : preset === 'month' ? 'This Month' : 'This Year'}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex h-9 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
+                    <input type="date" aria-label="From" value={analyticsDateFrom} onChange={e => { setAnalyticsDateFrom(e.target.value); setAnalyticsDatePreset('custom'); }} className="w-[118px] cursor-pointer border-none bg-transparent text-xs font-bold text-black outline-none focus:ring-0" />
+                    <span className="text-[10px] font-black uppercase text-black/40">to</span>
+                    <input type="date" aria-label="To" value={analyticsDateTo} onChange={e => { setAnalyticsDateTo(e.target.value); setAnalyticsDatePreset('custom'); }} className="w-[118px] cursor-pointer border-none bg-transparent text-xs font-bold text-black outline-none focus:ring-0" />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Revenue sub-tab */}
             {posAnalyticsTab === 'revenue' && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-                  <div className="rounded-2xl p-6 bg-gradient-to-br from-emerald-600 to-emerald-900 text-white shadow-md">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/40 bg-[#0B0B0B] p-5 text-white shadow-md">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[11px] font-black uppercase tracking-wider">{analytics.isProfitable ? 'Net Earnings' : 'Net Loss'}</p>
-                      <span className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0"><Wallet size={18} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37]">{analytics.isProfitable ? 'Net Earnings' : 'Net Loss'}</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black"><Wallet size={18} /></span>
                     </div>
-                    <p className="mt-4 text-[28px] font-black leading-tight break-words">{analytics.isProfitable ? '' : '−'}{formatCurrency(Math.abs(analytics.netProfit))}</p>
-                    <p className="mt-2 text-[11px] font-black">{analytics.netFormula}</p>
+                    <p className={`mt-3 text-[26px] font-black leading-tight break-words ${analytics.isProfitable ? 'text-[#F3E5AB]' : 'text-rose-300'}`}>{analytics.isProfitable ? '' : '−'}{formatCurrency(Math.abs(analytics.netProfit))}</p>
+                    <p className="mt-2 text-[10px] font-semibold text-white/60">{analytics.netFormula}</p>
                   </div>
-                  <div className="rounded-2xl p-6 bg-white border border-black/15 shadow-sm">
+                  <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-[#000000]">GST Sales</p>
-                      <span className="w-11 h-11 rounded-full bg-black/5 text-[#000000] flex items-center justify-center shrink-0"><Receipt size={18} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">GST Sales</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 bg-[#FBF3DE] text-[#A88426]"><Receipt size={18} /></span>
                     </div>
-                    <p className="mt-4 text-[28px] font-black leading-tight text-[#000000] break-words">{formatCurrency(analytics.gstSales)}</p>
+                    <p className="mt-3 text-[26px] font-black leading-tight text-[#000000] break-words">{formatCurrency(analytics.gstSales)}</p>
                     <p className="mt-2 text-xs font-semibold text-[#000000]">{analytics.gstBillCount} GST invoice{analytics.gstBillCount === 1 ? '' : 's'}{analytics.gstCollected > 0 ? ` · GST ${formatCurrency(analytics.gstCollected)}` : ''}</p>
                   </div>
-                  <div className="rounded-2xl p-6 bg-white border border-emerald-200 shadow-sm">
+                  <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-[#000000]">Non-GST Sales</p>
-                      <span className="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><TrendingUp size={18} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Non-GST Sales</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 bg-emerald-50 text-emerald-600"><TrendingUp size={18} /></span>
                     </div>
-                    <p className="mt-4 text-[28px] font-black leading-tight text-emerald-600 break-words">+{formatCurrency(analytics.nonGstSales)}</p>
+                    <p className="mt-3 text-[26px] font-black leading-tight text-emerald-600 break-words">+{formatCurrency(analytics.nonGstSales)}</p>
                     <p className="mt-2 text-xs font-semibold text-[#000000]">{analytics.nonGstBillCount} retail bill{analytics.nonGstBillCount === 1 ? '' : 's'}</p>
                   </div>
-                  <div className="rounded-2xl p-6 bg-white border border-rose-200 shadow-sm">
+                  <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-[#000000]">Total Expenses</p>
-                      <span className="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"><TrendingDown size={18} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Total Expenses</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 bg-rose-50 text-rose-600"><TrendingDown size={18} /></span>
                     </div>
-                    <p className="mt-4 text-[28px] font-black leading-tight text-rose-600 break-words">−{formatCurrency(analytics.totalExpenses)}</p>
+                    <p className="mt-3 text-[26px] font-black leading-tight text-rose-600 break-words">−{formatCurrency(analytics.totalExpenses)}</p>
                     <button type="button" onClick={() => handleTabClick('expenses')} className="mt-2 text-xs font-black text-rose-600 underline cursor-pointer">Money out — Expense Tracker</button>
                     <p className="mt-2 text-xs font-semibold text-[#000000]">
                       All money out subtracted: <span className="font-black text-rose-600">−{formatCurrency(analytics.moneyOut)}</span>
@@ -2593,7 +2584,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* Business summary: everything except schemes (they have their own dashboard) */}
-                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
                   {([
                     ['Expenses', formatCurrency(analytics.totalExpenses), `${(netRules?.netProfitIncludeExpenses ?? true) ? 'Subtracted' : 'Not subtracted'} from Net Profit`, 'expenses', 'text-rose-600'],
                     ['Old Gold at Counter', formatCurrency(analytics.counterOldGold), `${analytics.subtractCounterOldGold ? 'Subtracted' : 'Not subtracted'} from Net Profit`, 'sales_desk', 'text-rose-600'],
@@ -2608,8 +2599,8 @@ export default function Dashboard() {
                   ] as const).map(([label, value, rawHint, target, tone]) => {
                     const hint = analyticsBillKind !== 'all' && ['Expenses', 'Advance Deposits Held', 'Cancelled Advances'].includes(label) ? `${rawHint} · all bills` : rawHint
                     return (
-                    <button key={label} type="button" onClick={() => handleTabClick(target)} className="text-left bg-white border border-black/10 rounded-xl p-4 shadow-sm hover:border-black/25 transition-colors cursor-pointer">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
+                    <button key={label} type="button" onClick={() => handleTabClick(target)} className="text-left bg-white border border-black/10 rounded-2xl p-4 shadow-sm hover:border-[#D4AF37]/60 hover:bg-[#FAFAF7] transition-colors cursor-pointer">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
                       <p className={`mt-2 text-lg font-black break-words ${tone}`}>{value}</p>
                       <p className="mt-1 text-[10px] font-semibold text-[#000000]/60">{hint}</p>
                     </button>
@@ -2620,20 +2611,20 @@ export default function Dashboard() {
                 <SectionAnalytics from={analyticsDateFrom} to={analyticsDateTo} billKind={analyticsBillKind} onOpen={(t) => handleTabClick(t as TabKey)} />
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-5 py-4 shadow-sm">
                   <div className="flex flex-wrap items-center gap-3 min-w-0">
-                    <span className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-indigo-700">Calculation Formula</span>
+                    <span className="rounded-lg border border-[#D4AF37]/50 bg-[#FBF3DE] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">Calculation Formula</span>
                     <span className="text-xs font-semibold text-[#000000]">GST ({formatCurrency(analytics.gstSales)}) + Non-GST ({formatCurrency(analytics.nonGstSales)}) − Money out ({formatCurrency(analytics.moneyOut)}: {analytics.netFormula.replace(/^GST \+ Non-GST( − )?/, '') || 'nothing switched on in Settings'})</span>
                   </div>
                   <span className="text-sm font-black text-[#000000]">= {analytics.isProfitable ? 'Net Profit' : 'Net Loss'}: <span className={analytics.isProfitable ? 'text-emerald-600' : 'text-rose-600'}>{formatCurrency(Math.abs(analytics.netProfit))}</span></span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
                   {[
                     {
                       label: 'Total Revenue',
                       helper: 'POS + manual sales combined',
                       value: formatCurrency(analytics.totalCompletedRevenue),
                       icon: <RMIcon size={16} />,
-                      color: 'text-emerald-500',
-                      bg: 'bg-emerald-50',
+                      color: 'text-black',
+                      bg: 'bg-black/5',
                     },
                     {
                       label: analytics.isProfitable ? 'Net Profit' : 'Net Loss',
@@ -2650,74 +2641,74 @@ export default function Dashboard() {
                       helper: 'Overheads from expense tracker',
                       value: formatCurrency(analytics.totalExpenses),
                       icon: <Receipt size={16} />,
-                      color: 'text-amber-500',
-                      bg: 'bg-amber-50',
+                      color: 'text-[#A88426]',
+                      bg: 'bg-[#FBF3DE]',
                     },
                     {
                       label: 'Completed Bills',
                       helper: 'POS + manual bills',
                       value: String(analytics.completedOrders),
                       icon: <Trophy size={16} />,
-                      color: 'text-emerald-500',
-                      bg: 'bg-emerald-50',
+                      color: 'text-black',
+                      bg: 'bg-black/5',
                     },
                     {
                       label: 'Offline Revenue',
                       helper: 'Walk-in POS sales',
                       value: formatCurrency(analytics.posRevenue),
                       icon: <RMIcon size={16} />,
-                      color: 'text-cyan-500',
-                      bg: 'bg-cyan-50',
+                      color: 'text-[#A88426]',
+                      bg: 'bg-[#FBF3DE]',
                     },
                     {
                       label: 'Total Offline Bills',
                       helper: 'Walk-in POS orders',
                       value: String(analytics.offlineOrderCount),
                       icon: <LayoutDashboard size={16} />,
-                      color: 'text-red-500',
-                      bg: 'bg-red-50',
+                      color: 'text-[#A88426]',
+                      bg: 'bg-[#FBF3DE]',
                     },
                     {
                       label: 'Total Online Bills',
                       helper: 'Live completed online bills',
                       value: String(analytics.onlineBillCount),
                       icon: <Box size={16} />,
-                      color: 'text-blue-500',
-                      bg: 'bg-blue-50',
+                      color: 'text-[#A88426]',
+                      bg: 'bg-[#FBF3DE]',
                     },
                     {
                       label: 'Total Items Sold',
                       helper: 'From completed bills',
                       value: String(Math.round(analytics.totalProductsSold)),
                       icon: <Box size={16} />,
-                      color: 'text-purple-500',
-                      bg: 'bg-purple-50',
+                      color: 'text-[#A88426]',
+                      bg: 'bg-[#FBF3DE]',
                     },
                     {
                       label: 'Average Revenue Per Bill',
                       helper: 'Average per bill',
                       value: formatCurrency(analytics.averageRevenuePerBill),
                       icon: <RMIcon size={16} />,
-                      color: 'text-emerald-500',
-                      bg: 'bg-emerald-50',
+                      color: 'text-black',
+                      bg: 'bg-black/5',
                     },
                     {
                       label: 'Top Product',
                       helper: 'Most sold item',
                       value: analytics.bestProduct || 'No sales yet',
                       icon: <Trophy size={16} />,
-                      color: 'text-pink-500',
-                      bg: 'bg-pink-50',
+                      color: 'text-[#A88426]',
+                      bg: 'bg-[#FBF3DE]',
                     },
                   ].map((card, index) => (
-                    <div key={index} className="bg-white rounded-xl border border-black/10 p-5 sm:p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div key={index} className="flex min-w-0 flex-col justify-between rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
                       <div>
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <p className="text-[11px] font-bold text-[#000000]">{card.label}</p>
-                          <div className={`w-9 h-9 rounded-xl border border-current/20 ${card.bg} flex items-center justify-center ${card.color} shrink-0 shadow-sm`}>{card.icon}</div>
+                        <div className="mb-2 flex items-start justify-between gap-2">
+                          <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{card.label}</p>
+                          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/5 ${card.bg} ${card.color}`}>{card.icon}</div>
                         </div>
-                        <div className="flex items-center gap-2 mb-2 flex-wrap">
-                          <p className={`text-[22px] sm:text-[24px] font-bold leading-tight ${card.valueColor || 'text-[#000000]'}`}>
+                        <div className="mb-1 flex flex-wrap items-center gap-2">
+                          <p className={`min-w-0 break-words text-xl font-black leading-tight ${card.valueColor || 'text-black'}`}>
                             {card.value}
                           </p>
                           {card.arrow && (
@@ -2727,7 +2718,7 @@ export default function Dashboard() {
                           )}
                         </div>
                       </div>
-                      <p className="text-xs text-[#000000] leading-snug" title={card.helper}>{card.helper}</p>
+                      <p className="truncate text-[10px] font-semibold text-black/50" title={card.helper}>{card.helper}</p>
                     </div>
                   ))}
                 </div>
@@ -2750,7 +2741,7 @@ export default function Dashboard() {
                           </div>
                           <p className="mt-1.5 truncate text-[19px] font-black leading-tight text-[#000000]">{formatCurrency(v.amount)}</p>
                           <p className="mt-0.5 text-[11px] font-semibold text-black/50">{v.bills} bill{v.bills === 1 ? '' : 's'}</p>
-                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/[0.06]"><div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.min(100, share)}%` }} /></div>
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/[0.06]"><div className="h-full rounded-full bg-[#A88426]" style={{ width: `${Math.min(100, share)}%` }} /></div>
                         </div>
                       )
                     })}

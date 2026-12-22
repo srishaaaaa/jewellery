@@ -13,8 +13,8 @@ import { inRange, periodRange, type PeriodPreset } from '../filters/filterStyles
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 const short = (v: number) => (v >= 100000 ? `₹${(v / 100000).toFixed(1)}L` : v >= 1000 ? `₹${(v / 1000).toFixed(1)}k` : `₹${Math.round(v)}`)
-const card = 'bg-white border border-black/10 rounded-xl p-5 shadow-sm'
-const title = 'text-sm font-black text-[#000000] uppercase tracking-wider flex items-center gap-2 mb-4'
+const card = 'bg-white border border-black/10 rounded-2xl p-5 shadow-sm'
+const title = 'text-base font-black text-black mb-4'
 
 /** Schema panel dashboard: collections, gold saved, dues and plan mix, filtered by period. */
 export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]; today: string }) {
@@ -116,21 +116,17 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
   ])
 
   const kpis: Array<[string, string, string, ReactElement, string]> = [
-    ['Collected', formatCurrency(kpi.collected), `${kpi.count} installment${kpi.count === 1 ? '' : 's'} (cancelled schemes excluded)`, <Coins key="c" className="w-4 h-4" />, 'accent'],
-    ['Gold Saved', `${kpi.grams.toFixed(3)} g`, 'Grams bought by these payments', <Gem key="g" className="w-4 h-4 text-[#B45309]" />, 'bg-[#FEF3C7]'],
-    ['Active Schemes', String(kpi.active), 'Running savings plans', <PiggyBank key="a" className="w-4 h-4 text-[#16A34A]" />, 'bg-[#DCFCE7]'],
-    ['Due Today', formatCurrency(kpi.dueTodayAmount), `${kpi.dueTodayCount} scheme${kpi.dueTodayCount === 1 ? '' : 's'} to collect today`, <CalendarClock key="d" className="w-4 h-4 text-[#2563EB]" />, 'bg-[#DBEAFE]'],
-    ['Overdue', formatCurrency(kpi.overdueAmount), `${kpi.overdueCount} scheme${kpi.overdueCount === 1 ? '' : 's'} behind on payments`, <AlertTriangle key="o" className="w-4 h-4 text-[#DC2626]" />, 'bg-[#FEE2E2]'],
-    ['Matured / Redeemed', String(kpi.maturedRedeemed), 'Ready to redeem or already used', <Trophy key="m" className="w-4 h-4 text-[#7C3AED]" />, 'bg-[#EDE9FE]'],
+    ['Collected', formatCurrency(kpi.collected), `${kpi.count} installment${kpi.count === 1 ? '' : 's'} (cancelled schemes excluded)`, <Coins key="c" size={18} />, 'bg-[#FBF3DE] text-[#A88426]'],
+    ['Gold Saved', `${kpi.grams.toFixed(3)} g`, 'Grams bought by these payments', <Gem key="g" size={18} />, 'bg-[#D4AF37]/15 text-[#8A6A1E]'],
+    ['Active Schemes', String(kpi.active), 'Running savings plans', <PiggyBank key="a" size={18} />, 'bg-emerald-50 text-emerald-700'],
+    ['Due Today', formatCurrency(kpi.dueTodayAmount), `${kpi.dueTodayCount} scheme${kpi.dueTodayCount === 1 ? '' : 's'} to collect today`, <CalendarClock key="d" size={18} />, 'bg-black/5 text-black'],
+    ['Overdue', formatCurrency(kpi.overdueAmount), `${kpi.overdueCount} scheme${kpi.overdueCount === 1 ? '' : 's'} behind on payments`, <AlertTriangle key="o" size={18} />, 'bg-red-50 text-[#DC2626]'],
+    ['Matured / Redeemed', String(kpi.maturedRedeemed), 'Ready to redeem or already used', <Trophy key="m" size={18} />, 'bg-[#FBF3DE] text-[#8A6A1E]'],
   ]
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-        <div>
-          <h3 className="text-lg font-black text-[#000000] tracking-tight">Scheme Dashboard</h3>
-          <p className="text-xs font-semibold text-[#000000]/70">Collections, gold saved and dues across all savings schemes.</p>
-        </div>
+    <div className="space-y-5">
+      <div className="flex justify-end">
         <PeriodBar
           preset={preset}
           from={range.from}
@@ -145,35 +141,32 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
 
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        {kpis.map(([label, value, hint, icon, tone]) => tone === 'accent' ? (
-          <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
-            <div className="flex justify-between items-start"><span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</span><span className="w-7 h-7 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center">{icon}</span></div>
-            <p className="mt-2 text-xl font-black text-black break-words">{loading ? '…' : value}</p>
-            <p className="mt-1 text-[10px] font-semibold text-black/50">{hint}</p>
-          </div>
-        ) : (
-          <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
-            <div className="flex justify-between items-start"><span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</span><span className={`w-7 h-7 rounded-full ${tone} flex items-center justify-center`}>{icon}</span></div>
-            <p className="mt-2 text-xl font-black text-[#000000] break-words">{loading && (label === 'Gold Saved') ? '…' : value}</p>
-            <p className="mt-1 text-[10px] font-semibold text-[#000000]/60">{hint}</p>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        {kpis.map(([label, value, hint, icon, tone]) => (
+          <div key={label} className="flex items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
+              <p className="mt-1.5 break-words text-xl font-black text-black">{loading && (label === 'Collected' || label === 'Gold Saved') ? '…' : value}</p>
+              <p className="text-[10px] font-semibold leading-snug text-black/50">{hint}</p>
+            </div>
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 ${tone}`}>{icon}</div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className={`lg:col-span-8 ${card} flex flex-col min-h-[300px]`}>
-          <h3 className="font-bold text-[#000000] text-sm mb-2 flex items-center">Collections This Year <span className="text-[var(--accent)] font-black ml-1.5">{year}</span></h3>
+          <h3 className="mb-2 flex items-center text-base font-black text-black">Collections This Year <span className="ml-1.5 rounded-full bg-[#A88426] px-2 py-0.5 text-[10px] font-black text-white">{year}</span></h3>
           <div className="flex items-center gap-3">
             <span className="text-xl font-black text-[#000000]">{formatCurrency(monthly.reduce((a, b) => a + b, 0))}</span>
-            <span className="bg-white border border-black/10 text-[var(--accent)] px-2 py-0.5 rounded text-[10px] font-bold">Avg {formatCurrency(Math.round(monthly.reduce((a, b) => a + b, 0) / 12))}/mo</span>
+            <span className="rounded-md border border-[#D4AF37]/50 bg-[#FBF3DE] px-2 py-0.5 text-[10px] font-black text-[#8A6A1E]">Avg {formatCurrency(Math.round(monthly.reduce((a, b) => a + b, 0) / 12))}/mo</span>
           </div>
           <div className="flex-1 overflow-x-auto pb-2">
             <div className="flex items-end justify-between px-2 gap-1 mt-4 min-w-[480px] h-[170px] pt-8">
               {monthly.map((v, i) => (
                 <div key={MONTHS[i]} className="flex flex-col items-center gap-1.5 w-full group/bar relative" title={`${MONTHS[i]}: ${formatCurrency(v)}`}>
-                  <span className="text-[8px] font-black text-[var(--accent)] h-3 flex items-end">{v > 0 ? short(v) : ''}</span>
-                  <div className="w-full max-w-[24px] bg-[var(--accent)] rounded-t-sm min-h-[4px] transition-all duration-700 group-hover/bar:opacity-80" style={{ height: `${Math.max(4, (v / monthlyMax) * 100)}px` }} />
+                  <span className="text-[8px] font-black text-[#A88426] h-3 flex items-end">{v > 0 ? short(v) : ''}</span>
+                  <div className="w-full max-w-[24px] bg-[#A88426] rounded-t-sm min-h-[4px] transition-all duration-700 group-hover/bar:opacity-80" style={{ height: `${Math.max(4, (v / monthlyMax) * 100)}px` }} />
                   <span className="text-[10px] font-bold text-[#000000] uppercase">{MONTHS[i]}</span>
                 </div>
               ))}
@@ -182,7 +175,7 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
         </div>
 
         <div className={`lg:col-span-4 ${card}`}>
-          <h3 className={title}><span className="w-1.5 h-6 bg-[var(--accent)] rounded-full" />Upcoming Dues (7 days)</h3>
+          <h3 className={title}>Upcoming Dues (7 days)</h3>
           {upcoming.length === 0 ? (
             <p className="py-8 text-center text-xs font-semibold text-[#000000]/60">Nothing due in the next 7 days.</p>
           ) : (
@@ -190,7 +183,7 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
               {upcoming.map(s => {
                 const overdue = String(s.nextDueDate) < today
                 return (
-                  <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-black/5 px-3 py-2">
+                  <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl border border-black/5 px-3 py-2.5 hover:bg-[#FAFAF7]">
                     <div className="min-w-0">
                       <p className="text-xs font-black text-[#000000] truncate">{s.customerName || s.phone}</p>
                       <p className="text-[10px] font-semibold text-[#000000]/60">{s.schemeNumber} • {FREQUENCY_LABELS[s.frequency]}</p>
@@ -209,37 +202,37 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         <div className={card}>
-          <h3 className={title}><span className="w-1.5 h-6 bg-[var(--accent)] rounded-full" />Plans by Type</h3>
+          <h3 className={title}>Plans by Type</h3>
           <div className="space-y-3">
             {planMix.length === 0 ? <p className="text-xs font-semibold text-[#000000]/60">No schemes yet.</p> : planMix.map(([freq, r]) => (
               <div key={freq}>
                 <div className="flex justify-between text-xs mb-1"><span className="font-bold">{FREQUENCY_LABELS[freq]} <span className="text-[#000000]/50">({r.count})</span></span><span className="font-black">{short(r.collected)}</span></div>
-                <div className="h-2.5 bg-black/5 rounded-full overflow-hidden"><div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${(r.collected / planMax) * 100}%` }} /></div>
+                <div className="h-2.5 bg-black/5 rounded-full overflow-hidden"><div className="h-full bg-[#A88426] rounded-full" style={{ width: `${(r.collected / planMax) * 100}%` }} /></div>
               </div>
             ))}
           </div>
         </div>
 
         <div className={card}>
-          <h3 className={title}><span className="w-1.5 h-6 bg-[var(--accent)] rounded-full" />Paid Via</h3>
+          <h3 className={title}>Paid Via</h3>
           <div className="space-y-3">
             {modes.length === 0 ? <p className="text-xs font-semibold text-[#000000]/60">No payments in this period.</p> : modes.map(([mode, amount]) => (
               <div key={mode}>
                 <div className="flex justify-between text-xs mb-1"><span className="font-bold">{mode}</span><span className="font-black">{formatCurrency(amount)} <span className="text-[10px] text-[#000000]/50">{kpi.collected ? `${Math.round((amount / kpi.collected) * 100)}%` : ''}</span></span></div>
-                <div className="h-2.5 bg-black/5 rounded-full overflow-hidden"><div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${kpi.collected ? (amount / kpi.collected) * 100 : 0}%` }} /></div>
+                <div className="h-2.5 bg-black/5 rounded-full overflow-hidden"><div className="h-full bg-[#A88426] rounded-full" style={{ width: `${kpi.collected ? (amount / kpi.collected) * 100 : 0}%` }} /></div>
               </div>
             ))}
           </div>
         </div>
 
         <div className={card}>
-          <h3 className={title}><span className="w-1.5 h-6 bg-[var(--accent)] rounded-full" />Top Savers</h3>
+          <h3 className={title}>Top Savers</h3>
           <div className="space-y-2.5">
             {topSavers.length === 0 ? <p className="text-xs font-semibold text-[#000000]/60">No schemes yet.</p> : topSavers.map((s, i) => (
               <div key={s.id} className="flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0"><span className="font-black text-[#000000]/40 w-4">{i + 1}</span><span className="font-bold truncate">{s.customerName || s.phone}</span></div>
+                <div className="flex items-center gap-2.5 min-w-0"><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${i === 0 ? 'bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black' : 'bg-black/5 text-black/60'}`}>{i + 1}</span><span className="font-bold truncate">{s.customerName || s.phone}</span></div>
                 <div className="text-right shrink-0"><p className="font-black">{formatCurrency(s.totalPaid)}</p><p className="text-[10px] text-[#000000]/50">{s.totalGrams.toFixed(3)} g</p></div>
               </div>
             ))}
@@ -247,10 +240,10 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
         </div>
 
         <div className={card}>
-          <h3 className={title}><span className="w-1.5 h-6 bg-[var(--accent)] rounded-full" />Status</h3>
+          <h3 className={title}>Status</h3>
           <div className="grid grid-cols-2 gap-2">
             {(['active', 'payment_due', 'completed', 'matured', 'redeemed', 'cancelled'] as SchemeStatus[]).map(st => (
-              <div key={st} className="rounded-lg bg-[#F9FAFB] border border-black/5 px-3 py-2">
+              <div key={st} className="rounded-xl border border-black/5 bg-[#FAFAF7] px-3 py-2">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-[#000000]/60">{SCHEME_STATUS_LABELS[st]}</p>
                 <p className="text-lg font-black text-[#000000]">{statusCounts.get(st) || 0}</p>
               </div>

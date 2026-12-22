@@ -253,14 +253,14 @@ export function PortalSchemes() {
         { icon: CalendarClock, label: 'Next installment', value: next ? inr(Number(next.next_amount ?? next.monthly_amount)) : '—', hint: next ? `${next.scheme_name} · ${shortDate(next.next_due_date)}` : 'Nothing due' },
       ]} />
       {data.schemes.length === 0 ? <div className={card}><p className="text-sm text-black/60">You have no savings schemes yet. Ask at the shop to start one.</p></div> : (
-        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))]">
           {data.schemes.map((s) => {
             const pct = s.total_installments ? Math.round((s.installments_paid / s.total_installments) * 100) : 0
             return (
               <Link key={s.id} to={`/customer/schemes/${s.id}`} className={`${card} block hover:border-black/30`}>
                 <div className="flex items-start justify-between gap-2"><div><p className="text-[11px] font-black text-black/50">{s.scheme_number}</p><h2 className="text-lg font-black">{s.scheme_name}</h2></div><Chip s={s.status} /></div>
                 <p className="mt-1 text-xs font-semibold">{inr(s.monthly_amount)} · {FREQ[s.frequency] || s.frequency}</p>
-                <div className="mt-3 h-2.5 rounded-full bg-black/5"><div className="h-2.5 rounded-full bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>
+                <div className="mt-3 h-2.5 rounded-full bg-black/5"><div className="h-2.5 rounded-full bg-[#A88426]" style={{ width: `${pct}%` }} /></div>
                 <div className="mt-2 flex justify-between text-[11px] font-bold"><span>{s.installments_paid}/{s.total_installments} paid · {remaining(s)} left</span><span>{inr(s.total_paid)} saved</span></div>
                 <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-[#FAFAF7] p-2.5 text-[11px]">
                   <span><span className="block text-black/50">Next due</span><b>{s.status === 'active' ? shortDate(s.next_due_date) : '—'}</b></span>
