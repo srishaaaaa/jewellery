@@ -79,7 +79,7 @@ export default function MissingDatesView() {
       <div className="flex flex-wrap gap-2">
         {FILTERS.map(([f, label]) => (
           <button key={f} type="button" onClick={() => setFilter(f)}
-            className={`rounded-xl px-3 py-2 text-xs font-bold transition-colors cursor-pointer ${filter === f ? 'bg-[#0A0A0A] text-white' : 'bg-white border border-black/10 text-[#000000] hover:bg-black/[0.03]'}`}>
+            className={`rounded-xl px-3 py-2 text-xs font-bold transition-colors cursor-pointer ${filter === f ? 'bg-[var(--accent)] text-white' : 'bg-white border border-black/10 text-[#000000] hover:bg-black/[0.03]'}`}>
             {label} ({counts[f]})
           </button>
         ))}
@@ -112,7 +112,7 @@ export default function MissingDatesView() {
                 {!c.anniversary && tag('No anniversary')}
               </div>
               <button type="button" onClick={() => setEditing(c)}
-                className="flex items-center gap-1.5 rounded-lg bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-black text-white hover:bg-[#1A1A1A] cursor-pointer">
+                className="flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[11px] font-black text-white hover:bg-[var(--accent-dark)] cursor-pointer">
                 <CalendarPlus size={14} /> Add dates
               </button>
             </div>

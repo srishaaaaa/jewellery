@@ -15,9 +15,9 @@ const PANELS: Array<[string, string]> = [
 type StaffRow = { id?: string; name: string; login_id: string; passcode: string; panels: string[]; active: boolean; has_passcode?: boolean }
 
 const label = 'block text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]/60 mb-2'
-const input = 'w-full rounded-xl border border-black/10 bg-white py-3 pl-10 pr-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#111111]'
-const plainInput = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#111111]'
-const blackBtn = 'inline-flex items-center gap-2 rounded-xl bg-[#111111] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-black disabled:opacity-50 cursor-pointer'
+const input = 'w-full rounded-xl border border-black/10 bg-white py-3 pl-10 pr-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
+const plainInput = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
+const blackBtn = 'inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-50 cursor-pointer'
 
 const KeyField = ({ value, onChange, show, placeholder }: { value: string; onChange: (v: string) => void; show: boolean; placeholder?: string }) => (
   <div className="relative">

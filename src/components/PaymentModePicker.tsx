@@ -20,7 +20,7 @@ export function PaymentModePicker({ mode, onMode, split, onSplit, total, label =
       <div className="grid grid-cols-3 gap-2">
         {PAYMENT_MODES.map(m => (
           <button key={m} type="button" onClick={() => onMode(m)}
-            className={`py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.12em] border-2 transition-colors cursor-pointer ${mode === m ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]' : 'bg-white text-[#000000] border-black/10 hover:border-black/25'}`}>
+            className={`py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.12em] border-2 transition-colors cursor-pointer ${mode === m ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white text-[#000000] border-black/10 hover:border-black/25'}`}>
             {paymentModeLabel(m)}
           </button>
         ))}

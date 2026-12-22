@@ -599,10 +599,10 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
       </div>
     </div>
 
-    <div className="flex gap-2 border-b border-black/10 overflow-x-auto hide-scrollbar">
+    <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
       {TABS.map(({ key, label, icon: Icon }) => (
         <button key={key} onClick={() => setTab(key)}
-          className={`flex items-center gap-1.5 px-4 py-3 font-bold text-sm whitespace-nowrap transition-colors ${tab === key ? 'text-[var(--accent-dark)] border-b-2 border-[var(--accent-dark)]' : 'text-[#000000] hover:text-[#000000]'}`}>
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
           <Icon size={15} /> {label}
         </button>
       ))}
@@ -726,7 +726,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
                       {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}{viewBtn(quotationDoc(x))}{editBtn('quotations', x.id, x.quotationNumber, x.customerName, x.phone, x.notes || '')}{eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
                       <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Download PDF" onClick={() => void quotationPdf(x)}><Download size={15} /></button>
-                      {x.status === 'open' && onBillQuotation && <button className={`${iconBtn} bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]`} title={x.validUntil && x.validUntil < new Date().toISOString().slice(0, 10) ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={15} /></button>}
+                      {x.status === 'open' && onBillQuotation && <button className={`${iconBtn} bg-[var(--accent)] text-white hover:bg-[var(--accent-dark)]`} title={x.validUntil && x.validUntil < new Date().toISOString().slice(0, 10) ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={15} /></button>}
                       {x.status === 'open' && <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Mark as billed" onClick={() => void setQuotationStatus(x, 'converted')}><CheckCircle2 size={15} /></button>}
                       {x.status === 'open' && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Cancel quotation" onClick={() => void setQuotationStatus(x, 'cancelled')}><XCircle size={15} /></button>}
                       {deleteBtn(() => void deleteRecord('quotations', x.id, x.quotationNumber, 'quotation'))}
@@ -843,7 +843,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
     {/* ── New return / exchange ── */}
     {returnOpen && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitReturn} className="flex w-full max-w-2xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><h3 className="text-xl font-black text-[#000000]">Return / Exchange</h3><p className="text-xs text-[#000000]">With or without the original invoice. The invoice itself is never changed.</p></div>
           <button type="button" onClick={() => setReturnOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -857,7 +857,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
           <div className="flex gap-2">
             <input className={inputClass} value={returnLookup} onChange={(e) => setReturnLookup(e.target.value)} placeholder="Invoice number or customer phone"
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void findInvoice() } }} />
-            <button type="button" onClick={() => void findInvoice()} className="rounded-xl bg-[#0A0A0A] px-4 text-sm font-black text-white">Find</button>
+            <button type="button" onClick={() => void findInvoice()} className="rounded-xl bg-[var(--accent)] px-4 text-sm font-black text-white">Find</button>
           </div>
           {returnOrders.length > 1 && !returnOrder && (
             <div className="space-y-1.5">{returnOrders.map((o) => (
@@ -930,7 +930,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
     {/* ── New counter old gold purchase ── */}
     {ogOpen && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitOldGold} className="flex w-full max-w-2xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><p className="text-[11px] font-black uppercase tracking-[.16em] text-[var(--accent-dark)]">Counter purchase · no bill</p><h3 className="text-xl font-black text-[#000000]">Buy Old Gold</h3><p className="text-xs text-[#000000]">Old gold given as part-payment on a bill is added in the Billing Panel instead.</p></div>
           <button type="button" onClick={() => setOgOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -989,7 +989,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
     {/* ── New advance ── */}
     {advanceOpen && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitAdvance} className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><h3 className="text-xl font-black text-[#000000]">New Advance</h3><p className="text-xs text-[#000000]">Customer money held for a later purchase. Adjusted in billing.</p></div>
           <button type="button" onClick={() => setAdvanceOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -1021,14 +1021,14 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
           <button onClick={() => viewDoc(advanceDoc(advanceCreated))} className="rounded-xl border border-emerald-200 py-3 text-sm font-black text-emerald-700"><Printer size={16} className="mr-1 inline" />Print Receipt</button>
           <button onClick={() => whatsappAdvance(advanceCreated)} className="rounded-xl bg-[#25D366] py-3 text-sm font-black text-white"><MessageCircle size={16} className="mr-1 inline -mt-0.5" />WhatsApp</button>
         </div>
-        <button onClick={() => setAdvanceCreated(null)} className="mt-3 w-full rounded-xl bg-[#111111] py-3 text-sm font-black text-white">Done</button>
+        <button onClick={() => setAdvanceCreated(null)} className="mt-3 w-full rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white">Done</button>
       </div>
     </div></ModalPortal>}
 
     {/* ── New repair ── */}
     {repairOpen && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitRepair} className="flex w-full max-w-2xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><h3 className="text-xl font-black text-[#000000]">New Repair</h3><p className="text-xs text-[#000000]">A repair receipt prints when you save.</p></div>
           <button type="button" onClick={() => setRepairOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -1104,9 +1104,9 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
     )}
     {editRec && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditRec(null) }}>
       <form onSubmit={saveEdit} className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4">
-          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white"><Edit2 className="w-4 h-4" /> Edit • {editRec.number}</h3>
-          <button type="button" onClick={() => setEditRec(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"><X className="w-4 h-4" /></button>
+        <div className="flex items-center justify-between mb-modal-head px-5 py-4">
+          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-black"><Edit2 className="w-4 h-4" /> Edit • {editRec.number}</h3>
+          <button type="button" onClick={() => setEditRec(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/5 text-black hover:bg-black/10 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         <div className="space-y-4 p-5">
           {modalError && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
@@ -1117,7 +1117,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
         </div>
         <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
           <button type="button" onClick={() => setEditRec(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black/60 hover:bg-black/5 cursor-pointer">Cancel</button>
-          <button type="submit" disabled={saving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-black disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Changes'}</button>
+          <button type="submit" disabled={saving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Changes'}</button>
         </div>
       </form>
     </div></ModalPortal>}

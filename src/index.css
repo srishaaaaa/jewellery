@@ -3,36 +3,41 @@
 @tailwind utilities;
 
 @layer base {
+  /* Mr.Black theme (same tokens as the Mr.Black app):
+     --shop     shop colour for the sidebar and dark surfaces. Picked in Store Settings > Appearance,
+                kept up to date at runtime by App.tsx. Default jet black.
+     --accent   Mr.Black gold for buttons, selected states and highlights. Fixed. */
   :root {
-    --brand-black: #0A0A0A;
-    --brand-black-surface: #141414;
-    --brand-gold: #CA8A04;
-    --brand-gold-hover: #A16207;
-    --brand-gold-light: #FEF9E7;
-    --brand-gold-border: #EAD9A5;
-    --brand-surface: #FBFAF6;
+    --shop: #0B0B0B;
+    --shop-dark: #000000;
+    --brand-black: #0B0B0B;
+    --brand-black-surface: #1F1F1F;
+    --brand-gold: #A88426;
+    --brand-gold-hover: #8A6A1E;
+    --brand-gold-bright: #D4AF37;
+    --brand-gold-light: #FBF3DE;
+    --brand-gold-border: #D4AF37;
+    --brand-surface: #FFFFFF;
     --brand-text-dark: #111111;
     --brand-text-muted: #6B7280;
-    /* Site-wide accent colour, customizable in Store Settings > Appearance.
-       Kept up to date at runtime by App.tsx from settings.accentColor. */
-    --accent: #CA8A04;
-    --accent-dark: #9E6C03;
-    --accent-a5: rgba(202, 138, 4, 0.05);
-    --accent-a10: rgba(202, 138, 4, 0.1);
-    --accent-a15: rgba(202, 138, 4, 0.15);
-    --accent-a20: rgba(202, 138, 4, 0.2);
-    --accent-a30: rgba(202, 138, 4, 0.3);
-    --accent-a40: rgba(202, 138, 4, 0.4);
-    --accent-a50: rgba(202, 138, 4, 0.5);
+    --accent: #A88426;
+    --accent-dark: #8A6A1E;
+    --accent-a5: rgba(168, 132, 38, 0.05);
+    --accent-a10: rgba(168, 132, 38, 0.1);
+    --accent-a15: rgba(168, 132, 38, 0.15);
+    --accent-a20: rgba(168, 132, 38, 0.2);
+    --accent-a30: rgba(168, 132, 38, 0.3);
+    --accent-a40: rgba(168, 132, 38, 0.4);
+    --accent-a50: rgba(168, 132, 38, 0.5);
   }
 
-  /* Same font as the live IGMOLS app: its screens use Tailwind's font-sans, the system stack
-     (Segoe UI on Windows), at the browser-default 16px base size. Monospace / serif classes still work. */
+  /* Same fonts as the Mr.Black app: Poppins for everything, Playfair Display for font-serif,
+     Great Vibes for the script wordmark (font-script). Loaded in index.html. */
   *, *::before, *::after {
     box-sizing: border-box;
   }
   html, body, button, input, select, textarea {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   }
 
   html {
@@ -55,7 +60,7 @@
     padding: 0;
     height: 100%;
     background-color: #FFFFFF;
-    color: #000000;
+    color: #111111;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     width: 100%;
@@ -78,11 +83,11 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
   }
 
-  /* Accent scrollbar and text selection, as in IGMOLS */
+  /* Scrollbar in the shop colour, as in the Mr.Black app */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--shop); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #1F1F1F; }
   ::selection { background: var(--accent); color: #FFFFFF; }
 
   /* Modal & Popup Anti-Overflow Shield */
@@ -180,11 +185,26 @@
   }
 
   .mobile-page-shell {
-    @apply bg-[#FBFAF6] min-h-screen;
+    @apply bg-white min-h-screen;
   }
 
   .btn-primary {
-    @apply px-6 py-3 rounded-xl bg-[#0A0A0A] text-white border border-[var(--accent)] font-bold hover:bg-[#1A1A1A] transition-all;
+    @apply px-6 py-3 rounded-xl bg-[var(--accent)] text-white border border-[var(--accent)] font-bold hover:bg-[var(--accent-dark)] transition-all;
+  }
+
+  /* Mr.Black pop-up header: soft gold wash, black text, gold hairline */
+  .mb-modal-head {
+    @apply bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] text-black border-b border-[#D4AF37]/30;
+  }
+
+  /* Mr.Black icon tile: gold gradient square with a black icon */
+  .mb-icon-tile {
+    @apply bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black;
+  }
+
+  /* Mr.Black page-title marker: the short gold bar beside a heading */
+  .mb-title-bar {
+    @apply w-1.5 h-6 bg-[#A88426] rounded-full;
   }
 
   .btn-secondary {
@@ -273,7 +293,7 @@
     -webkit-backdrop-filter: blur(16px);
   }
 
-  .bg-bgMain { background-color: #FBFAF6 !important; }
+  .bg-bgMain { background-color: #FFFFFF !important; }
   .bg-cardBg  { background-color: #FFFFFF !important; }
 }
 
@@ -285,9 +305,7 @@
   width: 100%;
   max-width: 100vw;
   overscroll-behavior-x: contain;
-  background:
-    radial-gradient(circle at top left, rgba(202, 138, 4, 0.05), transparent 30%),
-    #FBFAF6;
+  background: #FFFFFF;
 }
 
 /* ── PRINT STYLES — A4 invoice ─────────────────────────── */

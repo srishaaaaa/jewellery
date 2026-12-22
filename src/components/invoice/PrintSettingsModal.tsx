@@ -15,12 +15,12 @@ export function PrintSettingsModal({ onClose, onPrint }: { onClose: () => void; 
     <ModalPortal>
       <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
         <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200">
-          <div className="flex items-center justify-between border-b border-neutral-800 bg-neutral-900 px-5 py-4">
-            <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white">
-              <Printer className="w-4 h-4 text-neutral-300" />
+          <div className="flex items-center justify-between mb-modal-head px-5 py-4">
+            <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-black">
+              <Printer className="w-4 h-4 text-black/60" />
               Print Settings
             </h3>
-            <button type="button" onClick={onClose} aria-label="Close" className="flex h-7 w-7 items-center justify-center rounded bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer">
+            <button type="button" onClick={onClose} aria-label="Close" className="flex h-7 w-7 items-center justify-center rounded bg-black/5 text-black hover:bg-black/10 transition-colors cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>

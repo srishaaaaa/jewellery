@@ -201,7 +201,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
     <ModalPortal><div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
       <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-[var(--accent-a20)] animate-in fade-in zoom-in-95">
         {/* Header */}
-        <div className="px-4 sm:px-5 py-3 border-b border-black/10 flex items-center justify-between bg-white shrink-0">
+        <div className="px-4 sm:px-5 py-3 mb-modal-head flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600">
               <PlusCircle className="w-4 h-4" />
@@ -245,7 +245,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={l('e.g. 22K Gold Chain, Silver Anklet, Repair Charge', 'எ.கா. 22K தங்கச் சங்கிலி, வெள்ளி கொலுசு')}
-              className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors"
+              className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors"
             />
           </div>
 
@@ -254,7 +254,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
             <select
               value={metalType}
               onChange={(e) => setMetalType(e.target.value as MetalType | '')}
-              className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors touch-manipulation appearance-none relative z-20"
+              className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors touch-manipulation appearance-none relative z-20"
             >
               <option value="">Not jewellery (enter price)</option>
               {(['gold', 'silver', 'platinum'] as const).map((m) => <option key={m} value={m}>{METAL_LABELS[m]} (priced from today's rate)</option>)}
@@ -268,66 +268,66 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
                   <label className="block font-bold text-[#000000] mb-1">Purity</label>
                   {metalType === 'gold' ? (
                     <div className="flex gap-2">
-                      <select value={purity} onChange={(e) => setPurity(e.target.value)} className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors touch-manipulation appearance-none relative z-20">
+                      <select value={purity} onChange={(e) => setPurity(e.target.value)} className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors touch-manipulation appearance-none relative z-20">
                         {GOLD_PURITIES.map((pu) => <option key={pu} value={pu}>{pu}</option>)}
                         <option value={CUSTOM_PURITY}>Custom</option>
                       </select>
                       {purity === CUSTOM_PURITY && (
-                        <input type="text" required placeholder="19K / 916" value={customPurity} onChange={(e) => setCustomPurity(e.target.value)} className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                        <input type="text" required placeholder="19K / 916" value={customPurity} onChange={(e) => setCustomPurity(e.target.value)} className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                       )}
                     </div>
                   ) : (
-                    <div className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors text-gray-500">Standard</div>
+                    <div className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors text-gray-500">Standard</div>
                   )}
                 </div>
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">HUID (Optional)</label>
-                  <input type="text" value={huid} onChange={(e) => setHuid(e.target.value.toUpperCase())} placeholder="e.g. AB12CD" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                  <input type="text" value={huid} onChange={(e) => setHuid(e.target.value.toUpperCase())} placeholder="e.g. AB12CD" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">Gross Wt (g) *</label>
-                  <input type="number" min="0" step="0.001" inputMode="decimal" required value={grossWeight} onChange={(e) => setGrossWeight(e.target.value)} placeholder="0.000" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                  <input type="number" min="0" step="0.001" inputMode="decimal" required value={grossWeight} onChange={(e) => setGrossWeight(e.target.value)} placeholder="0.000" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                 </div>
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">Stone Wt (g)</label>
-                  <input type="number" min="0" step="0.001" inputMode="decimal" value={stoneWeight} onChange={(e) => setStoneWeight(e.target.value)} placeholder="0.000" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                  <input type="number" min="0" step="0.001" inputMode="decimal" value={stoneWeight} onChange={(e) => setStoneWeight(e.target.value)} placeholder="0.000" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                 </div>
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">Net Wt (g)</label>
-                  <div className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors text-gray-500">{netWeight.toFixed(3)}</div>
+                  <div className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors text-gray-500">{netWeight.toFixed(3)}</div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">Making Charge</label>
                   <div className="flex gap-1.5">
-                    <select value={makingChargeType} onChange={(e) => setMakingChargeType(e.target.value as MakingChargeType)} aria-label="Making charge type" className="w-16 shrink-0 px-2 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] touch-manipulation appearance-none relative z-20">
+                    <select value={makingChargeType} onChange={(e) => setMakingChargeType(e.target.value as MakingChargeType)} aria-label="Making charge type" className="w-16 shrink-0 px-2 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20">
                       <option value="fixed">₹</option>
                       <option value="per_gram">₹/g</option>
                       <option value="percentage">%</option>
                     </select>
-                    <input type="number" min="0" step="0.01" value={makingCharge} onChange={(e) => setMakingCharge(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                    <input type="number" min="0" step="0.01" value={makingCharge} onChange={(e) => setMakingCharge(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                   </div>
                 </div>
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">Wastage</label>
                   <div className="flex gap-1.5">
-                    <select value={wastageType} onChange={(e) => setWastageType(e.target.value as WastageType)} aria-label="Wastage type" className="w-16 shrink-0 px-2 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] touch-manipulation appearance-none relative z-20">
+                    <select value={wastageType} onChange={(e) => setWastageType(e.target.value as WastageType)} aria-label="Wastage type" className="w-16 shrink-0 px-2 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20">
                       <option value="percentage">%</option>
                       <option value="grams">g</option>
                     </select>
-                    <input type="number" min="0" step="0.001" value={wastage} onChange={(e) => setWastage(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                    <input type="number" min="0" step="0.001" value={wastage} onChange={(e) => setWastage(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                   </div>
                 </div>
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">Stone Charge (₹)</label>
-                  <input type="number" min="0" step="0.01" value={stoneCharge} onChange={(e) => setStoneCharge(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                  <input type="number" min="0" step="0.01" value={stoneCharge} onChange={(e) => setStoneCharge(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                 </div>
                 <div>
                   <label className="block font-bold text-[#000000] mb-1">Other Charge (₹)</label>
-                  <input type="number" min="0" step="0.01" value={otherCharge} onChange={(e) => setOtherCharge(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors" />
+                  <input type="number" min="0" step="0.01" value={otherCharge} onChange={(e) => setOtherCharge(e.target.value)} placeholder="0" className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors" />
                 </div>
               </div>
               {priced && priced.ok ? (
@@ -352,7 +352,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
               <select
                 value={unitChoice}
                 onChange={(e) => setUnitChoice(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors touch-manipulation appearance-none relative z-20"
+                className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors touch-manipulation appearance-none relative z-20"
               >
                 {UNIT_GROUPS.map((group) => (
                   <optgroup key={group} label={group}>
@@ -369,7 +369,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
                   placeholder={l('e.g. Sack', 'எ.கா. சாக்கு')}
                   value={customUnitLabel}
                   onChange={(e) => setCustomUnitLabel(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors"
+                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors"
                 />
               )}
             </div>
@@ -390,7 +390,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors"
+                className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors"
               />
             </div>
             )}
@@ -405,7 +405,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors"
+                className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors"
               />
             </div>
           </div>
@@ -419,7 +419,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={l('e.g. Ring size 14, customer\'s own stone', 'எ.கா. மோதிர அளவு 14')}
-              className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white transition-colors"
+              className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors"
             />
           </div>
 
@@ -445,7 +445,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-8 px-3.5 text-[11px] font-bold rounded-lg bg-[#0A0A0A] text-white border border-[var(--accent)] hover:bg-[#1A1A1A] transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3.5 text-[11px] font-bold rounded-lg bg-[var(--accent)] text-white border border-[var(--accent)] hover:bg-[var(--accent-dark)] transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

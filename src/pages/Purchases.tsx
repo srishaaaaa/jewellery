@@ -325,10 +325,10 @@ export default function Purchases() {
       ))}
     </div>}
 
-    <div className="flex gap-2 border-b border-black/10 overflow-x-auto hide-scrollbar">
+    <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
       {([['dashboard', 'Dashboard', LayoutDashboard], ['purchases', 'Purchases', Truck], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => (
         <button key={key} onClick={() => { setTab(key); setSearch(''); setSearchDraft(''); setNotice('') }}
-          className={`flex items-center gap-1.5 px-4 py-3 font-bold text-sm whitespace-nowrap transition-colors ${tab === key ? 'text-[var(--accent-dark)] border-b-2 border-[var(--accent-dark)]' : 'text-[#000000] hover:text-[#000000]'}`}>
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
           <Icon size={15} /> {label}
         </button>
       ))}
@@ -442,7 +442,7 @@ export default function Purchases() {
     {/* ── Supplier form ── */}
     {supplierEdit && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitSupplier} className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <h3 className="text-xl font-black text-[#000000]">{supplierEdit.id ? 'Edit Supplier' : 'New Supplier'}</h3>
           <button type="button" onClick={() => setSupplierEdit(null)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -464,7 +464,7 @@ export default function Purchases() {
     {/* ── New purchase ── */}
     {purchaseOpen && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitPurchase} className="flex w-full max-w-5xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><h3 className="text-xl font-black text-[#000000]">New Purchase</h3><p className="text-xs text-[#000000]">Weighed metal is costed as net weight × rate + making + other. Linked catalogue items get the stock.</p></div>
           <button type="button" onClick={() => setPurchaseOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>

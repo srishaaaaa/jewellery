@@ -88,7 +88,7 @@ export const RecordExpenseModal: React.FC<RecordExpenseModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 overflow-hidden animate-in fade-in duration-150">
       <div className="bg-white rounded-xl sm:rounded-xl max-w-md w-full max-h-[92vh] border border-[var(--accent-a40)] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="shrink-0 px-5 py-3.5 border-b border-black/10 flex items-center justify-between bg-white">
+        <div className="shrink-0 px-5 py-3.5 mb-modal-head flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Tag size={17} className="text-[var(--accent)]" />
             <h3 className="text-sm font-bold text-[#000000]">
@@ -124,7 +124,7 @@ export const RecordExpenseModal: React.FC<RecordExpenseModalProps> = ({
                 required
                 value={expenseDate}
                 onChange={(e) => setExpenseDate(e.target.value)}
-                className="w-full h-11 px-3 pl-9 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#0A0A0A] focus:bg-white transition-all"
+                className="w-full h-11 px-3 pl-9 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white transition-all"
               />
               <Calendar size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             </div>
@@ -138,7 +138,7 @@ export const RecordExpenseModal: React.FC<RecordExpenseModalProps> = ({
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#0A0A0A] focus:bg-white cursor-pointer transition-all touch-manipulation appearance-none relative z-20"
+              className="w-full h-11 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white cursor-pointer transition-all touch-manipulation appearance-none relative z-20"
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -165,7 +165,7 @@ export const RecordExpenseModal: React.FC<RecordExpenseModalProps> = ({
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full h-11 pl-8 pr-3 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-900 outline-none focus:border-[#0A0A0A] focus:bg-white transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full h-11 pl-8 pr-3 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
           </div>
@@ -180,7 +180,7 @@ export const RecordExpenseModal: React.FC<RecordExpenseModalProps> = ({
               placeholder="Optional details (e.g. Shop electric bill, store supplies)..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-3 rounded-xl border border-gray-300 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[#0A0A0A] focus:bg-white resize-none transition-all"
+              className="w-full p-3 rounded-xl border border-gray-300 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white resize-none transition-all"
             />
           </div>
 
@@ -196,7 +196,7 @@ export const RecordExpenseModal: React.FC<RecordExpenseModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="flex-[1.5] h-11 rounded-xl bg-[#0A0A0A] border border-[var(--accent)] text-white text-xs font-bold hover:bg-[#1A1A1A] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="flex-[1.5] h-11 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white text-xs font-bold hover:bg-[var(--accent-dark)] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Saving...' : isEditing ? 'Update Expense' : 'Save Expense'}
             </button>

@@ -274,15 +274,15 @@ export default function DueAlertsCenter({ onOpenTab }: { onOpenTab: (tab: string
   return (
     <ModalPortal><div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between gap-3 bg-[#1C1C1C] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 mb-modal-head px-5 py-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center shrink-0"><BellRing className="w-5 h-5 text-white" /></span>
+            <span className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center shrink-0"><BellRing className="w-5 h-5 text-black" /></span>
             <div className="min-w-0">
-              <h2 className="text-sm font-black uppercase tracking-wider text-white">Reminders Due</h2>
-              <p className="text-[11px] font-semibold text-white/75">{items.length} item{items.length === 1 ? '' : 's'} need attention</p>
+              <h2 className="text-sm font-black uppercase tracking-wider text-black">Reminders Due</h2>
+              <p className="text-[11px] font-semibold text-black/75">{items.length} item{items.length === 1 ? '' : 's'} need attention</p>
             </div>
           </div>
-          {alertSettings.sound && <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase text-white"><Volume2 className="w-3 h-3" /> Sounding</span>}
+          {alertSettings.sound && <span className="flex items-center gap-1 rounded-full bg-black/10 px-2.5 py-1 text-[10px] font-black uppercase text-black"><Volume2 className="w-3 h-3" /> Sounding</span>}
         </div>
         <div className="max-h-[55vh] overflow-y-auto p-4 space-y-2">
           {items.map(i => {
@@ -314,7 +314,7 @@ export default function DueAlertsCenter({ onOpenTab }: { onOpenTab: (tab: string
         </div>
         <div className="flex flex-col sm:flex-row gap-2 border-t border-black/10 bg-[#FAFAFA] px-4 py-3">
           <button type="button" onClick={() => close(false)} className="flex-1 rounded-xl border border-black/10 bg-white py-2.5 text-xs font-black uppercase tracking-wider text-[#000000] hover:bg-black/5 cursor-pointer">Remind Me Later</button>
-          <button type="button" onClick={() => close(true)} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#111111] py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-black cursor-pointer"><VolumeX className="w-4 h-4" /> Done for Today</button>
+          <button type="button" onClick={() => close(true)} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] cursor-pointer"><VolumeX className="w-4 h-4" /> Done for Today</button>
         </div>
       </div>
     </div></ModalPortal>

@@ -66,11 +66,11 @@ export function UpiClaimWatcher({ onCount, onOpen }: { onCount: (n: number) => v
   return (
     <div className="fixed bottom-4 right-4 z-[90] w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl border border-black/10 bg-white p-4 shadow-2xl print:hidden">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111111] text-white"><BellRing className="h-4 w-4" /></span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white"><BellRing className="h-4 w-4" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-black uppercase tracking-wider">Customer says paid by UPI</p>
           <p className="mt-0.5 text-xs font-semibold">{toast.orders?.customer_name || 'Customer'} • {formatInvoiceNo(toast.orders?.invoice_no || '')} • {formatCurrency(toast.amount)}</p>
-          <button type="button" onClick={() => { setToast(null); onOpen() }} className="mt-2 rounded-lg bg-[#111111] px-3 py-1.5 text-[10px] font-black uppercase text-white cursor-pointer">Check &amp; confirm</button>
+          <button type="button" onClick={() => { setToast(null); onOpen() }} className="mt-2 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[10px] font-black uppercase text-white cursor-pointer">Check &amp; confirm</button>
         </div>
         <button type="button" aria-label="Close" onClick={() => setToast(null)} className="cursor-pointer"><X className="h-4 w-4" /></button>
       </div>

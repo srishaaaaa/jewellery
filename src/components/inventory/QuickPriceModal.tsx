@@ -81,7 +81,7 @@ export const QuickPriceModal: React.FC<Props> = ({ isOpen, item, onClose, onSucc
     <ModalPortal><div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
       <div className="bg-white rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl border border-[var(--accent-a20)] animate-in fade-in zoom-in-95">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-black/10 flex items-center justify-between bg-white">
+        <div className="px-5 py-4 mb-modal-head flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-700">
               <Tag className="w-4 h-4" />
@@ -149,7 +149,7 @@ export const QuickPriceModal: React.FC<Props> = ({ isOpen, item, onClose, onSucc
                 value={sellingPrice}
                 onChange={(e) => setSellingPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-9 pr-4 py-2.5 bg-white border border-black/10 rounded-xl text-sm font-black text-gray-900 focus:outline-none focus:border-[#0A0A0A] transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 bg-white border border-black/10 rounded-xl text-sm font-black text-gray-900 focus:outline-none focus:border-[#D4AF37] transition-colors"
               />
             </div>
             <p className="text-[10px] text-gray-400 font-medium mt-1">
@@ -172,7 +172,7 @@ export const QuickPriceModal: React.FC<Props> = ({ isOpen, item, onClose, onSucc
                 value={costPrice}
                 onChange={(e) => setCostPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-9 pr-4 py-2.5 bg-white border border-black/10 rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#0A0A0A] transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 bg-white border border-black/10 rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#D4AF37] transition-colors"
               />
             </div>
           </div>
@@ -189,7 +189,7 @@ export const QuickPriceModal: React.FC<Props> = ({ isOpen, item, onClose, onSucc
             <button
               type="submit"
               disabled={loading}
-              className="h-9 px-4 text-xs font-bold rounded-xl bg-[#0A0A0A] text-white border border-[var(--accent)] hover:bg-[#1A1A1A] transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-4 text-xs font-bold rounded-xl bg-[var(--accent)] text-white border border-[var(--accent)] hover:bg-[var(--accent-dark)] transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
               {loading ? (
                 <>

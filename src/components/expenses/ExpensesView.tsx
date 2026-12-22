@@ -206,17 +206,17 @@ export const ExpensesView: React.FC = () => {
 
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div className="rounded-xl p-5 shadow-sm text-white bg-gradient-to-br from-[var(--accent)] to-[color-mix(in_srgb,var(--accent)_55%,#000000)]">
+            <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-white/90">Total Expenses</span>
-                <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><Coins className="w-4 h-4 text-white" /></div>
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Total Expenses</span>
+                <div className="w-8 h-8 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center"><Coins className="w-4 h-4" /></div>
               </div>
-              <div className="text-2xl font-black">{money(stats.total)}</div>
-              <div className="text-[9px] text-white/80 font-semibold mt-1 uppercase tracking-wider">{period} period</div>
+              <div className="text-2xl font-black text-black">{money(stats.total)}</div>
+              <div className="text-[9px] text-black/50 font-semibold mt-1 uppercase tracking-wider">{period} period</div>
             </div>
             <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Entries</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Entries</span>
                 <div className="w-8 h-8 rounded-full bg-black/5 flex items-center justify-center"><Receipt className="w-4 h-4 text-[#9a8c86]" /></div>
               </div>
               <div className="text-2xl font-black text-[#000000]">{stats.count}</div>
@@ -224,7 +224,7 @@ export const ExpensesView: React.FC = () => {
             </div>
             <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
               <div className="flex justify-between items-start mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Top Category</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Top Category</span>
                 <div className="w-8 h-8 rounded-full bg-black/5 flex items-center justify-center"><Tag className="w-4 h-4 text-[#9a8c86]" /></div>
               </div>
               <div className="text-lg font-black text-[#000000] truncate">{stats.topCategory}</div>
@@ -278,7 +278,7 @@ export const ExpensesView: React.FC = () => {
                 </div>
                 {formError && <p className="text-[11px] font-bold text-[#DC2626]">{formError}</p>}
                 <button type="button" onClick={() => void saveExpense()} disabled={saving}
-                  className="w-full mt-1 bg-[var(--accent)] hover:bg-[#27272A] disabled:opacity-60 text-white py-3 rounded-lg font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-sm cursor-pointer">
+                  className="w-full mt-1 bg-[var(--accent)] hover:bg-[var(--accent-dark)] disabled:opacity-60 text-white py-3 rounded-lg font-black text-[11px] uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-transform active:scale-[0.98] shadow-sm cursor-pointer">
                   {editingId ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   {saving ? 'Saving…' : editingId ? 'Update Expense' : 'Add Expense'}
                 </button>

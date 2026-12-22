@@ -1659,21 +1659,31 @@ export default function Dashboard() {
 
       {/* Collapsible left sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 bottom-0 left-0 bg-gradient-to-b from-[var(--accent)] via-[var(--accent-dark)] to-[color-mix(in_srgb,var(--accent)_55%,#000000)] text-white flex flex-col justify-between h-dvh shrink-0 shadow-2xl z-40 transition-all duration-300 ease-in-out print:hidden ${sidebarOpen ? 'w-64 border-r border-white/20 translate-x-0' : 'w-0 min-w-0 border-r-0 -translate-x-64 overflow-hidden'}`}
+        className={`fixed lg:sticky top-0 bottom-0 left-0 bg-shop text-white flex flex-col justify-between h-dvh max-h-dvh shrink-0 shadow-2xl z-40 transition-all duration-300 ease-in-out print:hidden ${sidebarOpen ? 'w-64 border-r border-white/20 translate-x-0' : 'w-0 min-w-0 border-r-0 -translate-x-64 overflow-hidden'}`}
       >
         <div className="w-64 flex flex-col justify-between h-full shrink-0 overflow-hidden relative">
-          <div className="flex flex-col min-h-0">
+          <div className="flex flex-col min-h-0 flex-1">
             {/* Header branding */}
-            <div className="p-6 border-b border-white/20 flex items-center justify-between gap-3 shrink-0">
+            <div className="p-5 border-b border-white/20 flex items-center justify-between gap-3 shrink-0">
               <Link to="/pos" title="Go to Billing Panel" className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-md overflow-hidden shrink-0 border border-white/25 bg-white">
-                  <img src={logoUrl} alt={`${shopName} Logo`} className="w-full h-full object-contain" />
-                </div>
-                <span className="font-black text-sm tracking-tight text-white block leading-tight break-words">{shopName}</span>
+                <img src={logoUrl} alt={`${shopName} Logo`} className="w-11 h-11 rounded-xl bg-black object-cover shrink-0 ring-1 ring-[#D4AF37]/60" />
+                {/* Wordmark as in Mr.Black: first word in gold script, the rest in white serif */}
+                {(() => {
+                  const [first, ...rest] = String(shopName || '').trim().split(/\s+/)
+                  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+                  return (
+                    <div className="min-w-0 leading-none text-white">
+                      <span className="block font-script text-[2.1rem] leading-[0.95] text-[#D4AF37] drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] whitespace-nowrap pl-1">{cap(first || '')}</span>
+                      {rest.length > 0 && (
+                        <span className="mt-0.5 block font-serif text-[11px] font-semibold leading-tight text-white/90 truncate">{rest.map(cap).join(' ')}</span>
+                      )}
+                    </div>
+                  )
+                })()}
               </Link>
               <button
                 onClick={() => setSidebarCollapsed(true)}
-                className="w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center text-white font-bold transition-all cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center text-white font-bold transition-all cursor-pointer shrink-0 lg:hidden"
                 title="Close Menu"
                 aria-label="Close menu"
               >
@@ -1682,7 +1692,7 @@ export default function Dashboard() {
             </div>
 
             {/* Navigation links */}
-            <nav className="px-4 py-6 space-y-2 overflow-y-auto min-h-0 hide-scrollbar">
+            <nav className="px-3 py-4 space-y-1.5 overflow-y-auto min-h-0 hide-scrollbar">
               {navItems.map(item => (
                 <button
                   key={item.id}
@@ -1690,7 +1700,7 @@ export default function Dashboard() {
                     handleTabClick(item.id)
                     if (window.innerWidth < 1024) setSidebarCollapsed(true)
                   }}
-                  className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-left ${tab === item.id ? 'bg-white text-[#27272A] shadow-md' : 'text-white/90 hover:bg-white/20 hover:text-white'}`}
+                  className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer text-left ${tab === item.id ? 'bg-white text-[#8A6A1E] shadow-md' : 'text-white/90 hover:bg-white/20 hover:text-white'}`}
                 >
                   <span className="w-5 h-5 shrink-0 flex items-center justify-center">{item.icon}</span>
                   <span className="flex-1 min-w-0 whitespace-nowrap">{item.label}</span>
@@ -1702,36 +1712,35 @@ export default function Dashboard() {
                 </button>
               ))}
 
-              <div className="pt-4 border-t border-white/20 mt-4">
-                <button
-                  onClick={logout}
-                  className="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-white/10 hover:bg-white/25 hover:shadow-md border border-white/20 transition-all cursor-pointer"
-                >
-                  <LogOut className="w-5 h-5" />
-                  Log Out
-                </button>
-              </div>
             </nav>
           </div>
 
-          {/* Footer branding */}
-          <div className="p-5 border-t border-white/20 bg-white/10 flex items-center gap-3 shrink-0">
-            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white font-black text-xs uppercase">
-              {role === 'admin' ? 'A' : 'S'}
-            </div>
-            <div>
-              <span className="text-xs font-bold text-white block uppercase tracking-wider">{role === 'admin' ? 'Admin Access' : 'Staff Access'}</span>
-              <span className="text-[9px] text-white/80 font-bold tracking-wider block">V2.1.0 • PREMIUM POS</span>
+          {/* Bottom section (Log out + access badge), pinned as in Mr.Black */}
+          <div className="shrink-0 p-3 border-t border-white/20 mt-auto bg-shop space-y-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <button
+              onClick={logout}
+              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-white/10 hover:bg-white/25 hover:shadow-md border border-white/20 transition-all cursor-pointer"
+            >
+              <LogOut className="w-5 h-5 shrink-0" />
+              <span>Log Out</span>
+            </button>
+            <div className="p-2.5 rounded-xl bg-white/10 border border-white/20 flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white font-black text-xs uppercase shrink-0">
+                {role === 'admin' ? 'A' : 'S'}
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-white block uppercase tracking-wider truncate">{role === 'admin' ? 'Admin Access' : 'Staff Access'}</span>
+              </div>
             </div>
           </div>
         </div>
       </aside>
 
       {/* Main content area */}
-      <main className="flex-1 h-dvh overflow-y-auto overflow-x-hidden min-w-0 px-3 sm:px-8 lg:px-12 pt-3 pb-8 relative flex flex-col">
-        {/* Top bar: only the menu button (sidebar closed) and the billing actions — no title or divider line */}
-        <header className={`flex-shrink-0 flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-3 print:hidden ${!sidebarOpen || tab === 'billing' ? 'mb-3' : 'hidden'}`}>
-          <div className="flex items-center gap-4">
+      <main className="flex-1 h-dvh overflow-y-auto overflow-x-hidden min-w-0 px-3 sm:px-8 lg:px-12 pt-3 pb-8 relative flex flex-col bg-white">
+        {/* Top bar as in Mr.Black: menu button (sidebar closed), shop name, billing actions; hairline below */}
+        <header className="flex-shrink-0 flex flex-col sm:flex-row justify-between items-start sm:items-center py-4 border-b border-black/10 w-full mb-6 gap-4 print:hidden">
+          <div className="flex items-center gap-4 min-w-0">
             {!sidebarOpen && (
               <button
                 onClick={() => setSidebarCollapsed(false)}
@@ -1739,9 +1748,10 @@ export default function Dashboard() {
                 title="Open Menu"
                 aria-label="Open menu"
               >
-                <Menu className="w-[18px] h-[18px] text-[var(--accent)]" />
+                <Menu className="w-[18px] h-[18px] text-shop" />
               </button>
             )}
+            <h1 className="text-lg font-black text-[#000000] tracking-tight truncate">{String(shopName || '').toUpperCase()}</h1>
           </div>
           <div id="dashboard-header-actions" className={tab === 'billing' ? '' : 'hidden'} />
         </header>
@@ -1774,7 +1784,7 @@ export default function Dashboard() {
                 { id: 'billing', label: 'Billing' },
               ].map(sub => (
                 <button key={sub.id} onClick={() => setAnalyticsTab(sub.id)}
-                  className={`px-3 sm:px-4 py-2 rounded-xl text-[12px] sm:text-[13px] font-bold text-center transition-colors ${analyticsTab === sub.id ? 'bg-[#111111] text-white' : 'bg-white border border-black/10 text-[#000000] hover:bg-black/[0.03]'}`}>
+                  className={`px-3 sm:px-4 py-2 rounded-xl text-[12px] sm:text-[13px] font-bold text-center transition-colors ${analyticsTab === sub.id ? 'bg-[var(--accent)] text-white' : 'bg-white border border-black/10 text-[#000000] hover:bg-black/[0.03]'}`}>
                   {sub.label}
                 </button>
               ))}
@@ -2031,7 +2041,7 @@ export default function Dashboard() {
                 <div className="flex gap-1">
                   {(['all', 'today', 'week', 'month'] as const).map(preset => (
                     <button key={preset} type="button" onClick={() => applyAnalyticsPreset(preset)}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-colors ${analyticsDatePreset === preset ? 'bg-[#111111] text-white' : 'bg-white text-[#000000] hover:bg-[#E5E7EB]/40'}`}>
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-colors ${analyticsDatePreset === preset ? 'bg-[var(--accent)] text-white' : 'bg-white text-[#000000] hover:bg-[#E5E7EB]/40'}`}>
                       {preset === 'all' ? l('All','எல்லாம்') : preset === 'today' ? l('Today','இன்று') : preset === 'week' ? l('Week','வாரம்') : l('Month','மாதம்')}
                     </button>
                   ))}
@@ -2130,7 +2140,7 @@ export default function Dashboard() {
                             type="button"
                             onClick={() => setWaExpandedId(isExpanded ? null : order.id)}
                             className={`px-3 py-1.5 rounded-lg text-[11px] font-black transition-colors whitespace-nowrap ${
-                              isExpanded ? 'bg-[#111111] text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                              isExpanded ? 'bg-[var(--accent)] text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
                             }`}>
                             {isExpanded ? l('Close', 'மூடு') : l('View', 'பார்')}
                           </button>
@@ -2285,7 +2295,7 @@ export default function Dashboard() {
                                   type="button"
                                   onClick={() => setWaExpandedId(isExpanded ? null : order.id)}
                                   className={`px-3 py-1.5 rounded-lg text-[11px] font-black transition-colors whitespace-nowrap ${
-                                    isExpanded ? 'bg-[#111111] text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                                    isExpanded ? 'bg-[var(--accent)] text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
                                   }`}>
                                   {isExpanded ? l('Close', 'மூடு') : l('View', 'பார்')}
                                 </button>
@@ -2505,7 +2515,7 @@ export default function Dashboard() {
                       setExportingPdf(false)
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0A0A0A] border border-[var(--accent)] text-white font-black text-xs hover:bg-[#1A1A1A] shadow-md transition-all cursor-pointer hover:scale-[1.02] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white font-black text-xs hover:bg-[var(--accent-dark)] shadow-md transition-all cursor-pointer hover:scale-[1.02] disabled:opacity-60"
                   title="Export formatted executive PDF with chart diagrams"
                 >
                   {exportingPdf ? (
@@ -2522,7 +2532,7 @@ export default function Dashboard() {
             <div className="inline-flex flex-wrap items-center bg-white border border-black/10 rounded-2xl p-1 gap-1 max-w-full">
               {([['all', 'All Bills'], ['gst', 'GST Invoices'], ['non_gst', 'Non-GST Bills']] as const).map(([kind, label]) => (
                 <button key={kind} type="button" onClick={() => setAnalyticsBillKind(kind)}
-                  className={`px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${analyticsBillKind === kind ? 'bg-[#0A0A0A] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
+                  className={`px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${analyticsBillKind === kind ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
                   {label}
                 </button>
               ))}
@@ -2554,7 +2564,7 @@ export default function Dashboard() {
             )}
 
             {/* Sub-tabs */}
-            <div className="flex flex-wrap gap-x-7 gap-y-2 border-b border-black/10">
+            <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
               {([
                 { id: 'revenue' as const,    label: 'Revenue' },
                 { id: 'today' as const,      label: "Today's Sales" },
@@ -2563,9 +2573,8 @@ export default function Dashboard() {
                 { id: 'jewellery' as const,  label: 'Jewellery' },
               ]).map(({ id, label }) => (
                 <button key={id} onClick={() => setPosAnalyticsTab(id as PosAnalyticsTab)}
-                  className={`pb-3 text-sm font-bold uppercase whitespace-nowrap transition-colors relative cursor-pointer ${posAnalyticsTab === id ? 'text-[var(--accent)]' : 'text-[#000000] hover:text-[var(--accent)]'}`}>
+                  className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${posAnalyticsTab === id ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
                   {label}
-                  {posAnalyticsTab === id && <div className="absolute -bottom-px left-0 right-0 h-[3px] bg-[var(--accent)] rounded-t-md" />}
                 </button>
               ))}
             </div>
@@ -2834,7 +2843,7 @@ export default function Dashboard() {
                             <span className="text-[#000000]">{analytics.completedOrders}</span>
                           </div>
                           <div className="w-full bg-black/[0.03] rounded-full h-2.5">
-                            <div className="bg-[#0A0A0A] h-2.5 rounded-full" style={{ width: '100%' }}></div>
+                            <div className="bg-[var(--accent)] h-2.5 rounded-full" style={{ width: '100%' }}></div>
                           </div>
                         </div>
                         <div>
@@ -3587,7 +3596,7 @@ export default function Dashboard() {
                                 <Edit2 className="w-4 h-4" />
                               </button>
                               <button onClick={() => setHistoryExpandedId(historyExpandedId === o.id ? null : o.id)} title="Order details" aria-label="Order details"
-                                className={`${actionBtn} ${historyExpandedId === o.id ? 'bg-[#000000] text-white' : 'bg-black/5 hover:bg-black/10 text-[#000000]'}`}>
+                                className={`${actionBtn} ${historyExpandedId === o.id ? 'bg-[var(--accent)] text-white' : 'bg-black/5 hover:bg-black/10 text-[#000000]'}`}>
                                 <EyeIcon className="w-4 h-4" />
                               </button>
                               {role === 'admin' && (
@@ -3712,7 +3721,7 @@ export default function Dashboard() {
                   </p>
                   {historyHasMore && (
                     <button type="button" disabled={historyLoadingMore || searchLoading} onClick={() => void runSearchRef.current(undefined, true)}
-                      className="rounded-xl bg-[#111111] px-6 py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer">
+                      className="rounded-xl bg-[var(--accent)] px-6 py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer">
                       {historyLoadingMore ? l('Loading…', 'ஏற்றுகிறது…') : l(`Show More (next ${Math.min(HISTORY_PAGE, Math.max((historyTotal ?? HISTORY_PAGE) - historyFetched.current, 0)) || HISTORY_PAGE})`, 'மேலும் காட்டு')}
                     </button>
                   )}
@@ -3756,11 +3765,11 @@ export default function Dashboard() {
                 {([
                   ['Total Coupons', coupons.length, 'Configured promotional codes', <Tag key="t" className="w-3.5 h-3.5 text-[#000000]/60" />, 'bg-black/5', 'text-[#000000]'],
                   ['Active Coupons', coupons.filter(c => c.is_active).length, 'Live & ready at POS checkout', <CheckCircle2 key="c" className="w-3.5 h-3.5 text-[#059669]" />, 'bg-[#059669]/10', 'text-[#059669]'],
-                  ['Total Redemptions', coupons.reduce((acc, c) => acc + (c.usage_count || 0), 0), 'Total customer discount usages', <Percent key="p" className="w-3.5 h-3.5 text-white" />, 'bg-[#111111]', 'text-[#000000]'],
+                  ['Total Redemptions', coupons.reduce((acc, c) => acc + (c.usage_count || 0), 0), 'Total customer discount usages', <Percent key="p" className="w-3.5 h-3.5 text-white" />, 'bg-[var(--accent)]', 'text-[#000000]'],
                 ] as const).map(([label, value, hint, icon, iconBg, valueColor]) => (
                   <div key={label} className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
                       <span className={`w-7 h-7 rounded-full ${iconBg} flex items-center justify-center shrink-0`}>{icon}</span>
                     </div>
                     <p className={`mt-2 text-2xl font-black ${valueColor}`}>{value}</p>
@@ -3779,7 +3788,7 @@ export default function Dashboard() {
               <form onSubmit={saveCoupon} className="bg-white border border-black/10 rounded-xl p-5 shadow-sm space-y-4">
                 <div className="flex items-start justify-between gap-3 pb-4 border-b border-black/5">
                   <div>
-                    <span className="inline-block rounded-full bg-[#111111] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">{editingCouponId !== null ? 'Edit mode' : 'New coupon'}</span>
+                    <span className="inline-block rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">{editingCouponId !== null ? 'Edit mode' : 'New coupon'}</span>
                     <h3 className="mt-2 text-base font-black text-[#000000] tracking-tight">
                       {editingCouponId !== null ? l('Edit Coupon', 'கூப்பனை திருத்து') : l('Create Coupon', 'புதிய கூப்பன்')}
                     </h3>
@@ -3820,7 +3829,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         onClick={generateCouponCode}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-black cursor-pointer"
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-[var(--accent-dark)] cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-white/60" /> Generate
                       </button>
@@ -3882,7 +3891,7 @@ export default function Dashboard() {
 
                 <button
                   type="submit"
-                  className="w-full py-3 bg-[#111111] hover:bg-black text-white rounded-lg font-black text-[11px] uppercase tracking-[0.1em] transition-all active:scale-[0.98] shadow-[0_4px_14px_rgba(0,0,0,0.25)] cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[var(--accent)] hover:bg-[var(--accent-dark)] text-white rounded-lg font-black text-[11px] uppercase tracking-[0.1em] transition-all active:scale-[0.98] shadow-[0_4px_14px_rgba(0,0,0,0.25)] cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <Ticket className="w-3.5 h-3.5 text-white/60" />
                   {editingCouponId !== null ? l('Update Coupon', 'கூப்பனை புதுப்பி') : l('Create Coupon', 'கூப்பனை உருவாக்கு')}
@@ -3893,7 +3902,7 @@ export default function Dashboard() {
                 <div className="mb-4 pb-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-base font-black text-[#000000] tracking-tight">
                     {l('All Coupons', 'அனைத்து கூப்பன்கள்')}
-                    <span className="inline-flex min-w-[24px] justify-center rounded-full bg-[#111111] px-2 py-0.5 text-[10px] font-black text-white">{coupons.length}</span>
+                    <span className="inline-flex min-w-[24px] justify-center rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-black text-white">{coupons.length}</span>
                   </h3>
                   <span className="rounded-full border border-black/10 bg-[#F9FAFB] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#000000]">
                     {l('Admin only', 'அட்மின் மட்டும்')}
@@ -4189,17 +4198,19 @@ export default function Dashboard() {
           <StoreSettingsView onAddProduct={() => setTab('inventory')} />
         )}
         </div>
-        {/* Footer */}
-        <footer className="mt-auto pt-10 pb-2 border-t border-black/10 flex flex-col md:flex-row justify-between items-center text-[10px] text-[#000000] font-semibold uppercase tracking-wider gap-4 print:hidden">
-          <div>© {new Date().getFullYear()} All Rights Reserved. {shopName}.</div>
-          <div>
-            Powered By{' '}
-            <a href="https://www.cenexasystems.com/" target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline font-bold transition-all">Cenexa Systems</a>{' '}
-            @2026
-          </div>
-          <div className="italic text-[#9a8c86] font-bold tracking-[0.15em] flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 bg-[var(--accent)] rounded-full"></span>
-            {shopName}
+        {/* Footer, as in Mr.Black: a thin divider, then copyright, credit and brand mark */}
+        <footer className="mt-auto w-full pt-6 pb-3 print:hidden">
+          <div className="flex flex-col items-center gap-2 border-t border-black/10 pt-5 text-[10px] font-bold uppercase tracking-wider text-black sm:flex-row sm:justify-between">
+            <p>© {new Date().getFullYear()} All rights reserved. {shopName}.</p>
+            <p>
+              Powered by{' '}
+              <a href="https://www.cenexasystems.com/" target="_blank" rel="noopener noreferrer" className="font-black text-[#A88426] hover:underline">Cenexa Systems</a>{' '}
+              @2026
+            </p>
+            <p className="flex items-center gap-1.5 font-black italic text-black/50">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#A88426]" />
+              {shopName}
+            </p>
           </div>
         </footer>
       </main>
@@ -4255,9 +4266,9 @@ export default function Dashboard() {
         <ModalPortal>
           <div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6" onMouseDown={e => { if (e.target === e.currentTarget) setEditOrder(null) }}>
             <form onSubmit={e => { e.preventDefault(); void saveEditOrder() }} className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-              <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4">
-                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white"><Edit2 className="w-4 h-4" /> Edit Order • #{formatInvoiceNo(editOrder.invoice_no || editOrder.id)}</h3>
-                <button type="button" onClick={() => setEditOrder(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"><X className="w-4 h-4" /></button>
+              <div className="flex items-center justify-between mb-modal-head px-5 py-4">
+                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-black"><Edit2 className="w-4 h-4" /> Edit Order • #{formatInvoiceNo(editOrder.invoice_no || editOrder.id)}</h3>
+                <button type="button" onClick={() => setEditOrder(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/5 text-black hover:bg-black/10 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
               <div className="max-h-[70vh] overflow-y-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {([
@@ -4286,7 +4297,7 @@ export default function Dashboard() {
               </div>
               <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
                 <button type="button" onClick={() => setEditOrder(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black/60 hover:bg-black/5 cursor-pointer">Cancel</button>
-                <button type="submit" disabled={editSaving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-black disabled:opacity-60 cursor-pointer">{editSaving ? 'Saving…' : 'Save Changes'}</button>
+                <button type="submit" disabled={editSaving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-60 cursor-pointer">{editSaving ? 'Saving…' : 'Save Changes'}</button>
               </div>
             </form>
           </div>

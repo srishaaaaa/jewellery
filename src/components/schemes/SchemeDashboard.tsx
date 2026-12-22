@@ -116,7 +116,7 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
   ])
 
   const kpis: Array<[string, string, string, ReactElement, string]> = [
-    ['Collected', formatCurrency(kpi.collected), `${kpi.count} installment${kpi.count === 1 ? '' : 's'} (cancelled schemes excluded)`, <Coins key="c" className="w-4 h-4 text-white" />, 'accent'],
+    ['Collected', formatCurrency(kpi.collected), `${kpi.count} installment${kpi.count === 1 ? '' : 's'} (cancelled schemes excluded)`, <Coins key="c" className="w-4 h-4" />, 'accent'],
     ['Gold Saved', `${kpi.grams.toFixed(3)} g`, 'Grams bought by these payments', <Gem key="g" className="w-4 h-4 text-[#B45309]" />, 'bg-[#FEF3C7]'],
     ['Active Schemes', String(kpi.active), 'Running savings plans', <PiggyBank key="a" className="w-4 h-4 text-[#16A34A]" />, 'bg-[#DCFCE7]'],
     ['Due Today', formatCurrency(kpi.dueTodayAmount), `${kpi.dueTodayCount} scheme${kpi.dueTodayCount === 1 ? '' : 's'} to collect today`, <CalendarClock key="d" className="w-4 h-4 text-[#2563EB]" />, 'bg-[#DBEAFE]'],
@@ -147,14 +147,14 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
 
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {kpis.map(([label, value, hint, icon, tone]) => tone === 'accent' ? (
-          <div key={label} className="rounded-xl p-4 shadow-sm text-white bg-gradient-to-br from-[var(--accent)] to-[color-mix(in_srgb,var(--accent)_55%,#000000)]">
-            <div className="flex justify-between items-start"><span className="text-[10px] font-bold uppercase tracking-wider text-white/90">{label}</span><span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">{icon}</span></div>
-            <p className="mt-2 text-xl font-black break-words">{loading ? '…' : value}</p>
-            <p className="mt-1 text-[10px] font-semibold text-white/80">{hint}</p>
+          <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
+            <div className="flex justify-between items-start"><span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</span><span className="w-7 h-7 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center">{icon}</span></div>
+            <p className="mt-2 text-xl font-black text-black break-words">{loading ? '…' : value}</p>
+            <p className="mt-1 text-[10px] font-semibold text-black/50">{hint}</p>
           </div>
         ) : (
           <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
-            <div className="flex justify-between items-start"><span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span><span className={`w-7 h-7 rounded-full ${tone} flex items-center justify-center`}>{icon}</span></div>
+            <div className="flex justify-between items-start"><span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</span><span className={`w-7 h-7 rounded-full ${tone} flex items-center justify-center`}>{icon}</span></div>
             <p className="mt-2 text-xl font-black text-[#000000] break-words">{loading && (label === 'Gold Saved') ? '…' : value}</p>
             <p className="mt-1 text-[10px] font-semibold text-[#000000]/60">{hint}</p>
           </div>
@@ -228,7 +228,7 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
             {modes.length === 0 ? <p className="text-xs font-semibold text-[#000000]/60">No payments in this period.</p> : modes.map(([mode, amount]) => (
               <div key={mode}>
                 <div className="flex justify-between text-xs mb-1"><span className="font-bold">{mode}</span><span className="font-black">{formatCurrency(amount)} <span className="text-[10px] text-[#000000]/50">{kpi.collected ? `${Math.round((amount / kpi.collected) * 100)}%` : ''}</span></span></div>
-                <div className="h-2.5 bg-black/5 rounded-full overflow-hidden"><div className="h-full bg-[#111111] rounded-full" style={{ width: `${kpi.collected ? (amount / kpi.collected) * 100 : 0}%` }} /></div>
+                <div className="h-2.5 bg-black/5 rounded-full overflow-hidden"><div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${kpi.collected ? (amount / kpi.collected) * 100 : 0}%` }} /></div>
               </div>
             ))}
           </div>

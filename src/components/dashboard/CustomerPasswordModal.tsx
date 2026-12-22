@@ -66,7 +66,7 @@ export function CustomerPasswordModal({ customer, onClose }: { customer: Custome
               <code className="min-w-0 flex-1 break-all rounded-lg border border-black/10 bg-[#F9FAFB] px-3 py-2.5 text-base font-black text-[#000000]">{password.trim()}</code>
               <button type="button" onClick={() => void copy()} aria-label="Copy password" title="Copy" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/10 hover:bg-black/5 cursor-pointer">{copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}</button>
             </div>
-            <button type="button" onClick={onClose} className="w-full rounded-xl bg-[#111111] py-2.5 text-xs font-black uppercase tracking-wider text-white cursor-pointer">Done</button>
+            <button type="button" onClick={onClose} className="w-full rounded-xl bg-[var(--accent)] py-2.5 text-xs font-black uppercase tracking-wider text-white cursor-pointer">Done</button>
           </div>
         ) : (
           <form onSubmit={save} className="space-y-3">
@@ -87,12 +87,12 @@ export function CustomerPasswordModal({ customer, onClose }: { customer: Custome
             <label className="block">
               <span className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-[#000000]/60">Starting password</span>
               <span className="flex gap-2">
-                <input aria-label="Starting password" autoComplete="off" spellCheck={false} className="min-w-0 flex-1 rounded-xl border border-black/15 px-3 py-2.5 text-sm font-bold outline-none focus:border-black" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <input aria-label="Starting password" autoComplete="off" spellCheck={false} className="min-w-0 flex-1 rounded-xl border border-black/15 px-3 py-2.5 text-sm font-bold outline-none focus:border-[#D4AF37]" value={password} onChange={(e) => setPassword(e.target.value)} />
                 <button type="button" onClick={() => setPassword(generate())} aria-label="Generate a new password" title="Generate" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-black/10 hover:bg-black/5 cursor-pointer"><RefreshCw className="h-4 w-4" /></button>
               </span>
             </label>
             {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}
-            <button disabled={busy || (ownPassword && !confirmReplace)} className="w-full rounded-xl bg-[#111111] py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer">{busy ? 'Saving…' : ownPassword ? 'Replace Their Password' : 'Save Password'}</button>
+            <button disabled={busy || (ownPassword && !confirmReplace)} className="w-full rounded-xl bg-[var(--accent)] py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer">{busy ? 'Saving…' : ownPassword ? 'Replace Their Password' : 'Save Password'}</button>
           </form>
         )}
       </div>

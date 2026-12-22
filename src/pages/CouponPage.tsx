@@ -56,7 +56,7 @@ export default function CouponPage() {
         {coupon && state !== 'missing' && (
           <>
             <p className="mt-6 text-5xl font-black text-[var(--accent)]">{coupon.percentage}% OFF</p>
-            <p className="mx-auto mt-4 inline-block rounded-xl bg-[#0A0A0A] px-6 py-2.5 font-mono text-xl font-black tracking-[0.2em] text-white">{coupon.code}</p>
+            <p className="mx-auto mt-4 inline-block rounded-xl bg-[var(--accent)] px-6 py-2.5 font-mono text-xl font-black tracking-[0.2em] text-white">{coupon.code}</p>
             {state === 'inactive' && (
               <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">This coupon is no longer active.</p>
             )}
@@ -65,7 +65,7 @@ export default function CouponPage() {
             </ul>
             {state === 'ok' && (
               <button type="button" onClick={download}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A0A0A] py-3 text-sm font-black text-white hover:bg-[#1A1A1A] cursor-pointer">
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white hover:bg-[var(--accent-dark)] cursor-pointer">
                 <Download size={16} /> Download coupon
               </button>
             )}

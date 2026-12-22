@@ -140,7 +140,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
 
         {editingProduct ? (
           <>
-            <div className="flex items-center justify-between p-6 border-b border-black/10 bg-white">
+            <div className="flex items-center justify-between p-6 mb-modal-head">
               <h2 className="text-xl font-black text-[#000000]">Edit Item</h2>
               <button onClick={cancelEdit} className="p-2 rounded-xl hover:bg-black/5 text-[#000000]">
                 <X size={20} />

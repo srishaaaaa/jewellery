@@ -651,7 +651,7 @@ export default function BillingAnalytics() {
         <div className="max-w-sm rounded-3xl bg-white p-8 text-center shadow-xl">
           <h1 className="mb-2 text-2xl font-black text-[#000000]">Unauthorized</h1>
           <p className="mb-6 text-sm text-[#000000]">Admin access is required to view billing analytics.</p>
-          <Link to="/" className="inline-flex items-center gap-2 rounded-xl bg-[#111111] px-5 py-3 text-sm font-bold text-white">
+          <Link to="/" className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-bold text-white">
             <LayoutDashboard size={16} />
             Go Home
           </Link>
@@ -665,7 +665,7 @@ export default function BillingAnalytics() {
       <div className="mx-auto max-w-[1600px] px-4 py-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="admin-logo-lockup min-w-[280px]">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A0A0A] border border-[var(--accent-a40)] shadow-sm shrink-0">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] border border-[var(--accent-a40)] shadow-sm shrink-0">
               <span className="text-xl font-black text-white">C</span>
             </div>
             <div className="min-w-0">
@@ -710,7 +710,7 @@ export default function BillingAnalytics() {
                 onClick={() => applyAnalyticsPreset(preset)}
                 className={`rounded-xl px-3 py-1.5 text-[12px] font-black transition-colors ${
                   analyticsDatePreset === preset
-                    ? 'bg-[#111111] text-white'
+                    ? 'bg-[var(--accent)] text-white'
                     : 'bg-white text-[#000000] hover:bg-[#E5E7EB]/40'
                 }`}
               >
@@ -796,7 +796,7 @@ export default function BillingAnalytics() {
                   onClick={() => setBillTypeFilter(v)}
                   className={`rounded-xl px-3 py-1.5 text-[12px] font-black transition-colors ${
                     billTypeFilter === v
-                      ? 'bg-[#111111] text-white'
+                      ? 'bg-[var(--accent)] text-white'
                       : 'bg-white text-[#000000] hover:bg-[#E5E7EB]/40'
                   }`}
                 >

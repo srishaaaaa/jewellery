@@ -80,7 +80,7 @@ const MODES: Record<AdjustMode, {
     activeIcon: 'bg-[var(--accent)] text-white',
     panel: 'bg-amber-50/60 border-[var(--accent-a40)]', text: 'text-amber-950',
     stepBtn: 'hover:bg-amber-100 text-amber-950 border-amber-300',
-    input: 'border-[var(--accent)] text-black focus:border-black',
+    input: 'border-[var(--accent)] text-black focus:border-[#D4AF37]',
     presetActive: '', presetIdle: '',
     qtyLabel: 'Physical Count', notePlaceholder: 'e.g. Physical inventory count reconciliation',
   },
@@ -259,13 +259,13 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
       {/* Fixed height so the box does not grow or shrink when switching adjustment type */}
       <div className="bg-white rounded-xl sm:rounded-xl max-w-lg w-full h-[min(660px,calc(100dvh-24px))] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="shrink-0 bg-[#0A0A0A] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-white">
+        <div className="shrink-0 mb-modal-head px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="shrink-0 w-9 h-9 rounded-xl bg-[#1A1A1A] border border-[var(--accent-a30)] flex items-center justify-center text-white">
+            <div className="shrink-0 w-9 h-9 rounded-xl mb-icon-tile flex items-center justify-center">
               <SlidersHorizontal size={17} />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-black text-white leading-snug">
+              <h2 className="text-sm sm:text-base font-black text-black leading-snug">
                 Adjust Inventory Stock ({BRAND_EN})
               </h2>
               <p className="text-[11px] text-[var(--accent)] font-semibold leading-snug">
@@ -276,7 +276,7 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+            className="shrink-0 w-9 h-9 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-black transition-colors cursor-pointer"
           >
             <X size={17} />
           </button>
@@ -419,7 +419,7 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
                 placeholder={cfg.notePlaceholder}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl border border-black/10 bg-white text-xs sm:text-sm text-gray-900 outline-none focus:border-[#0A0A0A]"
+                className="w-full h-11 px-3.5 rounded-xl border border-black/10 bg-white text-xs sm:text-sm text-gray-900 outline-none focus:border-[#D4AF37]"
               />
             </div>
           </div>
@@ -439,7 +439,7 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
               className={`flex-[1.4] flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-black leading-tight transition-all shadow-md disabled:opacity-50 cursor-pointer ${
                 isDeduct
                   ? 'bg-rose-700 text-white hover:bg-rose-800'
-                  : 'bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]'
+                  : 'bg-[var(--accent)] text-white hover:bg-[var(--accent-dark)]'
               }`}
             >
               {submitting ? (

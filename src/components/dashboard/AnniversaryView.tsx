@@ -162,23 +162,23 @@ export default function AnniversaryView() {
         </div>
       </div>
 
-      <div className="flex gap-2 border-b border-black/10">
+      <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
         <button
           onClick={() => setCurrentPage('calendar')}
-          className={`px-4 py-3 font-bold text-sm transition-colors ${
+          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${
             currentPage === 'calendar'
-              ? 'text-[var(--accent)] border-b-2 border-[var(--accent)]'
-              : 'text-[#000000] hover:text-[#000000]'
+              ? 'bg-[#A88426] text-white shadow-sm'
+              : 'text-black hover:bg-black/5'
           }`}
         >
           Calendar
         </button>
         <button
           onClick={() => setCurrentPage('customers')}
-          className={`px-4 py-3 font-bold text-sm transition-colors ${
+          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${
             currentPage === 'customers'
-              ? 'text-[var(--accent)] border-b-2 border-[var(--accent)]'
-              : 'text-[#000000] hover:text-[#000000]'
+              ? 'bg-[#A88426] text-white shadow-sm'
+              : 'text-black hover:bg-black/5'
           }`}
         >
           Customers

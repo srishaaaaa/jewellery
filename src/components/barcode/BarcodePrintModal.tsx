@@ -418,23 +418,23 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
       <div className="absolute inset-0" onClick={onClose} />
       <div className="relative z-10 bg-white rounded-none sm:rounded-3xl max-w-2xl sm:max-w-3xl w-full h-screen h-[100dvh] sm:h-auto sm:max-h-[92vh] border-0 sm:border border-[#E8D399] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="bg-[#0A0A0A] px-4 py-3 sm:px-6 sm:py-4 border-b border-[#D4AF37]/30 flex items-center justify-between text-white shrink-0">
+        <div className="mb-modal-head px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1A1A1A] border border-[#D4AF37] flex items-center justify-center text-[#D4AF37]">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl mb-icon-tile flex items-center justify-center">
               <Printer size={16} />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-black tracking-wide text-white">
+              <h2 className="text-sm sm:text-base font-black tracking-wide text-black">
                 Print Barcode Labels ({BRAND_EN})
               </h2>
-              <p className="text-[11px] text-[#D4AF37] font-semibold">
+              <p className="text-[11px] text-[#A88426] font-semibold">
                 Generate physical retail stickers for this SKU
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-black transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -485,7 +485,7 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
                     onClick={() => handlePrinterTypeChange('label')}
                     className={`py-2 px-2.5 rounded-lg text-xs font-black transition-all text-center cursor-pointer ${
                       printerType === 'label'
-                        ? 'bg-[#0A0A0A] text-[#D4AF37] shadow-sm'
+                        ? 'bg-[var(--accent)] text-white shadow-sm'
                         : 'text-gray-600 hover:text-black hover:bg-gray-100'
                     }`}
                   >
@@ -496,7 +496,7 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
                     onClick={() => handlePrinterTypeChange('regular')}
                     className={`py-2 px-2.5 rounded-lg text-xs font-black transition-all text-center cursor-pointer ${
                       printerType === 'regular'
-                        ? 'bg-[#0A0A0A] text-[#D4AF37] shadow-sm'
+                        ? 'bg-[var(--accent)] text-white shadow-sm'
                         : 'text-gray-600 hover:text-black hover:bg-gray-100'
                     }`}
                   >
@@ -521,7 +521,7 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
                     const preset = presets.find((p) => p.name === e.target.value)
                     if (preset) setSelectedPreset(preset)
                   }}
-                  className="w-full py-2.5 px-3 rounded-xl border-2 border-[#E8D399] bg-white font-bold text-xs sm:text-sm text-gray-900 outline-none focus:border-[#0A0A0A] shadow-sm cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl border-2 border-[#E8D399] bg-white font-bold text-xs sm:text-sm text-gray-900 outline-none focus:border-[#D4AF37] shadow-sm cursor-pointer"
                 >
                   {presets.map((p) => (
                     <option key={p.name} value={p.name}>
@@ -580,7 +580,7 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
                       onClick={() => setQuantity(String(num))}
                       className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
                         quantity === String(num)
-                          ? 'bg-[#0A0A0A] text-[#D4AF37] shadow-sm'
+                          ? 'bg-[var(--accent)] text-white shadow-sm'
                           : 'bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 shadow-sm'
                       }`}
                     >
@@ -630,7 +630,7 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-[#0A0A0A] border border-[#D4AF37] text-[#D4AF37] font-black hover:bg-[#1A1A1A] transition-all shadow-md cursor-pointer hover:scale-[1.02] text-xs sm:text-sm shrink-0"
+            className="flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white font-black hover:bg-[var(--accent-dark)] transition-all shadow-md cursor-pointer hover:scale-[1.02] text-xs sm:text-sm shrink-0"
           >
             <Printer size={16} />
             Print {quantity || '1'} {quantity === '1' ? 'Sticker' : 'Stickers'}

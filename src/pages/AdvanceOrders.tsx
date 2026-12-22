@@ -293,7 +293,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
         exportDisabled={filtered.length === 0}
       >
         <button type="button" onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-2 rounded-xl bg-[#0A0A0A] px-4 py-2 text-xs font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#1A1A1A] cursor-pointer whitespace-nowrap">
+          className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-black uppercase tracking-wider text-white shadow-sm hover:bg-[var(--accent-dark)] cursor-pointer whitespace-nowrap">
           <Plus size={14} /> New Advance Order
         </button>
         <button type="button" onClick={() => void load()} title="Refresh" aria-label="Refresh"
@@ -436,7 +436,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
 
     {paymentOrder && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={e => { if (e.target === e.currentTarget) setPaymentOrder(null) }}>
       <form onSubmit={receivePayment} className="flex w-full max-w-md max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-5 pt-5 pb-3">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-5 pt-5 pb-3">
           <div><p className="text-[11px] font-mono font-bold text-[var(--accent)]">{paymentOrder.deposit_id}</p><h3 className="text-lg font-black text-[#000000] tracking-tight">Receive Remaining Payment</h3></div>
           <button type="button" onClick={() => setPaymentOrder(null)} aria-label="Close" className="text-black hover:bg-black/5 w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"><X className="w-4 h-4" /></button>
         </div>

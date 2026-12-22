@@ -215,7 +215,7 @@ export default function UpiPaymentsView() {
                   <td className="px-4 py-3">{new Date(r.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
                   <td className="px-4 py-3 font-bold">+91 {r.phone}</td><td className="px-4 py-3">{r.name || '—'}</td><td className="px-4 py-3">{r.status}</td>
                   <td className="px-4 py-3">{r.status === 'open' && <div className="flex gap-1.5">
-                    <button type="button" onClick={() => void setReg(r, 'done')} title="Added in Customers" className="inline-flex items-center gap-1 rounded-lg bg-[#111111] px-3 py-2 text-[10px] font-black uppercase text-white cursor-pointer"><UserPlus className="w-3.5 h-3.5" /> Mark registered</button>
+                    <button type="button" onClick={() => void setReg(r, 'done')} title="Added in Customers" className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-2 text-[10px] font-black uppercase text-white cursor-pointer"><UserPlus className="w-3.5 h-3.5" /> Mark registered</button>
                     <button type="button" onClick={() => void setReg(r, 'dismissed')} className="rounded-lg bg-black/5 px-3 py-2 text-[10px] font-black uppercase cursor-pointer">Dismiss</button>
                   </div>}</td>
                 </tr>

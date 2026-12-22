@@ -377,7 +377,7 @@ export default function ImageMappingTool() {
             type="button"
             disabled={Object.keys(mappings).length === 0 || uploading}
             onClick={() => setConfirmUpload(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#111111] text-white rounded-xl text-[12px] font-black hover:bg-[#1e2817] transition-colors disabled:opacity-40"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[var(--accent)] text-white rounded-xl text-[12px] font-black hover:bg-[var(--accent-dark)] transition-colors disabled:opacity-40"
           >
             <Upload size={13} />
             {uploading ? 'Uploading…' : 'Upload & Apply'}
@@ -665,7 +665,7 @@ export default function ImageMappingTool() {
                     type="button"
                     disabled={!selectedProductId}
                     onClick={handleSaveMapping}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#111111] text-white text-[13px] font-black hover:bg-[#1e2817] disabled:opacity-40 transition-colors"
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--accent)] text-white text-[13px] font-black hover:bg-[var(--accent-dark)] disabled:opacity-40 transition-colors"
                   >
                     <Check size={15} strokeWidth={3} />
                     {mappedFiles.has(selectedImage) ? 'Update Mapping' : 'Save Mapping'}
@@ -929,7 +929,7 @@ export default function ImageMappingTool() {
               <button
                 type="button"
                 onClick={() => void handleUpload()}
-                className="flex-1 py-2.5 rounded-xl bg-[#111111] text-white text-[13px] font-black hover:bg-[#1e2817] transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-white text-[13px] font-black hover:bg-[var(--accent-dark)] transition-colors"
               >
                 Upload & Apply
               </button>

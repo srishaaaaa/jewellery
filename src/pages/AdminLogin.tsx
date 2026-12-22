@@ -3,11 +3,11 @@ import { supabase } from '../lib/supabase'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { ChevronRight, Eye, EyeOff, Lock, User } from 'lucide-react'
 import { useAdminAuthStore, useSettingsStore } from '../store/store'
-import { BRAND_EN, BRAND_LOGO } from '../lib/brand'
+import { BRAND_ADDRESS, BRAND_EN, BRAND_LOGO } from '../lib/brand'
 import { useLangStore } from '../store/langStore'
 import { InstallBanner } from '../components/InstallBanner'
 
-/** Admin / staff sign-in, in the IGMOLS terminal design. */
+/** Admin / staff sign-in, in the Mr.Black terminal design. */
 export default function AdminLogin() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -48,96 +48,112 @@ export default function AdminLogin() {
     }
   }
 
-  const inputClass = 'w-full bg-[#FAFAFA] border border-black/10 hover:border-black/30 focus:border-[#111111] focus:bg-white rounded-xl pl-11 pr-11 py-3 text-[#111111] focus:outline-none transition-all placeholder:text-black/20 disabled:opacity-60'
+  // e.g. "SS Complex, ..., Surapet, Chennai 600066" -> "Chennai, Tamil Nadu" (as on the Mr.Black login)
+  const loginCity = String(storeSettings?.address || BRAND_ADDRESS || '').split(',').map((p) => p.trim()).filter(Boolean).pop()?.replace(/[\s-]*\d+$/, '') || ''
+  const loginPlace = loginCity ? `${loginCity}, Tamil Nadu` : 'Tamil Nadu'
+
+  const inputClass = 'w-full rounded-xl border bg-[#1A1815] py-3.5 pl-11 pr-12 text-[15px] text-[#F6EBD0] outline-none transition-all placeholder:text-white/35 disabled:opacity-60 border-[#A88426]/50 shadow-[0_0_0_3px_rgba(168,132,38,0.18)] focus:border-[#A88426] focus:shadow-[0_0_0_4px_rgba(168,132,38,0.3)]'
 
   return (
-    <div className="min-h-dvh bg-white flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Fine accent grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.035)_1px,transparent_1px)] bg-[size:4rem_4rem]" />
-      {/* Soft background orbs */}
-      <div className="absolute top-[-20%] left-[-20%] w-[600px] h-[600px] bg-black/[0.04] rounded-full blur-[150px] animate-pulse" />
-      <div className="absolute bottom-[-20%] right-[-20%] w-[600px] h-[600px] bg-black/[0.04] rounded-full blur-[150px] animate-pulse" style={{ animationDelay: '2s' }} />
+    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#0B0A08] px-4 py-10 font-sans">
+      {/* Backdrop: deep gold wash + soft glows, as in Mr.Black */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,#3A2C0C_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,#3A2C0C_0%,transparent_50%)] opacity-80" />
+      <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#A88426]/25 blur-[140px]" />
+      <div className="pointer-events-none absolute -bottom-48 -right-32 h-[520px] w-[520px] rounded-full bg-[#A88426]/20 blur-[150px]" />
 
       {/* Card */}
-      <div className="relative z-10 w-full max-w-[360px] bg-white border border-black/10 rounded-[2rem] px-7 py-8 shadow-[0_24px_60px_rgba(0,0,0,0.08)] overflow-hidden group flex flex-col items-center text-center">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-[#111111]" />
-
-        {/* Logo with glow */}
-        <div className="relative group mb-5">
-          <div className="absolute -inset-1 bg-black rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000 group-hover:duration-200" />
-          <div className="relative w-20 h-20 bg-white rounded-2xl border border-black/10 shadow-md overflow-hidden flex items-center justify-center">
-            <img src={logoUrl} alt={`${shopName} Logo`} className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" />
+      <div className="relative z-10 grid w-full max-w-[900px] overflow-hidden rounded-[2rem] border border-[#A88426]/40 bg-[#121110]/90 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl md:grid-cols-2">
+        {/* Left: brand */}
+        <div className="relative flex flex-col items-center justify-center border-b border-white/10 bg-gradient-to-br from-[#1F1B12] to-[#121110] px-8 py-10 text-center md:border-b-0 md:border-r md:py-14">
+          <div className="relative">
+            <div className="absolute -inset-5 rounded-full border border-[#A88426]/20" />
+            <div className="absolute -inset-10 hidden rounded-full border border-[#A88426]/10 md:block" />
+            <div className="relative h-28 w-28 overflow-hidden rounded-full bg-black p-3 shadow-[0_0_60px_-10px_#A88426] ring-2 ring-[#D4AF37]/70 md:h-40 md:w-40 md:p-4">
+              <img src={logoUrl} alt={`${shopName} logo`} className="h-full w-full object-contain" />
+            </div>
           </div>
+
+          <h1 className="mt-8 font-serif text-[1.7rem] font-semibold uppercase leading-tight tracking-[0.06em] text-[#F6EBD0] md:mt-12 md:text-[2.1rem]">
+            {shopName}
+          </h1>
+
+          <div className="mt-4 flex items-center justify-center gap-3" aria-hidden="true">
+            <span className="h-px w-14 bg-gradient-to-r from-transparent to-white/30" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#A88426] shadow-[0_0_10px_#A88426]" />
+            <span className="h-px w-14 bg-gradient-to-l from-transparent to-white/30" />
+          </div>
+
+          <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.35em] text-white/55">{loginPlace}</p>
         </div>
 
-        <h1 className="text-2xl font-serif text-[#111111] tracking-tight leading-tight mb-1.5">{shopName}</h1>
-        <p className="text-[#111111]/50 text-[11px] font-bold uppercase tracking-[0.2em] mb-7">POS Terminal</p>
+        {/* Right: sign in */}
+        <div className="flex flex-col justify-center px-7 py-10 md:px-12 md:py-14">
+          <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-white/45">POS Terminal</p>
+          <h2 className="mt-2 font-serif text-[2rem] font-semibold leading-tight text-[#F6EBD0]">{l('Welcome back', 'மீண்டும் வருக')}</h2>
+          <p className="mt-2 text-sm text-white/55">{l('Enter your login ID and passcode to continue.', 'தொடர உங்கள் உள்நுழைவு ID மற்றும் கடவுச்சொல்லை உள்ளிடவும்.')}</p>
 
-        <form onSubmit={handleSubmit} noValidate className="w-full space-y-5 text-left">
-          <div className="space-y-2">
-            <label htmlFor="login-id" className="block text-[9px] font-bold text-[#111111] uppercase tracking-[0.25em] ml-1">Login ID</label>
-            <div className="relative">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#111111]"><User className="w-4 h-4" /></div>
-              <input
-                id="login-id"
-                type="text"
-                autoComplete="username"
-                placeholder="admin or staff"
-                className={`${inputClass} text-sm font-bold tracking-wide`}
-                value={portalId}
-                onChange={(e) => { setPortalId(e.target.value); setError('') }}
-                disabled={loading}
-                autoFocus
-              />
+          <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
+            <div>
+              <label htmlFor="login-id" className="mb-2.5 block text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">Login ID</label>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A88426]"><User className="h-4 w-4" /></span>
+                <input
+                  id="login-id"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="admin or staff"
+                  className={inputClass}
+                  value={portalId}
+                  onChange={(e) => { setPortalId(e.target.value); setError('') }}
+                  disabled={loading}
+                  autoFocus
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="space-y-2">
-            <label htmlFor="login-passcode" className="block text-[9px] font-bold text-[#111111] uppercase tracking-[0.25em] ml-1">Security Passcode</label>
-            <div className="relative">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#111111]"><Lock className="w-4 h-4" /></div>
-              <input
-                id="login-passcode"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                placeholder="••••••••"
-                className={`${inputClass} font-mono tracking-widest text-base`}
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setError('') }}
-                disabled={loading}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-[#111111] transition-colors cursor-pointer"
-                aria-label={showPassword ? 'Hide passcode' : 'Show passcode'}
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+            <div>
+              <label htmlFor="login-passcode" className="mb-2.5 block text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">Security Passcode</label>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#A88426]"><Lock className="h-4 w-4" /></span>
+                <input
+                  id="login-passcode"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Enter passcode"
+                  className={`${inputClass} ${error ? '!border-red-400/80 !shadow-[0_0_0_3px_rgba(248,113,113,0.18)]' : ''}`}
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); setError('') }}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-white/40 transition-colors hover:text-white cursor-pointer"
+                  aria-label={showPassword ? 'Hide passcode' : 'Show passcode'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {error && <p className="mt-2 text-xs font-semibold text-red-400" role="alert">{error}</p>}
             </div>
-            {error && <p className="text-xs text-[#DC2626] font-bold mt-2 ml-1" role="alert">{error}</p>}
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 bg-[var(--accent)] hover:brightness-105 active:scale-[0.98] text-white rounded-xl font-bold text-xs uppercase tracking-[0.2em] transition-all shadow-[0_10px_24px_var(--accent-a30)] flex items-center justify-center gap-3 mt-2 group cursor-pointer disabled:opacity-70"
-          >
-            {loading ? (
-              <><span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> Authenticating</>
-            ) : (
-              <>Authenticate <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-white" /></>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-7 inline-flex items-center gap-2 px-3 py-1 bg-black/[0.04] border border-black/10 rounded-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#111111] animate-pulse" />
-          <span className="text-[8px] font-bold text-[#111111] tracking-[0.15em] uppercase">System Online • Encrypted</span>
+            <button
+              type="submit"
+              disabled={loading}
+              className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-gradient-to-b from-[#A88426] to-[#8A6A1E] py-4 text-[12px] font-bold uppercase tracking-[0.3em] text-white shadow-[0_18px_45px_-10px_#A88426] transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer disabled:opacity-70"
+            >
+              <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-all duration-700 group-hover:left-[110%]" />
+              {loading ? (
+                <><span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> Signing in</>
+              ) : (
+                <>Sign in <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></>
+              )}
+            </button>
+          </form>
         </div>
       </div>
 
-      <div className="relative z-10 mt-5 text-[#111111]/40 text-[9px] font-bold tracking-widest uppercase">{shopName} Terminal v1.0</div>
+      <p className="relative z-10 mt-8 text-center text-[10px] font-bold uppercase tracking-[0.3em] text-white/35">{shopName} Terminal v1.0</p>
 
       {/* Install banner: login page only */}
       <InstallBanner shopName={shopName} logo={logoUrl} />

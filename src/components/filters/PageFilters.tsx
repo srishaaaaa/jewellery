@@ -75,7 +75,7 @@ export function FilterCard<T extends string>({ tabs, activeTab, onTab, onSearch,
         <div className="flex flex-wrap gap-1.5 mb-4">
           {tabs.map(t => (
             <button key={t.id} type="button" onClick={() => onTab?.(t.id)}
-              className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${activeTab === t.id ? 'bg-[#111111] text-white shadow-sm' : 'bg-[#F4F4F5] text-black hover:bg-black/10'}`}>
+              className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${activeTab === t.id ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-[#F4F4F5] text-black hover:bg-black/10'}`}>
               {t.label}{t.count != null ? ` (${t.count})` : ''}
             </button>
           ))}
@@ -84,7 +84,7 @@ export function FilterCard<T extends string>({ tabs, activeTab, onTab, onSearch,
       <div className="flex flex-col lg:flex-row lg:items-end gap-4">
         <div className={`grid flex-1 grid-cols-1 sm:grid-cols-2 ${cols} gap-4 min-w-0`}>{children}</div>
         <button type="submit"
-          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-[#111111] hover:bg-black px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-colors cursor-pointer">
+          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-dark)] px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-colors cursor-pointer">
           <Search className="w-3.5 h-3.5" /> Search
         </button>
       </div>

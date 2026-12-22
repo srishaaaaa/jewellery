@@ -6,7 +6,7 @@ import { loadUpiConfig } from '../../lib/upiConfig'
 import { UpiQr } from '../UpiQr'
 
 const label = 'block text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]/60 mb-2'
-const input = 'w-full rounded-xl border border-black/10 bg-white px-3 py-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#111111]'
+const input = 'w-full rounded-xl border border-black/10 bg-white px-3 py-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
 type SavedUpi = { id: string; name: string }
 const DAY_OPTIONS: Array<[number, string]> = [[7, '7 days before'], [3, '3 days before'], [1, '1 day before'], [0, 'On the due date'], [-1, 'When overdue']]
 
@@ -95,7 +95,7 @@ export function UpiSettingsCard() {
               <span key={x.id} className="inline-flex items-center gap-1 rounded-xl border border-black/15 bg-white py-1 pl-3 pr-1 text-xs font-bold">
                 <span className="max-w-[220px] truncate">{x.id}{x.name ? ` (${x.name})` : ''}</span>
                 <button type="button" disabled={busy || !ready} onClick={() => { if (window.confirm(`Customers will pay to ${x.id} from now on. Switch?`)) void save(x) }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#111111] px-2 py-1 text-[10px] font-black uppercase text-white disabled:opacity-50 cursor-pointer"><Check className="h-3 w-3" /> Use</button>
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2 py-1 text-[10px] font-black uppercase text-white disabled:opacity-50 cursor-pointer"><Check className="h-3 w-3" /> Use</button>
                 <button type="button" aria-label={`Remove ${x.id}`} title="Remove from this list" onClick={() => void forget(x)} className="rounded-lg p-1 text-black/50 hover:bg-black/5 cursor-pointer"><X className="h-3.5 w-3.5" /></button>
               </span>
             ))}
@@ -128,7 +128,7 @@ export function UpiSettingsCard() {
         )}
       </div>
       {msg && <p className={`mt-4 rounded-xl px-3 py-2 text-xs font-bold ${msg.ok ? 'border border-emerald-200 bg-emerald-50 text-emerald-700' : 'border border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</p>}
-      <button type="button" disabled={busy || !ready} onClick={() => void save()} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#111111] px-5 py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer"><Save className="w-4 h-4" /> Save Shop Details</button>
+      <button type="button" disabled={busy || !ready} onClick={() => void save()} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer"><Save className="w-4 h-4" /> Save Shop Details</button>
     </div>
   )
 }

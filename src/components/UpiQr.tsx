@@ -41,7 +41,7 @@ export function UpiQr({ upiId, name, amount, invoiceNo, rotateMinutes = 5, size 
       <p className="mt-2 text-xs font-bold text-[#000000]">Pay {name} • {upiId}</p>
       <p className="text-[11px] font-semibold text-[#000000]/60">Ref {ref} · New QR in {mm}:{ss}</p>
       {showOpenButton && (
-        <a href={uri} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#111111] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-black">
+        <a href={uri} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)]">
           <Smartphone className="w-4 h-4" /> Open My UPI App
         </a>
       )}

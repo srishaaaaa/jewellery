@@ -70,13 +70,13 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
     <ModalPortal><div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-xs flex justify-end">
       <div className="bg-white w-full max-w-md h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 border-l border-[var(--accent-a40)] safe-area-inset-right">
         {/* Header */}
-        <div className="bg-[#0A0A0A] px-5 py-4 border-b border-[var(--accent-a30)] flex items-center justify-between text-white sticky top-0 z-10 safe-area-inset-top min-h-16">
+        <div className="mb-modal-head px-5 py-4 flex items-center justify-between sticky top-0 z-10 safe-area-inset-top min-h-16">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-[#1A1A1A] border border-[var(--accent)] flex items-center justify-center text-white shrink-0">
+            <div className="w-9 h-9 rounded-xl mb-icon-tile flex items-center justify-center shrink-0">
               <History size={18} />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-black tracking-wide text-white truncate">
+              <h2 className="text-base font-black tracking-wide text-black truncate">
                 Stock Audit Ledger
               </h2>
               <p className="text-xs text-[var(--accent)] font-semibold">
@@ -87,7 +87,7 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
           <button
             onClick={onClose}
             title="Close"
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0 ml-2"
+            className="w-10 h-10 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-black transition-colors cursor-pointer shrink-0 ml-2"
           >
             <X size={20} />
           </button>

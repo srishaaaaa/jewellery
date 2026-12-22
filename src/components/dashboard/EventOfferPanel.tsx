@@ -66,7 +66,7 @@ export default function EventOfferPanel({ title, tone, offerSettings }: Props) {
             type="button"
             onClick={() => void save()}
             disabled={saving || !isDirty}
-            className="flex items-center gap-1.5 rounded-lg bg-[#0A0A0A] px-3.5 py-2 text-xs font-black text-white hover:bg-[#1A1A1A] disabled:opacity-40 cursor-pointer disabled:cursor-default"
+            className="flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-black text-white hover:bg-[var(--accent-dark)] disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
             <Save size={14} /> {saving ? 'Saving…' : 'Save'}
           </button>

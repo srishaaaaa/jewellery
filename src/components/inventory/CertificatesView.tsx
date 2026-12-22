@@ -13,7 +13,7 @@ import {
   type CertStatus, type GemCertificate, type LooseStone,
 } from '../../services/stoneRateService'
 
-const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#111111]'
+const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
 const lbl = 'mb-1.5 block text-[10px] font-black uppercase tracking-wider text-[#000000]/70'
 const TONE: Record<CertStatus, string> = {
   pending: 'bg-black/5 text-[#000000]/70', uploaded: 'bg-blue-50 text-blue-700', verified: 'bg-emerald-50 text-emerald-700',
@@ -111,7 +111,7 @@ export default function CertificatesView() {
             ['Lab', 'Certificate no.', 'Stone / item', 'Issued', 'Expires', 'Status', 'Verified by', 'Verified at', 'File', 'Lab link'],
             ...visible.map((c) => [c.lab, c.certificateNo, stoneLabel(c), c.issueDate || '', c.expiryDate || '', CERT_STATUS_LABELS[statusOf(c)], c.verifiedBy || '', c.verifiedAt ? csvDate(c.verifiedAt, true) : '', c.fileUrl, c.labUrl]),
           ])} className="rounded-xl border-2 border-[var(--accent)] px-4 py-2 text-xs font-black uppercase tracking-wider text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white cursor-pointer">Export CSV</button>
-          <button type="button" onClick={() => { setModalError(''); setFile(null); setForm(emptyForm()) }} className="flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white cursor-pointer"><Plus className="w-4 h-4" /> Add Certificate</button>
+          <button type="button" onClick={() => { setModalError(''); setFile(null); setForm(emptyForm()) }} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white cursor-pointer"><Plus className="w-4 h-4" /> Add Certificate</button>
         </div>
       </div>
 
@@ -173,7 +173,7 @@ export default function CertificatesView() {
       {form && (
         <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => { if (e.target === e.currentTarget) setForm(null) }}>
           <form onSubmit={save} className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4"><h3 className="text-sm font-black uppercase tracking-wider text-white">{form.id ? 'Edit Certificate' : 'Add Certificate'}</h3><button type="button" onClick={() => setForm(null)} className="text-white"><X className="w-4 h-4" /></button></div>
+            <div className="flex items-center justify-between mb-modal-head px-5 py-4"><h3 className="text-sm font-black uppercase tracking-wider text-white">{form.id ? 'Edit Certificate' : 'Add Certificate'}</h3><button type="button" onClick={() => setForm(null)} className="text-white"><X className="w-4 h-4" /></button></div>
             <div className="grid flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
               {modalError && <p className="sm:col-span-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</p>}
               <div><label className={lbl}>Lab</label><input list="cert-labs" className={field} value={form.lab} onChange={(e) => setForm({ ...form, lab: e.target.value })} /><datalist id="cert-labs">{LABS.map((l) => <option key={l} value={l} />)}</datalist></div>
@@ -198,7 +198,7 @@ export default function CertificatesView() {
             </div>
             <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
               <button type="button" onClick={() => setForm(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase text-black/60">Cancel</button>
-              <button type="submit" disabled={saving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase text-white disabled:opacity-60">{saving ? 'Saving…' : 'Save'}</button>
+              <button type="submit" disabled={saving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase text-white disabled:opacity-60">{saving ? 'Saving…' : 'Save'}</button>
             </div>
           </form>
         </div></ModalPortal>

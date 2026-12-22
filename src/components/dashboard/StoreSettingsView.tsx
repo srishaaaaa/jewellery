@@ -351,7 +351,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
                   <button
                     type="button"
                     onClick={onAddProduct}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#111111] hover:bg-[#1A1A1A] text-white rounded-xl text-xs font-black transition-colors"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[var(--accent)] hover:bg-[var(--accent-dark)] text-white rounded-xl text-xs font-black transition-colors"
                   >
                     + ADD PRODUCT TO CATALOGUE
                   </button>
@@ -580,7 +580,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
             </div>
             <button
               type="button" onClick={openPasswordModal}
-              className="px-5 py-2.5 bg-[#0A0A0A] hover:bg-[#1A1A1A] text-white rounded-xl text-xs font-bold shadow-sm transition-colors shrink-0"
+              className="px-5 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-dark)] text-white rounded-xl text-xs font-bold shadow-sm transition-colors shrink-0"
             >
               Change Password
             </button>
@@ -597,7 +597,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
             onClick={e => e.stopPropagation()}
             className="w-full max-w-sm bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between p-4 border-b border-black/10">
+            <div className="flex items-center justify-between p-4 mb-modal-head">
               <h3 className="text-sm font-black text-[#000000]">Change Password</h3>
               <button type="button" onClick={() => setPwOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/[0.03] text-[#000000]">
                 <X size={16} />

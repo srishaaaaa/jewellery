@@ -808,10 +808,10 @@ export default function Schemes() {
     </div>
     )}
 
-    <div className="flex gap-2 border-b border-black/10">
+    <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
       {([['dashboard', 'Dashboard'], ['schemes', 'Schemes'], ['payments', 'Payment History']] as const).map(([key, label]) => (
         <button key={key} onClick={() => setView(key)}
-          className={`px-4 py-3 font-bold text-sm transition-colors ${view === key ? 'text-[var(--accent-dark)] border-b-2 border-[var(--accent-dark)]' : 'text-[#000000] hover:text-[#000000]'}`}>
+          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${view === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
           {label}
         </button>
       ))}
@@ -971,7 +971,7 @@ export default function Schemes() {
     {/* ── Create scheme ── */}
     {createOpen && form && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitCreate} className="flex w-full max-w-3xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><h3 className="text-xl font-black text-[#000000]">Create Scheme</h3><p className="text-xs text-[#000000]">Installment rows are created automatically — collect each payment from the scheme list.</p></div>
           <button type="button" onClick={() => setCreateOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -1067,7 +1067,7 @@ export default function Schemes() {
     {/* ── Collect installment ── */}
     {collectScheme && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={submitCollect} className="flex w-full max-w-md max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><p className="text-xs font-black uppercase tracking-wider text-emerald-600">{collectScheme.schemeNumber} • {collectScheme.customerName || collectScheme.phone}</p><h3 className="text-xl font-black text-[#000000]">Collect Installment</h3></div>
           <button type="button" onClick={() => setCollectScheme(null)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -1096,7 +1096,7 @@ export default function Schemes() {
                   <div className="flex flex-wrap gap-1.5">
                     {[1, 2, 3, 6, 12].filter((n) => n <= pendingInstallments.length).concat(pendingInstallments.length > 12 || ![1, 2, 3, 6, 12].includes(pendingInstallments.length) ? [pendingInstallments.length] : []).map((n) => (
                       <button key={n} type="button" onClick={() => { setCollectCount(n); setCollectAmountText('') }}
-                        className={`rounded-lg px-3 py-1.5 text-[11px] font-black border-2 transition-colors cursor-pointer ${collectSelected.length === n ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]' : 'bg-white text-[#000000] border-black/10 hover:border-black/25'}`}>
+                        className={`rounded-lg px-3 py-1.5 text-[11px] font-black border-2 transition-colors cursor-pointer ${collectSelected.length === n ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white text-[#000000] border-black/10 hover:border-black/25'}`}>
                         {n === pendingInstallments.length && n > 1 ? `All ${n}` : n}
                       </button>
                     ))}
@@ -1157,9 +1157,9 @@ export default function Schemes() {
 
     {editPay && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditPay(null) }}>
       <form onSubmit={saveEditPay} className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4">
-          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white"><Edit2 className="w-4 h-4" /> Edit Payment • {editPay.payment.receiptNumber}</h3>
-          <button type="button" onClick={() => setEditPay(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"><X className="w-4 h-4" /></button>
+        <div className="flex items-center justify-between mb-modal-head px-5 py-4">
+          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-black"><Edit2 className="w-4 h-4" /> Edit Payment • {editPay.payment.receiptNumber}</h3>
+          <button type="button" onClick={() => setEditPay(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/5 text-black hover:bg-black/10 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         <div className="space-y-4 p-5">
           {modalError && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
@@ -1170,16 +1170,16 @@ export default function Schemes() {
         </div>
         <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
           <button type="button" onClick={() => setEditPay(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black/60 hover:bg-black/5 cursor-pointer">Cancel</button>
-          <button type="submit" disabled={saving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-black disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Changes'}</button>
+          <button type="submit" disabled={saving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Changes'}</button>
         </div>
       </form>
     </div></ModalPortal>}
 
     {editScheme && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditScheme(null) }}>
       <form onSubmit={saveEdit} className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4">
-          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white"><Edit2 className="w-4 h-4" /> Edit Scheme • {editScheme.schemeNumber}</h3>
-          <button type="button" onClick={() => setEditScheme(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"><X className="w-4 h-4" /></button>
+        <div className="flex items-center justify-between mb-modal-head px-5 py-4">
+          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-black"><Edit2 className="w-4 h-4" /> Edit Scheme • {editScheme.schemeNumber}</h3>
+          <button type="button" onClick={() => setEditScheme(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/5 text-black hover:bg-black/10 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         <div className="space-y-4 p-5">
           {modalError && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
@@ -1190,7 +1190,7 @@ export default function Schemes() {
         </div>
         <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
           <button type="button" onClick={() => setEditScheme(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black/60 hover:bg-black/5 cursor-pointer">Cancel</button>
-          <button type="submit" disabled={saving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-black disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Changes'}</button>
+          <button type="submit" disabled={saving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Changes'}</button>
         </div>
       </form>
     </div></ModalPortal>}
@@ -1227,7 +1227,7 @@ export default function Schemes() {
             <Printer size={16} className="mr-1 inline -mt-0.5" />Deposit Certificate + {rules.oneTimeVoucherPercent}% Gift Voucher (Letterhead)
           </button>
         )}
-        <button onClick={() => setReceipt(null)} className="mt-3 w-full rounded-xl bg-[#111111] py-3 text-sm font-black text-white">Done</button>
+        <button onClick={() => setReceipt(null)} className="mt-3 w-full rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white">Done</button>
       </div>
     </div></ModalPortal>}
 
@@ -1283,7 +1283,7 @@ export default function Schemes() {
                 : <span className="text-xs font-semibold text-[#000000]">{rules.oneTimeVoucherPercent > 0 ? `${rules.oneTimeVoucherPercent}% voucher is created when printing` : 'Gift voucher is off (Scheme Rules)'}</span>}
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => void printCertificate(detail, true)} className="rounded-lg bg-[#0A0A0A] px-3 py-2 text-xs font-black text-white"><Printer size={13} className="inline -mt-0.5 mr-1" />Print on Letterhead</button>
+              <button onClick={() => void printCertificate(detail, true)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-black text-white"><Printer size={13} className="inline -mt-0.5 mr-1" />Print on Letterhead</button>
               <button onClick={() => void printCertificate(detail, false)} className="rounded-lg border border-[#0A0A0A] px-3 py-2 text-xs font-black text-[#000000]">Print on Pre-printed Letterhead Paper</button>
             </div>
           </div>
@@ -1460,7 +1460,7 @@ export default function Schemes() {
     {/* ── Rules (admin) ── */}
     {rulesOpen && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={saveRules} className="flex w-full max-w-2xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div><h3 className="text-xl font-black text-[#000000] flex items-center gap-2"><Gem size={18} className="text-[var(--accent)]" /> Scheme Rules</h3><p className="text-xs text-[#000000]">Applied to new schemes and to redemptions at billing.</p></div>
           <button type="button" onClick={() => setRulesOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
@@ -1470,7 +1470,7 @@ export default function Schemes() {
             <div className="flex items-center justify-between gap-2">
               <div><p className="text-sm font-black text-[#000000]">Scheme Types</p><p className="text-[11px] text-[#000000]">Plans offered to customers. Changing a type never changes schemes already created.</p></div>
               <button type="button" onClick={() => setRulesForm((r) => ({ ...r, types: [...r.types, { id: `type-${Date.now()}`, name: 'Monthly Gold Savings', frequency: 'monthly', amount: 5000, installments: 11, durationMonths: 11, benefitType: r.defaultBenefitType, makingBenefitValue: r.defaultMakingBenefitValue, makingBenefitUnit: r.defaultMakingBenefitUnit, wastageBenefitValue: r.defaultWastageBenefitValue, wastageBenefitUnit: r.defaultWastageBenefitUnit, active: true }] }))}
-                className="shrink-0 rounded-lg bg-[#0A0A0A] px-3 py-1.5 text-xs font-black text-white"><Plus size={12} className="inline -mt-0.5" /> Add Type</button>
+                className="shrink-0 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-black text-white"><Plus size={12} className="inline -mt-0.5" /> Add Type</button>
             </div>
             {rulesForm.types.length === 0 && <p className="text-[11px] font-semibold text-[#000000]">No scheme types yet. Without types, only the admin (or staff with permission) can enrol customers with custom terms.</p>}
             {rulesForm.types.map((t, idx) => {

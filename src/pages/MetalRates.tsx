@@ -319,7 +319,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
 
     {updateOpen && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
       <form onSubmit={reviewChanges} className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
           <div>
             <p className="text-xs font-black uppercase tracking-wider text-emerald-600">{new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
             <h3 className="text-xl font-black text-[#000000]">{confirming ? 'Confirm Rate Update' : "Update Today's Rates"}</h3>
@@ -427,10 +427,10 @@ export default function MetalRates() {
   const tabs: Array<[RateTab, string]> = [['metal', 'Metal Rates'], ...(Object.keys(CATEGORY_LABELS) as MaterialCategory[]).map((c) => [c, CATEGORY_LABELS[c]] as [RateTab, string]), ['history', 'Stone Rate History']]
   return (
     <div className="space-y-5">
-      <div className="flex gap-1 overflow-x-auto border-b border-black/10 hide-scrollbar">
+      <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
         {tabs.map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)}
-            className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${tab === id ? 'border-[#111111] text-[#000000]' : 'border-transparent text-[#000000]/50 hover:text-[#000000]'}`}>
+            className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === id ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
             {label}
           </button>
         ))}

@@ -304,7 +304,7 @@ export const InventoryTable: React.FC = () => {
                   <button type="button" onClick={() => { setSelectedForReceive(null); setShowReceiveModal(true) }} title="Generate & print barcodes for items" className="text-[10px] font-bold px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer text-[#000000] bg-white border border-black/10 hover:bg-[#FAFAFA]">
                     <Printer className="w-3.5 h-3.5 text-[var(--accent)]" /> Add Barcode
                   </button>
-                  <button type="button" onClick={() => setActiveTab('products')} className="text-[10px] font-bold px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer text-white bg-[var(--accent)] hover:bg-[#27272A]">
+                  <button type="button" onClick={() => setActiveTab('products')} className="text-[10px] font-bold px-3 py-2 rounded-lg uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer text-white bg-[var(--accent)] hover:bg-[var(--accent-dark)]">
                     <Plus className="w-3.5 h-3.5" /> Add Product
                   </button>
                 </>
@@ -353,22 +353,22 @@ export const InventoryTable: React.FC = () => {
 
           {/* Bulk Selection Action Bar (Admin Only) */}
           {role === 'admin' && selectedIds.size > 0 && (
-            <div className="bg-[#0A0A0A] border border-[var(--accent)] rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-3 flex-wrap">
-              <span className="text-xs font-black text-white">
+            <div className="bg-[#FBF3DE] border border-[#D4AF37]/40 rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-3 flex-wrap">
+              <span className="text-xs font-black text-black">
                 {selectedProductIds.length} product{selectedProductIds.length === 1 ? '' : 's'} selected
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setBulkLocationOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-[#1A1A1A] border border-[var(--accent)] text-white text-xs font-black hover:bg-[#2A2A2A] transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white text-xs font-black hover:bg-[var(--accent-dark)] transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <MapPin size={14} /> Set Location
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedIds(new Set())}
-                  className="px-3.5 py-2 rounded-xl border border-gray-600 text-gray-300 text-xs font-bold hover:bg-white/5 transition-all cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-black/10 bg-white text-black text-xs font-bold hover:bg-black/5 transition-all cursor-pointer"
                 >
                   Clear
                 </button>

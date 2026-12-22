@@ -6,10 +6,11 @@ import { BRAND_EN, BRAND_LOGO } from '../../lib/brand'
 import { supabase } from '../../lib/supabase'
 import { changePasswordWithToken, passwordLogin, readPortalSession, requestEmailOtp, requestOtp, resetPassword, savePortalSession, verifyOtp, type PortalSession } from '../../lib/customerPortal'
 
-const field = 'w-full rounded-xl border border-black/15 bg-white py-3 pl-11 pr-3 text-base font-semibold outline-none focus:border-[var(--accent)]'
-const primary = 'w-full rounded-xl bg-[var(--accent)] py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer'
-const fieldLabel = 'mb-1.5 block text-[10px] font-black uppercase tracking-wider text-black/60'
-const icon = 'absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40'
+// Mr.Black terminal look: dark card, cream text, gold-ringed inputs and a gold button.
+const field = 'w-full rounded-xl border border-[#A88426]/50 bg-[#1A1815] py-3 pl-11 pr-3 text-base font-semibold text-[#F6EBD0] outline-none placeholder:text-white/35 shadow-[0_0_0_3px_rgba(168,132,38,0.18)] focus:border-[#A88426] focus:shadow-[0_0_0_4px_rgba(168,132,38,0.3)] transition-all'
+const primary = 'w-full rounded-xl bg-gradient-to-b from-[#A88426] to-[#8A6A1E] py-3.5 text-[12px] font-bold uppercase tracking-[0.25em] text-white shadow-[0_18px_45px_-10px_#A88426] hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer'
+const fieldLabel = 'mb-2 block text-[10px] font-bold uppercase tracking-[0.3em] text-white/70'
+const icon = 'absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A88426]'
 const PASSWORD_RULE = 'At least 8 characters. Not your mobile number.'
 
 type Step = 'start' | 'otp' | 'link_sent' | 'register' | 'forgot' | 'forgot_code' | 'set_new'
@@ -29,7 +30,7 @@ function PasswordField({ label, value, onChange, show, onToggle, autoComplete, a
       <span className={fieldLabel}>{label}</span>
       <span className="relative block"><Lock className={icon} />
         <input type={show ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={autoComplete} autoFocus={autoFocus} className={`${field} pr-11`} value={value} onChange={(e) => onChange(e.target.value)} />
-        <button type="button" onClick={onToggle} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-black/50 cursor-pointer">
+        <button type="button" onClick={onToggle} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-white/40 hover:text-white cursor-pointer">
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </span>
@@ -165,22 +166,33 @@ export default function PortalLogin() {
   }
 
   return (
-    <div className="min-h-dvh h-dvh overflow-y-auto bg-[#FAFAF7] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-[2rem] border border-black/10 bg-white px-7 py-8 shadow-[0_24px_60px_rgba(0,0,0,0.08)]">
+    <div className="relative min-h-dvh h-dvh overflow-y-auto overflow-x-hidden bg-[#0B0A08] flex items-center justify-center p-4">
+      {/* Backdrop: deep gold wash + soft glows, as on the Mr.Black login */}
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top_left,#3A2C0C_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,#3A2C0C_0%,transparent_50%)] opacity-80" />
+      <div className="pointer-events-none fixed -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#A88426]/25 blur-[140px]" />
+      <div className="pointer-events-none fixed -bottom-48 -right-32 h-[520px] w-[520px] rounded-full bg-[#A88426]/20 blur-[150px]" />
+      <div className="relative z-10 w-full max-w-sm rounded-[2rem] border border-[#A88426]/40 bg-[#121110]/90 px-7 py-8 text-[#F6EBD0] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src={settings?.logoUrl || BRAND_LOGO} alt="" className="mb-3 h-20 w-20 rounded-2xl border border-black/10 object-contain" />
-          <h1 className="text-xl font-black">{settings?.name || BRAND_EN}</h1>
-          <p className="text-xs font-semibold text-black/60">Customer portal — your schemes, bills and payments</p>
+          <div className="mb-4 h-20 w-20 overflow-hidden rounded-full bg-black p-2.5 shadow-[0_0_60px_-10px_#A88426] ring-2 ring-[#D4AF37]/70">
+            <img src={settings?.logoUrl || BRAND_LOGO} alt="" className="h-full w-full object-contain" />
+          </div>
+          <h1 className="font-serif text-2xl font-semibold uppercase tracking-[0.06em] text-[#F6EBD0]">{settings?.name || BRAND_EN}</h1>
+          <div className="my-3 flex items-center justify-center gap-3" aria-hidden="true">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-white/30" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#A88426] shadow-[0_0_10px_#A88426]" />
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-white/30" />
+          </div>
+          <p className="text-xs font-semibold text-white/55">Customer portal — your schemes, bills and payments</p>
         </div>
-        {notice && <p className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">{notice}</p>}
-        {error && <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}
+        {notice && <p className="mb-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-300">{notice}</p>}
+        {error && <p role="alert" className="mb-3 rounded-xl border border-red-400/40 bg-red-400/10 px-3 py-2 text-xs font-bold text-red-300">{error}</p>}
 
         {step === 'start' && (
           <>
-            <div role="tablist" aria-label="How to log in" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-black/5 p-1">
+            <div role="tablist" aria-label="How to log in" className="mb-5 grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
               {([['password', 'Password', Lock], ['mobile', 'Mobile OTP', Phone], ['link', 'Magic Link', Mail]] as const).map(([value, label, Icon]) => (
                 <button key={value} type="button" role="tab" aria-selected={method === value} onClick={() => { setMethod(value); setError(''); setNotice('') }}
-                  className={`flex items-center justify-center gap-1 rounded-lg px-1 py-2 text-[10px] font-black uppercase tracking-wide cursor-pointer ${method === value ? 'bg-white text-black shadow-sm' : 'text-black/60'}`}>
+                  className={`flex items-center justify-center gap-1 rounded-lg px-1 py-2 text-[10px] font-black uppercase tracking-wide cursor-pointer ${method === value ? 'bg-[#A88426] text-white shadow-sm' : 'text-white/60 hover:text-white'}`}>
                   <Icon className="h-3.5 w-3.5 shrink-0" /> {label}
                 </button>
               ))}
@@ -225,33 +237,33 @@ export default function PortalLogin() {
             </label>
             <button disabled={busy} className={primary}>{busy ? 'Checking…' : 'Verify & Login'}</button>
             <div className="flex justify-between text-[11px] font-bold">
-              <button type="button" onClick={() => goTo('start')} className="text-black/60 underline cursor-pointer">Change number</button>
-              <button type="button" disabled={wait > 0 || busy} onClick={() => void send()} className="underline disabled:no-underline disabled:text-black/40 cursor-pointer">{wait > 0 ? `Resend in ${wait}s` : 'Resend OTP'}</button>
+              <button type="button" onClick={() => goTo('start')} className="text-white/55 underline cursor-pointer">Change number</button>
+              <button type="button" disabled={wait > 0 || busy} onClick={() => void send()} className="underline disabled:no-underline disabled:text-white/30 cursor-pointer">{wait > 0 ? `Resend in ${wait}s` : 'Resend OTP'}</button>
             </div>
           </form>
         )}
         {step === 'link_sent' && (
           <div className="space-y-4 text-center">
-            <Mail className="mx-auto h-8 w-8 text-black/70" />
+            <Mail className="mx-auto h-8 w-8 text-[#A88426]" />
             <h2 className="text-sm font-black">Check your email</h2>
-            <p className="text-xs font-semibold text-black/60">If {email.trim()} is on a customer account, we have sent it a login link. Press the link within 15 minutes. Check your spam folder too.</p>
+            <p className="text-xs font-semibold text-white/55">If {email.trim()} is on a customer account, we have sent it a login link. Press the link within 15 minutes. Check your spam folder too.</p>
             <div className="flex justify-between text-[11px] font-bold">
-              <button type="button" onClick={() => goTo('start')} className="text-black/60 underline cursor-pointer">Change email</button>
-              <button type="button" disabled={wait > 0 || busy} onClick={() => void send()} className="underline disabled:no-underline disabled:text-black/40 cursor-pointer">{wait > 0 ? `Resend in ${wait}s` : 'Resend link'}</button>
+              <button type="button" onClick={() => goTo('start')} className="text-white/55 underline cursor-pointer">Change email</button>
+              <button type="button" disabled={wait > 0 || busy} onClick={() => void send()} className="underline disabled:no-underline disabled:text-white/30 cursor-pointer">{wait > 0 ? `Resend in ${wait}s` : 'Resend link'}</button>
             </div>
           </div>
         )}
         {step === 'forgot' && (
           <form onSubmit={sendReset} className="space-y-4">
             <h2 className="text-sm font-black">Reset your password</h2>
-            <p className="text-xs font-semibold text-black/60">We will send a code to your mobile or email.</p>
+            <p className="text-xs font-semibold text-white/55">We will send a code to your mobile or email.</p>
             <label className="block">
               <span className={fieldLabel}>Mobile number or email</span>
               <span className="relative block"><User className={icon} />
                 <input autoComplete="username" className={field} placeholder="98765 43210" value={login} onChange={(e) => setLogin(e.target.value)} autoFocus /></span>
             </label>
             <button disabled={busy} className={primary}>{busy ? 'Sending…' : 'Send Code'}</button>
-            <button type="button" onClick={() => goTo('start')} className="w-full text-[11px] font-bold text-black/60 underline cursor-pointer">Back to login</button>
+            <button type="button" onClick={() => goTo('start')} className="w-full text-[11px] font-bold text-white/55 underline cursor-pointer">Back to login</button>
           </form>
         )}
         {step === 'forgot_code' && (
@@ -264,11 +276,11 @@ export default function PortalLogin() {
             <AccountHint login={login.trim()} />
             <PasswordField label="New password" value={newPassword} onChange={setNewPassword} show={show} onToggle={() => setShow(!show)} autoComplete="new-password" />
             <PasswordField label="New password again" value={confirm} onChange={setConfirm} show={show} onToggle={() => setShow(!show)} autoComplete="new-password" />
-            <p className="text-[11px] font-semibold text-black/60">{PASSWORD_RULE}</p>
+            <p className="text-[11px] font-semibold text-white/55">{PASSWORD_RULE}</p>
             <button disabled={busy} className={primary}>{busy ? 'Saving…' : 'Save & Login'}</button>
             <div className="flex justify-between text-[11px] font-bold">
-              <button type="button" onClick={() => goTo('start')} className="text-black/60 underline cursor-pointer">Back to login</button>
-              <button type="button" disabled={wait > 0 || busy} onClick={() => void sendReset()} className="underline disabled:no-underline disabled:text-black/40 cursor-pointer">{wait > 0 ? `Resend in ${wait}s` : 'Resend code'}</button>
+              <button type="button" onClick={() => goTo('start')} className="text-white/55 underline cursor-pointer">Back to login</button>
+              <button type="button" disabled={wait > 0 || busy} onClick={() => void sendReset()} className="underline disabled:no-underline disabled:text-white/30 cursor-pointer">{wait > 0 ? `Resend in ${wait}s` : 'Resend code'}</button>
             </div>
           </form>
         )}
@@ -277,16 +289,16 @@ export default function PortalLogin() {
             <AccountHint login={login.trim()} />
             <PasswordField label="New password" value={newPassword} onChange={setNewPassword} show={show} onToggle={() => setShow(!show)} autoComplete="new-password" autoFocus />
             <PasswordField label="New password again" value={confirm} onChange={setConfirm} show={show} onToggle={() => setShow(!show)} autoComplete="new-password" />
-            <p className="text-[11px] font-semibold text-black/60">{PASSWORD_RULE}</p>
+            <p className="text-[11px] font-semibold text-white/55">{PASSWORD_RULE}</p>
             <button disabled={busy} className={primary}>{busy ? 'Saving…' : 'Save & Continue'}</button>
           </form>
         )}
         {step === 'register' && (
           <form onSubmit={register} className="space-y-4">
             <p className="text-xs font-semibold">+91 {digits} is not registered with the shop yet. Leave your name and the shop will add you, or ask at the counter.</p>
-            <input className="w-full rounded-xl border border-black/15 px-3 py-3 text-sm font-semibold outline-none focus:border-[var(--accent)]" placeholder="Your name" value={regName} onChange={(e) => setRegName(e.target.value)} />
+            <input className="w-full rounded-xl border border-[#A88426]/50 bg-[#1A1815] px-3 py-3 text-sm font-semibold text-[#F6EBD0] outline-none placeholder:text-white/35 focus:border-[#A88426]" placeholder="Your name" value={regName} onChange={(e) => setRegName(e.target.value)} />
             <button disabled={busy} className={primary}>Ask the shop to register me</button>
-            <button type="button" onClick={() => goTo('start')} className="w-full text-[11px] font-bold text-black/60 underline cursor-pointer">Back</button>
+            <button type="button" onClick={() => goTo('start')} className="w-full text-[11px] font-bold text-white/55 underline cursor-pointer">Back</button>
           </form>
         )}
       </div>

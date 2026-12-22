@@ -142,16 +142,16 @@ export const DocumentPreviewModal: React.FC<{ title: string; onClose: () => void
       onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className="flex max-h-[94vh] w-full max-w-[860px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200">
-        <div className="flex shrink-0 items-center justify-between gap-3 bg-[#1C1C1C] px-4 py-3 sm:px-6">
-          <h2 className="flex items-center gap-2 text-xs sm:text-sm font-black uppercase tracking-wider text-white min-w-0">
+        <div className="flex shrink-0 items-center justify-between gap-3 mb-modal-head px-4 py-3 sm:px-6">
+          <h2 className="flex items-center gap-2 text-xs sm:text-sm font-black uppercase tracking-wider text-black min-w-0">
             <Printer className="w-4 h-4 shrink-0" />
             <span className="truncate">{title}</span>
           </h2>
           <div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={onOpenFull} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-bold text-white transition-colors cursor-pointer">
+            <button type="button" onClick={onOpenFull} className="inline-flex items-center gap-1.5 rounded-lg bg-black/5 hover:bg-black/10 px-3 py-2 text-xs font-bold text-black transition-colors cursor-pointer">
               Open Full Page <ExternalLink className="w-3.5 h-3.5" />
             </button>
-            <button type="button" onClick={onClose} aria-label="Close preview" className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+            <button type="button" onClick={onClose} aria-label="Close preview" className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-black/5 hover:bg-black/10 text-black transition-colors cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>

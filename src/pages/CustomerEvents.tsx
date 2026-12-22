@@ -516,7 +516,7 @@ export default function CustomerEvents() {
       {(modalMode === 'add' || modalMode === 'edit') && (
         <ModalPortal><div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="bg-white rounded-xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-y-auto border border-pink-200 animate-in fade-in zoom-in-95">
-            <div className="px-4 sm:px-5 py-3 border-b border-black/10 flex items-center justify-between bg-white shrink-0">
+            <div className="px-4 sm:px-5 py-3 mb-modal-head flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-pink-500/10 flex items-center justify-center text-pink-600">
                   <Gift className="w-4 h-4" />
@@ -544,7 +544,7 @@ export default function CustomerEvents() {
                   value={form.name}
                   onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                   placeholder="e.g. Priya Sharma"
-                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white"
+                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white"
                 />
               </div>
 
@@ -556,7 +556,7 @@ export default function CustomerEvents() {
                   value={form.phone}
                   onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
                   placeholder="e.g. 9876543210"
-                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white"
+                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white"
                 />
               </div>
 
@@ -588,7 +588,7 @@ export default function CustomerEvents() {
                   value={form.address}
                   onChange={e => setForm(f => ({ ...f, address: e.target.value }))}
                   placeholder="e.g. 12 Main Street"
-                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#0A0A0A] focus:bg-white"
+                  className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-semibold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white"
                 />
               </div>
 
@@ -599,7 +599,7 @@ export default function CustomerEvents() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-8 px-3.5 text-[11px] font-bold rounded-lg bg-[#0A0A0A] text-pink-400 border border-pink-400 hover:bg-[#1A1A1A] transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-3.5 text-[11px] font-bold rounded-lg bg-[var(--accent)] text-white border border-[var(--accent)] hover:bg-[var(--accent-dark)] transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                 >
                   {saving ? (
                     <>

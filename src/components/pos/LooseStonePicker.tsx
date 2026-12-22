@@ -5,7 +5,7 @@ import { formatCurrency } from '../../lib/retail'
 import { getErrorMessage } from '../../lib/errorMessage'
 import { CATEGORY_LABELS, looseStoneService, type LooseStone } from '../../services/stoneRateService'
 
-const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#111111]'
+const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
 const lbl = 'mb-1.5 block text-[10px] font-black uppercase tracking-wider text-[#000000]/70'
 
 /** Suggested price for part of a stone / lot: its selling price shared out by carat (or by pieces). */
@@ -56,9 +56,9 @@ export function LooseStonePicker({ onClose, onAdd, alreadyOnBill }: {
   return (
     <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4">
-          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white"><Gem className="w-4 h-4" /> Sell a Loose Stone</h3>
-          <button type="button" onClick={onClose} className="text-white"><X className="w-4 h-4" /></button>
+        <div className="flex items-center justify-between mb-modal-head px-5 py-4">
+          <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-black"><Gem className="w-4 h-4" /> Sell a Loose Stone</h3>
+          <button type="button" onClick={onClose} className="text-black"><X className="w-4 h-4" /></button>
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
           {error && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}
@@ -93,7 +93,7 @@ export function LooseStonePicker({ onClose, onAdd, alreadyOnBill }: {
         {picked && (
           <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
             <button type="button" onClick={() => { setPicked(null); setError('') }} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase text-black/60">Back</button>
-            <button type="button" onClick={add} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase text-white">Add to Bill</button>
+            <button type="button" onClick={add} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase text-white">Add to Bill</button>
           </div>
         )}
       </div>

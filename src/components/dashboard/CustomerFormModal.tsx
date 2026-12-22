@@ -66,7 +66,7 @@ export function CustomerFormModal({ customer, onClose, onSaved }: {
     <ModalPortal>
       <div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
         <form onSubmit={submit} className="flex w-full max-w-2xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-          <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+          <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
             <div>
               <h3 className="text-xl font-black text-[#000000]">{customer ? 'Edit Customer' : 'Add Customer'}</h3>
               <p className="text-xs text-[#000000]">Only name and mobile are needed. Saved customers get reminders and offers.</p>

@@ -353,8 +353,8 @@ export function PortalSchemeDetail() {
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => { if (e.target === e.currentTarget) setReceipt(null) }}>
           <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white">
-            <div className="flex items-center justify-between bg-[var(--accent)] px-4 py-3"><p className="text-xs font-black uppercase text-white">Receipt {open.receiptNumber}</p>
-              <span className="flex gap-2"><button type="button" onClick={() => printSheet('a4')} className="rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-black text-white">Print</button><button type="button" onClick={() => setReceipt(null)} className="rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-black text-white">Close</button></span></div>
+            <div className="flex items-center justify-between mb-modal-head px-4 py-3"><p className="text-xs font-black uppercase text-black">Receipt {open.receiptNumber}</p>
+              <span className="flex gap-2"><button type="button" onClick={() => printSheet('a4')} className="rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-dark)] px-3 py-1.5 text-[11px] font-black text-white">Print</button><button type="button" onClick={() => setReceipt(null)} className="rounded-lg bg-black/5 hover:bg-black/10 px-3 py-1.5 text-[11px] font-black text-black">Close</button></span></div>
             <SchemeReceiptSheet scheme={scheme} installment={open} totals={totalsAfterInstallment(scheme, insts, open)} />
           </div>
         </div>

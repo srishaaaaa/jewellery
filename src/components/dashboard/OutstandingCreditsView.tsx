@@ -265,17 +265,17 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl p-5 shadow-sm text-white bg-gradient-to-br from-[var(--accent)] to-[color-mix(in_srgb,var(--accent)_55%,#000000)]">
+        <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white/90">Total Outstanding</span>
-            <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><IndianRupee className="w-4 h-4 text-white" /></div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Total Outstanding</span>
+            <div className="w-8 h-8 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center"><IndianRupee className="w-4 h-4" /></div>
           </div>
-          <div className="text-2xl font-black">{formatCurrency(totalOutstanding)}</div>
-          <div className="text-[9px] text-white/80 font-semibold mt-1 uppercase tracking-wider">{items.length} invoice{items.length === 1 ? '' : 's'} to collect</div>
+          <div className="text-2xl font-black text-black">{formatCurrency(totalOutstanding)}</div>
+          <div className="text-[9px] text-black/50 font-semibold mt-1 uppercase tracking-wider">{items.length} invoice{items.length === 1 ? '' : 's'} to collect</div>
         </div>
         <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Overdue</span>
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Overdue</span>
             <div className="w-8 h-8 rounded-full bg-[#DC2626]/10 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-[#DC2626]" /></div>
           </div>
           <div className="text-2xl font-black text-[#DC2626]">{formatCurrency(totalOverdue)}</div>
@@ -283,7 +283,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
         </div>
         <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
           <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Paid Credits</span>
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Paid Credits</span>
             <div className="w-8 h-8 rounded-full bg-[#16A34A]/10 flex items-center justify-center"><CheckCircle2 className="w-4 h-4 text-[#16A34A]" /></div>
           </div>
           <div className="text-2xl font-black text-[#000000]">{filteredHistory.filter((o) => o.credit_status === 'paid').length}</div>
@@ -345,7 +345,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                       type="button"
                       onClick={() => void handleMarkAsPaid(order)}
                       disabled={settlingId === order.id}
-                      className="px-3 py-1.5 rounded-lg bg-[#0A0A0A] border border-[var(--accent)] text-white text-[11px] font-black hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--accent)] border border-[var(--accent)] text-white text-[11px] font-black hover:bg-[var(--accent-dark)] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     >
                       <CheckCircle2 size={13} /> {settlingId === order.id ? 'Saving...' : 'Record Payment'}
                     </button>
@@ -415,7 +415,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                             type="button"
                             onClick={() => void handleMarkAsPaid(order)}
                             disabled={settlingId === order.id}
-                            className="ml-1 px-3 py-1.5 rounded-lg bg-[#0A0A0A] border border-[var(--accent)] text-white text-[11px] font-black hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                            className="ml-1 px-3 py-1.5 rounded-lg bg-[var(--accent)] border border-[var(--accent)] text-white text-[11px] font-black hover:bg-[var(--accent-dark)] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
                           >
                             <CheckCircle2 size={13} /> {settlingId === order.id ? 'Saving...' : 'Record Payment'}
                           </button>
@@ -517,9 +517,9 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
       {settleFor && (
         <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setSettleFor(null) }}>
           <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="bg-[#1C1C1C] px-5 py-4">
-              <h3 className="text-sm font-black uppercase tracking-wider text-white">Record Payment • {formatInvoiceNo(settleFor.invoice_no)}</h3>
-              <p className="text-[11px] font-semibold text-white/70">{settleFor.customer_name}</p>
+            <div className="mb-modal-head px-5 py-4">
+              <h3 className="text-sm font-black uppercase tracking-wider text-black">Record Payment • {formatInvoiceNo(settleFor.invoice_no)}</h3>
+              <p className="text-[11px] font-semibold text-black/70">{settleFor.customer_name}</p>
             </div>
             <div className="max-h-[70vh] space-y-4 overflow-y-auto p-5">
               <div className="grid grid-cols-3 gap-2 text-center">
@@ -534,7 +534,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
               <div>
                 <label htmlFor="credit-pay-amount" className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-[#000000]/70">Amount Received Now (₹)</label>
                 <input id="credit-pay-amount" type="number" inputMode="decimal" min={0} step="0.01" value={settleAmount} onChange={(e) => { setSettleAmount(e.target.value); setSettleError('') }}
-                  className="w-full rounded-xl border border-black/15 px-3 py-2.5 text-base font-black outline-none focus:border-black" />
+                  className="w-full rounded-xl border border-black/15 px-3 py-2.5 text-base font-black outline-none focus:border-[#D4AF37]" />
                 <div className="mt-2 flex flex-wrap gap-2">
                   {[['Full Balance', balanceOf(settleFor)], ['Half', Math.round(balanceOf(settleFor) / 2 * 100) / 100]].map(([l, v]) => (
                     <button key={String(l)} type="button" onClick={() => setSettleAmount(String(v))} className="rounded-lg border border-black/15 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider hover:bg-black/5 cursor-pointer">{l}</button>
@@ -553,7 +553,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
               <div>
                 <label htmlFor="credit-pay-note" className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-[#000000]/70">Note (optional)</label>
                 <input id="credit-pay-note" value={settleNote} onChange={(e) => setSettleNote(e.target.value)} placeholder="e.g. cheque number, promised rest by Friday"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2.5 text-sm font-semibold outline-none focus:border-black" />
+                  className="w-full rounded-xl border border-black/15 px-3 py-2.5 text-sm font-semibold outline-none focus:border-[#D4AF37]" />
               </div>
               {settleHistory.length > 0 && (
                 <div className="rounded-xl border border-black/10">
@@ -569,7 +569,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
             </div>
             <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
               <button type="button" onClick={() => setSettleFor(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black/60 hover:bg-black/5 cursor-pointer">Cancel</button>
-              <button type="button" disabled={settlingId === settleFor.id} onClick={() => void confirmSettle()} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-black disabled:opacity-50 cursor-pointer">
+              <button type="button" disabled={settlingId === settleFor.id} onClick={() => void confirmSettle()} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-50 cursor-pointer">
                 {settlingId === settleFor.id ? 'Saving…' : Math.round((Number(settleAmount) || 0) * 100) / 100 >= balanceOf(settleFor) ? 'Record & Mark Paid' : 'Record Part Payment'}
               </button>
             </div>

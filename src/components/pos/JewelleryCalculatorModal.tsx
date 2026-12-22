@@ -53,7 +53,7 @@ export function JewelleryCalculatorModal({ onClose }: { onClose: () => void }) {
     <ModalPortal>
       <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
         <div className="flex w-full max-w-2xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-white shadow-2xl">
-          <div className="shrink-0 flex items-start justify-between border-b border-black/10 px-4 pt-4 pb-3 sm:px-6">
+          <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6">
             <div>
               <p className="text-[11px] font-black uppercase tracking-[.16em] text-[var(--accent-dark)]">Estimate only · nothing is saved</p>
               <h3 className="flex items-center gap-2 text-lg sm:text-xl font-black text-[#000000]"><Calculator size={18} /> Jewellery Calculator</h3>

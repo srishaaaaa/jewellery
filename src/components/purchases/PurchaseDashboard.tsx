@@ -67,7 +67,7 @@ export function PurchaseDashboard({ purchases, suppliers, onOpen }: { purchases:
   ])
 
   const kpis: Array<[string, string, string, ReactElement, string]> = [
-    ['Purchased', formatCurrency(kpi.total), `${kpi.count} purchase bill${kpi.count === 1 ? '' : 's'}`, <Truck key="t" className="w-4 h-4 text-white" />, 'accent'],
+    ['Purchased', formatCurrency(kpi.total), `${kpi.count} purchase bill${kpi.count === 1 ? '' : 's'}`, <Truck key="t" className="w-4 h-4" />, 'accent'],
     ['Paid to Suppliers', formatCurrency(kpi.paid), 'Paid against these bills', <Coins key="c" className="w-4 h-4 text-[#16A34A]" />, 'bg-[#DCFCE7]'],
     ['Still Owed', formatCurrency(kpi.owed), 'All open supplier balances', <Wallet key="w" className="w-4 h-4 text-[#DC2626]" />, 'bg-[#FEE2E2]'],
     ['Metal Bought', formatWeight(kpi.grams), 'Net weight in this period', <Scale key="s" className="w-4 h-4 text-[#B45309]" />, 'bg-[#FEF3C7]'],
@@ -89,14 +89,14 @@ export function PurchaseDashboard({ purchases, suppliers, onOpen }: { purchases:
 
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {kpis.map(([label, value, hint, icon, tone]) => tone === 'accent' ? (
-          <div key={label} className="rounded-xl p-4 shadow-sm text-white bg-gradient-to-br from-[var(--accent)] to-[color-mix(in_srgb,var(--accent)_55%,#000000)]">
-            <div className="flex justify-between items-start"><span className="text-[10px] font-bold uppercase tracking-wider text-white/90">{label}</span><span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">{icon}</span></div>
-            <p className="mt-2 text-lg font-black whitespace-nowrap overflow-hidden text-ellipsis" title={String(value)}>{value}</p>
-            <p className="mt-1 text-[10px] font-semibold text-white/80">{hint}</p>
+          <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
+            <div className="flex justify-between items-start"><span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</span><span className="w-7 h-7 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center">{icon}</span></div>
+            <p className="mt-2 text-lg font-black text-black whitespace-nowrap overflow-hidden text-ellipsis" title={String(value)}>{value}</p>
+            <p className="mt-1 text-[10px] font-semibold text-black/50">{hint}</p>
           </div>
         ) : (
           <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-sm">
-            <div className="flex justify-between items-start"><span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span><span className={`w-7 h-7 rounded-full ${tone} flex items-center justify-center`}>{icon}</span></div>
+            <div className="flex justify-between items-start"><span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</span><span className={`w-7 h-7 rounded-full ${tone} flex items-center justify-center`}>{icon}</span></div>
             <p className="mt-2 text-lg font-black text-[#000000] whitespace-nowrap overflow-hidden text-ellipsis" title={String(value)}>{value}</p>
             <p className="mt-1 text-[10px] font-semibold text-[#000000]/60">{hint}</p>
           </div>

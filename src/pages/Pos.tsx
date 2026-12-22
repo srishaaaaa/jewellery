@@ -1892,16 +1892,16 @@ export default function Pos(props: PosProps = {}) {
 
   // ══ MAIN POS SCREEN ══════════════════════════════════════════════════
   return (
-    <div data-embedded={embeddedMode} data-panel={mobilePanelView} className={`flex flex-col h-full bg-[#FAFAF8] print:hidden overflow-y-auto overflow-x-hidden hide-scrollbar ${embeddedMode ? '' : 'p-4 sm:p-6'}`}>
+    <div data-embedded={embeddedMode} data-panel={mobilePanelView} className={`flex flex-col h-full bg-white print:hidden overflow-y-auto overflow-x-hidden hide-scrollbar ${embeddedMode ? '' : 'p-4 sm:p-6'}`}>
       {/* Online / offline toggle: shown in the dashboard top bar when embedded, like IGMOLS */}
       {embeddedMode && headerSlot && createPortal(
         <div className="flex items-center bg-[#FFFFFF]/60 border border-black/10 rounded-full p-1 shadow-sm">
             <button
               type="button"
               onClick={() => setOrdermode('offline')}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-bold tracking-wider transition-all uppercase cursor-pointer ${ordermode === 'offline' ? 'bg-[#27272A] text-[#FFFFFF] shadow-sm' : 'text-[#000000]'}`}
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-bold tracking-wider transition-all uppercase cursor-pointer ${ordermode === 'offline' ? 'bg-[var(--accent)] text-[#FFFFFF] shadow-sm' : 'text-[#000000]'}`}
             >
-              <span className="w-2 h-2 rounded-full bg-[#27272A]"></span>
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
               Offline (POS)
             </button>
             <button
@@ -1917,14 +1917,16 @@ export default function Pos(props: PosProps = {}) {
       )}
 
       {/* Subheader accent bar and title */}
-      <div className="shrink-0 mb-4">
-        <div className="flex flex-wrap justify-between items-center gap-3 w-full">
+      <div className="shrink-0 mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-3 w-full py-2 border-b border-black/10">
           <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="flex items-center gap-3">
-              <span className="h-9 w-1.5 rounded-full bg-[var(--accent)]"></span>
+            <div>
+              <h2 className="flex items-center gap-2.5 text-[28px] md:text-3xl font-black text-[#111111] tracking-tight leading-tight">
+                <span className="w-1.5 h-8 rounded-full bg-[#A88426] flex-shrink-0 inline-block" />
+                <span>POS Billing Panel</span>
+              </h2>
               <div>
-                <h2 className="text-xl font-black tracking-tight text-[#000000]">POS Billing Panel</h2>
-                <p className="mt-0.5 text-[11px] font-semibold text-black/55">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })}{role ? ` · ${role === 'admin' ? 'Admin' : 'Staff'}` : ''}</p>
+                <p className="text-sm font-medium text-gray-500 leading-snug mt-1 ml-4">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })}{role ? ` · ${role === 'admin' ? 'Admin' : 'Staff'}` : ''}</p>
               </div>
             </div>
             {todayRates.length > 0 && (
@@ -1945,9 +1947,9 @@ export default function Pos(props: PosProps = {}) {
                 <button
                   type="button"
                   onClick={() => setOrdermode('offline')}
-                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-bold tracking-wider transition-all uppercase cursor-pointer ${ordermode === 'offline' ? 'bg-[#27272A] text-[#FFFFFF] shadow-sm' : 'text-[#000000]'}`}
+                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-bold tracking-wider transition-all uppercase cursor-pointer ${ordermode === 'offline' ? 'bg-[var(--accent)] text-[#FFFFFF] shadow-sm' : 'text-[#000000]'}`}
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#27272A]"></span>
+                  <span className="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
                   Offline (POS)
                 </button>
                 <button
@@ -1962,7 +1964,7 @@ export default function Pos(props: PosProps = {}) {
               <button
                 type="button"
                 onClick={() => navigate('/dashboard')}
-                className="text-[10px] font-bold uppercase tracking-wider px-4 py-2 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 bg-[#27272A] text-white hover:bg-black"
+                className="text-[10px] font-bold uppercase tracking-wider px-4 py-2 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 bg-[var(--accent)] text-white hover:bg-[var(--accent-dark)]"
               >
                 Dashboard
               </button>
@@ -1987,7 +1989,6 @@ export default function Pos(props: PosProps = {}) {
 
           {/* Customer Details Card */}
           <div className="flex-shrink-0 relative rounded-2xl border border-black/10 bg-white p-4 shadow-sm sm:p-5">
-            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-[var(--accent)] via-[var(--accent-a30)] to-transparent" />
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2.5 text-[15px] font-black tracking-tight text-[#000000]">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-a10)] text-[var(--accent)]"><UserRound className="h-4 w-4" /></span>
@@ -2083,7 +2084,6 @@ export default function Pos(props: PosProps = {}) {
 
           {/* Order Items Card */}
           <div className="flex-1 flex min-h-[400px] flex-col overflow-visible relative rounded-2xl border border-black/10 bg-white shadow-sm">
-            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-[var(--accent)] via-[var(--accent-a30)] to-transparent" />
             {/* Card Header & Barcode Scanner */}
             <div className="flex flex-col gap-3 border-b border-black/10 px-4 pb-4 pt-4 sm:px-5 sm:pt-5">
               <div className="flex items-center justify-between gap-2">
@@ -2414,7 +2414,6 @@ export default function Pos(props: PosProps = {}) {
         {/* RIGHT COLUMN (approx 32%) */}
         <div className="flex h-[calc(100dvh-140px)] max-h-[calc(100dvh-140px)] min-h-0 w-full min-w-0 flex-col gap-5 max-lg:min-h-[420px] lg:sticky lg:top-4 lg:w-[380px] lg:shrink-0 xl:w-[420px] 2xl:w-[460px]">
           <div className="flex min-h-0 h-full max-h-full flex-col overflow-hidden relative rounded-2xl border border-black/10 bg-white shadow-sm">
-            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-gradient-to-r from-[var(--accent)] via-[var(--accent-a30)] to-transparent" />
 
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-black/10 bg-white px-4 py-4 sm:px-5">
@@ -2423,7 +2422,7 @@ export default function Pos(props: PosProps = {}) {
                 Current Order
               </h3>
               <span className="px-3 py-1 rounded-full border border-black/10 bg-white text-[9px] font-bold tracking-wider uppercase flex items-center gap-1.5 shadow-sm">
-                <div className={`w-1.5 h-1.5 rounded-full ${ordermode === 'offline' ? 'bg-[#27272A]' : 'bg-[#00A86B]'}`}></div>
+                <div className={`w-1.5 h-1.5 rounded-full ${ordermode === 'offline' ? 'bg-[var(--accent)]' : 'bg-[#00A86B]'}`}></div>
                 {ordermode} (POS)
               </span>
             </div>
@@ -2459,13 +2458,13 @@ export default function Pos(props: PosProps = {}) {
               {/* Bill type: Non-GST bill or GST invoice */}
               <div>
               <span className={posLabel}>Bill type</span>
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-black/[0.05] p-1">
+              <div className="flex items-center bg-[#FFFFFF] border border-black/10 rounded-full p-1 w-full">
                 {([[false, 'Non-GST Bill'], [true, 'GST Invoice']] as const).map(([gst, label]) => (
                   <button
                     key={label}
                     type="button"
                     onClick={() => setBillGstEnabled(gst)}
-                    className={`h-9 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${billGstEnabled === gst ? 'bg-white text-[#000000] shadow-sm ring-1 ring-black/5' : 'text-black/50 hover:text-black'}`}
+                    className={`flex-1 py-1.5 rounded-full text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer ${billGstEnabled === gst ? 'bg-[#A88426] text-white shadow-sm' : 'text-[#000000]'}`}
                   >
                     {label}
                   </button>
@@ -2598,7 +2597,7 @@ export default function Pos(props: PosProps = {}) {
                           {(['value', 'grams'] as const).map((m) => (
                             <button key={m} type="button" disabled={m === 'grams' && !canRedeemByGrams}
                               onClick={() => { setSchemeMode(m); setSchemeUseAmount(String(Math.min(m === 'grams' ? schemeGramValue : schemeBalance(appliedScheme), Math.max(0, total)))) }}
-                              className={`h-8 rounded-lg border-2 text-[10px] font-bold uppercase tracking-[0.15em] transition-colors disabled:opacity-40 ${schemeMode === m && (m === 'value' || canRedeemByGrams) ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]' : 'bg-white text-[#000000] border-black/10'}`}>
+                              className={`h-8 rounded-lg border-2 text-[10px] font-bold uppercase tracking-[0.15em] transition-colors disabled:opacity-40 ${schemeMode === m && (m === 'value' || canRedeemByGrams) ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white text-[#000000] border-black/10'}`}>
                               {m === 'value' ? `By value ${formatCurrency(schemeBalance(appliedScheme))}` : `By grams ${schemeGramsLeft(appliedScheme).toFixed(3)} g`}
                             </button>
                           ))}
@@ -3077,7 +3076,7 @@ export default function Pos(props: PosProps = {}) {
       {oldGoldOpen && (<ModalPortal>
         <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
           <div className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-white shadow-2xl">
-            <div className="shrink-0 flex items-start justify-between gap-3 border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
+            <div className="shrink-0 flex items-start justify-between gap-3 mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[.16em] text-[var(--accent-dark)]">Part-payment</p>
                 <h3 className="text-lg sm:text-xl font-black text-[#000000]">Old Gold Exchange</h3>
@@ -3113,7 +3112,7 @@ export default function Pos(props: PosProps = {}) {
               </div>
               {error && <div className="col-span-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
             </div>
-            <div className="shrink-0 flex gap-3 border-t border-black/10 bg-white px-4 py-3 sm:px-6"><button type="button" onClick={() => setOldGoldOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" onClick={addOldGold} className="flex-[1.5] rounded-xl bg-[#0A0A0A] py-3 text-sm font-black text-white">Add to Bill</button></div>
+            <div className="shrink-0 flex gap-3 border-t border-black/10 bg-white px-4 py-3 sm:px-6"><button type="button" onClick={() => setOldGoldOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" onClick={addOldGold} className="flex-[1.5] rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white">Add to Bill</button></div>
           </div>
         </div>
       </ModalPortal>)}
@@ -3133,7 +3132,7 @@ export default function Pos(props: PosProps = {}) {
             <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Valid until</span><input type="date" value={quoteValidUntil} min={toLocalDateStr(new Date())} onChange={e => setQuoteValidUntil(e.target.value)} className="h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold outline-none focus:border-[var(--accent)]" /></label>
             <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Notes</span><input value={quoteNotes} onChange={e => setQuoteNotes(e.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" placeholder="Optional" /></label>
             {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
-            <div className="flex gap-3"><button type="button" onClick={() => setQuoteOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" disabled={saving} onClick={() => void saveQuotation()} className="flex-[1.5] rounded-xl bg-[#0A0A0A] py-3 text-sm font-black text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save Quotation'}</button></div>
+            <div className="flex gap-3"><button type="button" onClick={() => setQuoteOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" disabled={saving} onClick={() => void saveQuotation()} className="flex-[1.5] rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save Quotation'}</button></div>
           </div>
         </div>
       </ModalPortal>)}
@@ -3141,7 +3140,7 @@ export default function Pos(props: PosProps = {}) {
       {depositOpen && (<ModalPortal>
         <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
           <form onSubmit={saveDepositOrder} className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-white shadow-2xl">
-            <div className="shrink-0 flex items-start justify-between gap-3 border-b border-black/10 px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
+            <div className="shrink-0 flex items-start justify-between gap-3 mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[.16em] text-violet-600">Advance payment only</p>
                 <h3 className="text-lg sm:text-xl font-black text-[#000000]">Save as Advance Order</h3>
@@ -3192,7 +3191,7 @@ export default function Pos(props: PosProps = {}) {
             <h3 className="mt-1 text-2xl font-black text-[#000000]">{depositCreated.deposit_id}</h3>
             <p className="mt-2 text-sm text-[#000000]">Deposit {formatCurrency(depositCreated.deposit_amount)} · Balance {formatCurrency(depositCreated.remaining_balance)}</p>
             <div className="mt-5 grid grid-cols-2 gap-2"><button onClick={() => printAdvanceReceipt(depositCreated)} className="rounded-xl border border-violet-200 py-3 text-sm font-black text-violet-700"><Printer size={16} className="mr-1 inline"/>Print Receipt</button><button onClick={() => { const msg = buildAdvanceDepositWhatsAppMessage({ customerName: depositCreated.customer_name, depositId: depositCreated.deposit_id, productName: depositCreated.product_name, totalAmount: depositCreated.total_amount, depositAmount: depositCreated.deposit_amount, remainingBalance: depositCreated.remaining_balance, expectedDeliveryDate: depositCreated.expected_delivery_date }); window.open(toWhatsAppUrl(depositCreated.phone, msg), '_blank', 'noopener,noreferrer') }} className="rounded-xl bg-[#25D366] py-3 text-sm font-black text-white"><MessageCircle size={16} className="mr-1 inline -mt-0.5"/>WhatsApp</button></div>
-            <button onClick={() => { setDepositCreated(null); searchRef.current?.focus() }} className="mt-3 w-full rounded-xl bg-[#111111] py-3 text-sm font-black text-white">Start New Order</button>
+            <button onClick={() => { setDepositCreated(null); searchRef.current?.focus() }} className="mt-3 w-full rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white">Start New Order</button>
           </div>
         </div></ModalPortal>
       )}
@@ -3254,7 +3253,7 @@ export default function Pos(props: PosProps = {}) {
       {variantPickerProduct && (
         <ModalPortal><div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
           <div className="bg-white rounded-3xl max-w-md w-full max-h-[90vh] border border-[var(--accent-a40)] shadow-2xl overflow-y-auto flex flex-col animate-in zoom-in-95 duration-150">
-            <div className="p-4 border-b border-black/10 flex items-center justify-between bg-white">
+            <div className="p-4 mb-modal-head flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-black uppercase tracking-wider text-[#000000]">
                   Select Variant / Size
@@ -3331,7 +3330,7 @@ export default function Pos(props: PosProps = {}) {
               <button
                 type="button"
                 onClick={addVariantToItems}
-                className="w-full py-3 rounded-2xl bg-[#0A0A0A] border border-[var(--accent)] text-white text-xs font-black uppercase tracking-wider hover:bg-[#1A1A1A] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[var(--accent)] border border-[var(--accent)] text-white text-xs font-black uppercase tracking-wider hover:bg-[var(--accent-dark)] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
                 Add to Order (₹{((selectedVariant?.price || variantPickerProduct.price || 0) * variantPickerQty).toFixed(2)})
               </button>

@@ -109,30 +109,37 @@ export default function PortalLayout() {
   const name = data?.customer.name || session.customer.name || 'Customer'
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'C'
   const navItem = ({ isActive }: { isActive: boolean }) =>
-    `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-bold transition-colors ${isActive ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-black/70 hover:bg-black/[0.04] hover:text-black'}`
+    `group flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${isActive ? 'bg-white text-[#8A6A1E] shadow-md' : 'text-white/90 hover:bg-white/20 hover:text-white'}`
   const iconBtn = 'relative flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 bg-white hover:bg-black/5 cursor-pointer'
   const Badge = () => unread > 0 ? <span className="ml-auto rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-black leading-none text-white">{unread}</span> : null
 
   return (
-    <div className="min-h-dvh h-dvh overflow-y-auto bg-[#F8F4EE] text-[#111111]">
+    <div className="min-h-dvh h-dvh overflow-y-auto bg-white text-[#111111]">
       <div className="flex w-full gap-6 lg:pr-6">
         {/* ── Desktop side menu ── */}
-        <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-black/10 bg-white px-3 py-5 lg:flex">
-          <div className="flex items-center gap-3 px-2">
-            <img src={settings?.logoUrl || BRAND_LOGO} alt="" className="h-11 w-11 rounded-xl border border-black/10 bg-white object-contain" />
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/20 bg-shop px-3 pb-3 text-white shadow-2xl lg:flex">
+          {/* Mr.Black wordmark: logo, first word in gold script, the rest in white serif */}
+          <div className="-mx-3 flex items-center gap-3 border-b border-white/20 px-5 py-5">
+            <img src={settings?.logoUrl || BRAND_LOGO} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-black object-cover ring-1 ring-[#D4AF37]/60" />
+            {(() => {
+              const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+              const [first, ...rest] = String(shopName || '').trim().split(/\s+/)
+              return (
+                <div className="min-w-0 leading-none">
+                  <span className="block whitespace-nowrap pl-1 font-script text-[2.1rem] leading-[0.95] text-[#D4AF37] drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">{cap(first || '')}</span>
+                  {rest.length > 0 && <span className="mt-0.5 block truncate font-serif text-[11px] font-semibold leading-tight text-white/90">{rest.map(cap).join(' ')}</span>}
+                </div>
+              )
+            })()}
+          </div>
+          <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 p-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#A88426] text-xs font-black text-white">{initials}</span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-black uppercase tracking-wider">{shopName}</p>
-              <p className="text-[11px] font-semibold text-black/50">Customer account</p>
+              <p className="truncate text-[12px] font-bold uppercase tracking-wider text-white">{name}</p>
+              <p className="truncate text-[10px] font-semibold text-white/60">ID {data?.customer.code.toUpperCase() || '—'}</p>
             </div>
           </div>
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-black/10 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_16%,white),white_75%)] p-3 text-[#111111]">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-black text-white">{initials}</span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-black">{name}</p>
-              <p className="truncate text-[11px] font-semibold text-black/60">ID {data?.customer.code.toUpperCase() || '—'}</p>
-            </div>
-          </div>
-          <nav className="mt-5 flex flex-col gap-1">
+          <nav className="mt-4 flex flex-col gap-1.5">
             {NAV.map(([to, label, Icon]) => (
               <NavLink key={to} to={to} className={navItem}>
                 <Icon className="h-[18px] w-[18px] shrink-0" /> {label}
@@ -140,12 +147,12 @@ export default function PortalLayout() {
               </NavLink>
             ))}
           </nav>
-          <div className="mt-auto flex items-center gap-2 px-1 pt-4">
-            <button type="button" onClick={toggleSound} title={sound ? 'Mute notification sound' : 'Turn on notification sound'} className={iconBtn}>
-              {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 text-black/50" />}
+          <div className="-mx-3 mt-auto flex items-center gap-2 border-t border-white/20 px-3 pt-3">
+            <button type="button" onClick={toggleSound} title={sound ? 'Mute notification sound' : 'Turn on notification sound'} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/25 cursor-pointer">
+              {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 text-white/50" />}
             </button>
-            <button type="button" onClick={() => void logout()} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-black/10 bg-white py-2 text-[11px] font-black uppercase tracking-wider hover:bg-black/5 cursor-pointer">
-              <LogOut className="h-4 w-4" /> Logout
+            <button type="button" onClick={() => void logout()} className="flex flex-1 items-center gap-3 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/25 hover:shadow-md transition-all cursor-pointer">
+              <LogOut className="h-5 w-5 shrink-0" /> Log Out
             </button>
           </div>
         </aside>

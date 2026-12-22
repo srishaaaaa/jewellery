@@ -14,7 +14,7 @@ import {
   type LooseAction, type LooseMovement, type LooseStatus, type LooseStone, type MaterialCategory,
 } from '../../services/stoneRateService'
 
-const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#111111]'
+const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
 const lbl = 'mb-1.5 block text-[10px] font-black uppercase tracking-wider text-[#000000]/70'
 const STATUS_TONE: Record<LooseStatus, string> = {
   available: 'bg-emerald-50 text-emerald-700', reserved: 'bg-blue-50 text-blue-700', sold: 'bg-black/5 text-[#000000]/60',
@@ -131,7 +131,7 @@ export default function LooseStonesView() {
             ['Code', 'Category', 'Name', 'Variety', 'Type', 'Lot', 'Qty in stock', 'Carat in stock', 'Qty bought', 'Carat bought', 'Cost', 'Selling price', 'Supplier', 'Certificate', 'Status', 'Used in', 'Received'],
             ...visible.map((s) => [s.stoneCode, CATEGORY_LABELS[s.category], s.name, s.variety, s.originType, s.isLot ? 'Yes' : 'No', s.quantity, s.carat, s.quantityBought, s.caratBought, s.costPrice, s.sellingPrice, s.supplier, [s.lab, s.certificateNo].filter(Boolean).join(' '), LOOSE_STATUS_LABELS[s.status], productName(s.productId), csvDate(s.createdAt)]),
           ])} className="rounded-xl border-2 border-[var(--accent)] px-4 py-2 text-xs font-black uppercase tracking-wider text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white cursor-pointer">Export CSV</button>
-          {isAdmin && <button type="button" onClick={() => { setModalError(''); setForm(emptyForm()) }} className="flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white cursor-pointer"><Plus className="w-4 h-4" /> Add Stone / Lot</button>}
+          {isAdmin && <button type="button" onClick={() => { setModalError(''); setForm(emptyForm()) }} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white cursor-pointer"><Plus className="w-4 h-4" /> Add Stone / Lot</button>}
         </div>
       </div>
 
@@ -191,7 +191,7 @@ export default function LooseStonesView() {
               {view.status === 'available' && <button type="button" onClick={() => startAction(view, 'reserve')} className="rounded-lg border border-black/15 px-3 py-2 text-[10px] font-black uppercase">Reserve</button>}
               {view.status === 'reserved' && <button type="button" onClick={() => startAction(view, 'unreserve')} className="rounded-lg border border-black/15 px-3 py-2 text-[10px] font-black uppercase">Release reservation</button>}
               {(view.status === 'available' || view.status === 'reserved') && <>
-                <button type="button" onClick={() => startAction(view, 'use')} className="rounded-lg bg-[#111111] px-3 py-2 text-[10px] font-black uppercase text-white">Use in jewellery</button>
+                <button type="button" onClick={() => startAction(view, 'use')} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-[10px] font-black uppercase text-white">Use in jewellery</button>
                 <button type="button" onClick={() => startAction(view, 'sell')} className="rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-black uppercase text-white">Sell</button>
                 <button type="button" onClick={() => startAction(view, 'damage')} className="rounded-lg bg-red-600 px-3 py-2 text-[10px] font-black uppercase text-white">Damaged</button>
               </>}
@@ -216,7 +216,7 @@ export default function LooseStonesView() {
       {act && (
         <ModalPortal><div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => { if (e.target === e.currentTarget) setAct(null) }}>
           <form onSubmit={runAction} className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4"><h3 className="text-sm font-black uppercase tracking-wider text-white">{ACTION_LABELS[act.action]} • {act.stone.stoneCode}</h3><button type="button" onClick={() => setAct(null)} className="text-white"><X className="w-4 h-4" /></button></div>
+            <div className="flex items-center justify-between mb-modal-head px-5 py-4"><h3 className="text-sm font-black uppercase tracking-wider text-white">{ACTION_LABELS[act.action]} • {act.stone.stoneCode}</h3><button type="button" onClick={() => setAct(null)} className="text-white"><X className="w-4 h-4" /></button></div>
             <div className="space-y-4 p-5">
               {modalError && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</p>}
               <p className="text-xs font-semibold">In stock: {act.stone.quantity} pc • {act.stone.carat.toFixed(3)} ct</p>
@@ -237,7 +237,7 @@ export default function LooseStonesView() {
             </div>
             <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
               <button type="button" onClick={() => setAct(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase text-black/60">Cancel</button>
-              <button type="submit" disabled={saving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase text-white disabled:opacity-60">{saving ? 'Saving…' : 'Confirm'}</button>
+              <button type="submit" disabled={saving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase text-white disabled:opacity-60">{saving ? 'Saving…' : 'Confirm'}</button>
             </div>
           </form>
         </div></ModalPortal>
@@ -246,7 +246,7 @@ export default function LooseStonesView() {
       {form && cfg && (
         <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => { if (e.target === e.currentTarget) setForm(null) }}>
           <form onSubmit={save} className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4"><h3 className="text-sm font-black uppercase tracking-wider text-white">{form.id ? `Edit ${form.stoneCode}` : 'Add Loose Stone / Lot'}</h3><button type="button" onClick={() => setForm(null)} className="text-white"><X className="w-4 h-4" /></button></div>
+            <div className="flex items-center justify-between mb-modal-head px-5 py-4"><h3 className="text-sm font-black uppercase tracking-wider text-white">{form.id ? `Edit ${form.stoneCode}` : 'Add Loose Stone / Lot'}</h3><button type="button" onClick={() => setForm(null)} className="text-white"><X className="w-4 h-4" /></button></div>
             <div className="grid flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
               {modalError && <p className="sm:col-span-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</p>}
               <div><label className={lbl}>Stone / lot code *</label><input required disabled={Boolean(form.id)} className={field} value={form.stoneCode} onChange={(e) => setForm({ ...form, stoneCode: e.target.value })} /></div>
@@ -279,7 +279,7 @@ export default function LooseStonesView() {
             </div>
             <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
               <button type="button" onClick={() => setForm(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase text-black/60">Cancel</button>
-              <button type="submit" disabled={saving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase text-white disabled:opacity-60">{saving ? 'Saving…' : 'Save'}</button>
+              <button type="submit" disabled={saving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase text-white disabled:opacity-60">{saving ? 'Saving…' : 'Save'}</button>
             </div>
           </form>
         </div></ModalPortal>

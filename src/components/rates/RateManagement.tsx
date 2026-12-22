@@ -20,7 +20,7 @@ const specText = (r: MaterialRate) => {
   return cfg.specs.filter((s) => r.specs[s.key]).map((s) => `${s.label} ${r.specs[s.key]}`).join(' · ')
 }
 const caratText = (r: MaterialRate) => (r.caratMin === null && r.caratMax === null ? 'Any size' : `${r.caratMin ?? 0} – ${r.caratMax ?? '∞'} ct`)
-const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#111111]'
+const field = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
 const lbl = 'mb-1.5 block text-[10px] font-black uppercase tracking-wider text-[#000000]/70'
 
 type FormState = {
@@ -116,7 +116,7 @@ export function PriceListView({ category, rates, onChange, isAdmin }: {
           ['Name', 'Variety', 'Origin', 'Grades', 'Carat range', 'Unit', 'Price', 'Effective from', 'Supplier', 'Status'],
           ...visible.map((r) => [r.name, r.variety, originLabel(category, r.originType), specText(r), caratText(r), UNIT_LABELS[r.pricingUnit], r.price, csvDate(r.effectiveFrom, true), r.supplier, isScheduled(r) ? 'Scheduled' : r.status]),
         ])} className="rounded-xl border-2 border-[var(--accent)] px-4 py-2 text-xs font-black uppercase tracking-wider text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white cursor-pointer">Export CSV</button>
-        {isAdmin && <button type="button" onClick={openNew} className="flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-black cursor-pointer"><Plus className="w-4 h-4" /> Add {CATEGORY_LABELS[category].replace(/s$/, '')} Rate</button>}
+        {isAdmin && <button type="button" onClick={openNew} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] cursor-pointer"><Plus className="w-4 h-4" /> Add {CATEGORY_LABELS[category].replace(/s$/, '')} Rate</button>}
       </div>
 
       <FilterCard
@@ -193,9 +193,9 @@ export function PriceListView({ category, rates, onChange, isAdmin }: {
       {form && (
         <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) setForm(null) }}>
           <form onSubmit={save} className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#1C1C1C] px-5 py-4">
-              <h3 className="text-sm font-black uppercase tracking-wider text-white">{CATEGORY_LABELS[category]} Rate</h3>
-              <button type="button" onClick={() => setForm(null)} className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            <div className="flex items-center justify-between mb-modal-head px-5 py-4">
+              <h3 className="text-sm font-black uppercase tracking-wider text-black">{CATEGORY_LABELS[category]} Rate</h3>
+              <button type="button" onClick={() => setForm(null)} className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/5 text-black cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div className="grid flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
               {error && <p className="sm:col-span-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}
@@ -230,7 +230,7 @@ export function PriceListView({ category, rates, onChange, isAdmin }: {
             </div>
             <div className="flex justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
               <button type="button" onClick={() => setForm(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black/60 hover:bg-black/5 cursor-pointer">Cancel</button>
-              <button type="submit" disabled={saving} className="rounded-xl bg-[#111111] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Rate'}</button>
+              <button type="submit" disabled={saving} className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Rate'}</button>
             </div>
           </form>
         </div></ModalPortal>
