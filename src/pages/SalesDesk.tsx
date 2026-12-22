@@ -12,7 +12,7 @@ import { useMetalRateStore } from '../store/metalRateStore'
 import { ModalPortal } from '../components/ModalPortal'
 import { cashLimitCheck, useAdminAuthStore, useSettingsStore } from '../store/store'
 import { sheetPdfFile } from '../lib/sheetPdf'
-import { printDeskReceipt, storeDeskDoc, type DeskReceipt } from '../lib/deskReceipt'
+import { deskRows, printDeskReceipt, storeDeskDoc, type DeskReceipt } from '../lib/deskReceipt'
 import { useNavigate } from 'react-router-dom'
 import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
 import { PaymentModePicker } from '../components/PaymentModePicker'
@@ -159,11 +159,18 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
 
   const quotationDoc = (qt: Quotation): DeskReceipt => ({
     title: 'Quotation', number: qt.quotationNumber, date: fmtDate(qt.createdAt, true), customerName: qt.customerName, phone: qt.phone,
-    rows: [...qt.items.map((raw): [string, string] => {
+    items: qt.items.map((raw) => {
       const it = normalizeStructuredOrderItem(raw)
       const j = it.jewellery
-      return [`${it.name} × ${it.quantity}`, `${formatCurrency(it.line_total)}${j && j.net_weight ? ` (${formatWeight(j.net_weight)}${j.rate_per_gram ? ` @ ${formatCurrency(j.rate_per_gram)}/g` : ''})` : ''}`]
-    }), ['Valid until', fmtDate(qt.validUntil)]],
+      return {
+        name: it.name,
+        detail: j ? [metalLabel(j.metal_type, j.purity, j.metal_name), j.net_weight ? `Net ${formatWeight(j.net_weight)}` : '', j.gross_weight ? `Gross ${formatWeight(j.gross_weight)}` : '', j.huid ? `HUID ${j.huid}` : ''].filter(Boolean).join(' · ') : undefined,
+        qty: it.quantity,
+        rate: j?.rate_per_gram ? `${formatCurrency(j.rate_per_gram)}/g` : formatCurrency(it.base_price),
+        amount: formatCurrency(it.line_total),
+      }
+    }),
+    rows: [['Valid until', fmtDate(qt.validUntil)]],
     totals: [['Subtotal', formatCurrency(qt.subtotal)],
       ...(qt.discount > 0 ? [['Discount', `− ${formatCurrency(qt.discount)}`] as [string, string]] : []),
       ...gstRows(qt.gst, qt.subtotal - qt.discount),
@@ -201,7 +208,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
   )
   const slipText = (d: DeskReceipt) => [
     `🧾 *${d.title} — ${shopName()}*`, '', `Dear ${d.customerName || 'Customer'},`, '', `*No:* ${d.number}`, `*Date:* ${d.date}`,
-    ...d.rows.filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`),
+    ...deskRows(d).filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`),
     ...(d.totals?.length ? ['', ...d.totals.map(([k, v]) => `*${k}:* ${v}`)] : []),
     '', 'Thank you!',
   ].join('\n')
@@ -1112,7 +1119,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
           onWhatsApp={d.phone ? () => (drawer.send ? drawer.send() : sendWhatsApp(d.phone || '', slipText(d))) : null}
           stats={stats}
         >
-          <DrawerTable rows={[...d.rows, ...(d.totals || []).slice(0, -3)]} />
+          <DrawerTable rows={[...deskRows(d), ...(d.totals || []).slice(0, -3)]} />
           {d.footer && <p className="mt-3 text-[11px] font-semibold text-[#000000]/60">{d.footer}</p>}
         </DetailDrawer>
       )

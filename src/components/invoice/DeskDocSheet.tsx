@@ -10,7 +10,35 @@ export const DeskDocSheet: React.FC<{ doc: DeskReceipt }> = ({ doc }) => (
     <SheetHeader title={doc.title} number={doc.number} meta={[['Date', doc.date]]} />
     <BilledTo name={doc.customerName || 'Walk-in Customer'} phone={doc.phone ? formatPhoneDisplay(doc.phone) : ''} />
 
-    <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 4 }}>
+    {doc.items && doc.items.length > 0 && (
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 4, marginBottom: 12 }}>
+        <thead>
+          <tr>
+            <th style={{ ...TH, textAlign: 'left', width: 28 }}>#</th>
+            <th style={{ ...TH, textAlign: 'left' }}>Item Description</th>
+            <th style={{ ...TH, textAlign: 'center', width: 50 }}>Qty</th>
+            <th style={{ ...TH, textAlign: 'right', width: 110 }}>Rate (₹)</th>
+            <th style={{ ...TH, textAlign: 'right', width: 120 }}>Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {doc.items.map((it, i) => (
+            <tr key={i}>
+              <td style={{ ...TD, color: '#6b7280' }}>{i + 1}</td>
+              <td style={TD}>
+                <div style={{ fontWeight: 700 }}>{it.name}</div>
+                {it.detail && <div style={{ fontSize: 10, color: '#6b7280', marginTop: 2 }}>{it.detail}</div>}
+              </td>
+              <td style={{ ...TD, textAlign: 'center' }}>{it.qty}</td>
+              <td style={{ ...TD, textAlign: 'right', fontFamily: MONO }}>{it.rate || '—'}</td>
+              <td style={{ ...TD, textAlign: 'right', fontFamily: MONO, fontWeight: 700 }}>{it.amount}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+
+    {doc.rows.length > 0 && <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 4 }}>
       <thead>
         <tr>
           <th style={{ ...TH, textAlign: 'left' }}>Details</th>
@@ -25,7 +53,7 @@ export const DeskDocSheet: React.FC<{ doc: DeskReceipt }> = ({ doc }) => (
           </tr>
         ))}
       </tbody>
-    </table>
+    </table>}
 
     {doc.totals && doc.totals.length > 0 && (
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12, paddingTop: 16, borderTop: '1px solid #e5e7eb' }}>

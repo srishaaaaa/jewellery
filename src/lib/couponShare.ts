@@ -70,69 +70,191 @@ export const buildCouponWhatsAppMessage = (c: ShareableCoupon, customerName: str
   ].filter((line, i, all) => line !== '' || (i > 0 && all[i - 1] !== '')).join('\n').trim()
 }
 
-/** One-page coupon PDF (A6 landscape, card size). */
+/** Coupon palette: black card, three golds (as the shop theme). */
+const GOLD = '#D4AF37'
+const GOLD_DEEP = '#A88426'
+const GOLD_PALE = '#F3E5AB'
+const INK = '#0B0B0B'
+/** A faceted brilliant-cut diamond in gold line art, centred on (cx, cy), w wide. */
+function drawDiamond(doc: jsPDF, cx: number, cy: number, w: number) {
+  const k = w / 22
+  const P = (x: number, y: number): [number, number] => [cx + x * k, cy + y * k]
+  const tl = P(-6, -8), tr = P(6, -8), gl = P(-11, -3), gr = P(11, -3), cu = P(0, 11)
+  const g1 = P(-4, -3), g2 = P(4, -3), t = P(0, -8)
+  doc.setDrawColor(GOLD)
+  doc.setLineWidth(0.45 * k)
+  const seg = (a: [number, number], b: [number, number]) => doc.line(a[0], a[1], b[0], b[1])
+  // outline
+  seg(tl, tr); seg(tr, gr); seg(gr, cu); seg(cu, gl); seg(gl, tl)
+  // girdle and facets
+  doc.setLineWidth(0.3 * k)
+  seg(gl, gr)
+  seg(tl, g1); seg(t, g1); seg(t, g2); seg(tr, g2)
+  seg(g1, cu); seg(g2, cu); seg(gl, P(-5.5, -3)); seg(P(-5.5, -3), cu); seg(P(5.5, -3), cu)
+}
+
+/** A small four-point sparkle. */
+function drawSparkle(doc: jsPDF, x: number, y: number, r: number, color = GOLD_PALE) {
+  doc.setFillColor(color)
+  doc.lines([[r * 0.25, r * 0.75], [r * 0.75, r * 0.25], [-r * 0.75, r * 0.25], [-r * 0.25, r * 0.75], [-r * 0.25, -r * 0.75], [-r * 0.75, -r * 0.25], [r * 0.75, -r * 0.25]], x, y - r, [1, 1], 'F', true)
+}
+
+/** The PDF fonts have no rupee glyph. */
+const pdfSafe = (t: string) => t.replace(/₹\s?/g, 'Rs. ')
+
+/**
+ * One-page premium coupon PDF (A6 landscape): a black ticket with gold borders and corner
+ * ornaments, the offer on the left and a perforated tear-off stub with the code on the right.
+ */
 export function createCouponPdf(c: ShareableCoupon, customerName = '', onlyForCustomer = false): File {
   const shop = shopInfo()
   const doc = new jsPDF({ unit: 'mm', format: 'a6', orientation: 'landscape' })
   const W = 148
   const H = 105
-  doc.setFillColor('#FFFFFF')
+  const STUB = 104
+
+  // Card
+  doc.setFillColor(INK)
   doc.rect(0, 0, W, H, 'F')
-  doc.setDrawColor(shop.accent)
-  doc.setLineWidth(0.8)
-  doc.roundedRect(5, 5, W - 10, H - 10, 4, 4)
-  doc.setLineDashPattern([1.5, 1.5], 0)
+  // Faint diamond lattice across the card (a dark gold, so it reads as texture)
+  doc.setDrawColor('#1C180F')
+  doc.setLineWidth(0.25)
+  for (let x = -H; x < W; x += 7) { doc.line(x, 0, x + H, H); doc.line(x + H, 0, x, H) }
+  // Gold sheen panel behind the offer
+  doc.setFillColor('#141109')
+  doc.roundedRect(10, 31, 90, 38, 3, 3, 'F')
+
+  // Double gold frame
+  doc.setDrawColor(GOLD)
+  doc.setLineWidth(0.9)
+  doc.roundedRect(4, 4, W - 8, H - 8, 3, 3)
+  doc.setDrawColor(GOLD_DEEP)
+  doc.setLineWidth(0.25)
+  doc.roundedRect(6.5, 6.5, W - 13, H - 13, 2, 2)
+  // Corner ornaments
+  doc.setDrawColor(GOLD)
+  doc.setLineWidth(0.6)
+  for (const [x, y, dx, dy] of [[9, 9, 1, 1], [W - 9, 9, -1, 1], [9, H - 9, 1, -1], [W - 9, H - 9, -1, -1]] as const) {
+    doc.line(x, y, x + 7 * dx, y); doc.line(x, y, x, y + 7 * dy)
+    doc.setFillColor(GOLD)
+    doc.circle(x + 2.2 * dx, y + 2.2 * dy, 0.6, 'F')
+  }
+
+  // Perforation and ticket notches
+  doc.setDrawColor(GOLD_DEEP)
   doc.setLineWidth(0.3)
-  doc.roundedRect(8, 8, W - 16, H - 16, 3, 3)
+  doc.setLineDashPattern([1.2, 1.2], 0)
+  doc.line(STUB, 10, STUB, H - 10)
   doc.setLineDashPattern([], 0)
+  doc.setFillColor('#FFFFFF')
+  doc.circle(STUB, 0, 5, 'F')
+  doc.circle(STUB, H, 5, 'F')
 
-  let y = 18
+  // Header: logo, shop name, label
   const logo = getActiveLogo()
+  let nameX = 14
   if (logo) {
-    try { doc.addImage(logo.base64, logo.format, 14, 12, 14, 14) } catch { /* text only */ }
+    try {
+      doc.setDrawColor(GOLD); doc.setLineWidth(0.5)
+      doc.roundedRect(13, 12.5, 13, 13, 2, 2)
+      doc.addImage(logo.base64, logo.format, 13.6, 13.1, 11.8, 11.8)
+      nameX = 30
+    } catch { /* text only */ }
   }
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
-  doc.setTextColor('#111111')
-  doc.text(shop.name, W / 2, y, { align: 'center' })
-  y += 6
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8)
-  doc.setTextColor('#555555')
-  doc.text('GIFT COUPON', W / 2, y, { align: 'center' })
-
-  y += 15
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(28)
-  doc.setTextColor(shop.accent)
-  doc.text(`${c.percentage}% OFF`, W / 2, y, { align: 'center' })
-
-  y += 10
-  doc.setFillColor('#111111')
-  const codeW = Math.max(50, doc.getTextWidth(c.code) * 0.5 + 24)
-  doc.roundedRect(W / 2 - codeW / 2, y - 6, codeW, 10, 2, 2, 'F')
-  doc.setFont('courier', 'bold')
+  doc.setFont('times', 'bold')
   doc.setFontSize(14)
-  doc.setTextColor('#FFFFFF')
-  doc.text(c.code, W / 2, y + 1, { align: 'center' })
+  doc.setTextColor(GOLD_PALE)
+  doc.text(shop.name.toUpperCase(), nameX, 19, { charSpace: 0.6 })
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(6.2)
+  doc.setTextColor(GOLD)
+  doc.text('JEWELLERY PRIVILEGE COUPON', nameX, 24, { charSpace: 0.45 })
 
-  y += 11
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(7.5)
-  doc.setTextColor('#333333')
+  // Offer
+  const pct = `${c.percentage}%`
+  doc.setFont('times', 'bold')
+  doc.setFontSize(54)
+  doc.setTextColor(GOLD)
+  doc.text(pct, 14, 60)
+  const pctW = doc.getTextWidth(pct)
+  doc.setFontSize(20)
+  doc.setTextColor(GOLD_PALE)
+  doc.text('OFF', 16 + pctW, 60)
+  doc.setFont('times', 'italic')
+  doc.setFontSize(9)
+  doc.setTextColor('#CFC6B0')
+  doc.text('on your next gold, diamond or silver jewellery', 14, 66.5)
+
+  // Jewellery motif: a gold diamond with sparkles on the offer panel
+  drawDiamond(doc, 86, 47, 20)
+  drawSparkle(doc, 76, 36.5, 1.8)
+  drawSparkle(doc, 97, 38, 1.3, GOLD)
+  drawSparkle(doc, 95.5, 60, 1.1)
+
+  // Divider with a diamond
+  doc.setDrawColor(GOLD_DEEP)
+  doc.setLineWidth(0.3)
+  doc.line(14, 71, 52, 71); doc.line(60, 71, 96, 71)
+  doc.setFillColor(GOLD)
+  doc.lines([[2, -2], [2, 2], [-2, 2], [-2, -2]], 54, 71, [1, 1], 'F', true)
+
+  let y = 77
   if (customerName.trim()) {
+    doc.setFont('times', 'bolditalic')
+    doc.setFontSize(10)
+    doc.setTextColor(GOLD_PALE)
+    doc.text(`Specially for ${customerName.trim()}`, 14, y)
+    y += 5
+  }
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(6.4)
+  doc.setTextColor('#BDB39C')
+  const terms = couponTerms(c, onlyForCustomer).filter((t) => !/^Valid till/.test(t)).map(pdfSafe)
+  for (const t of terms) { doc.text(`•  ${t}`, 14, y, { maxWidth: 84 }); y += 3.6 }
+  doc.setFontSize(5.8)
+  doc.setTextColor('#8C836F')
+  doc.text(pdfSafe([shop.address, shop.phone].filter(Boolean).join('   ·   ')).slice(0, 95), 14, H - 11)
+
+  // Stub: code, validity, minimum
+  const cx = (STUB + W - 4) / 2
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(5.8)
+  doc.setTextColor(GOLD)
+  doc.text('COUPON CODE', cx, 24, { align: 'center' })
+  doc.setFont('courier', 'bold')
+  let size = 13
+  doc.setFontSize(size)
+  while (doc.getTextWidth(c.code) > 30 && size > 8) { size -= 0.5; doc.setFontSize(size) }
+  doc.setFillColor(GOLD)
+  doc.roundedRect(cx - 17, 28, 34, 11, 1.5, 1.5, 'F')
+  doc.setDrawColor(GOLD_PALE); doc.setLineWidth(0.3)
+  doc.roundedRect(cx - 16, 29, 32, 9, 1, 1)
+  doc.setTextColor(INK)
+  doc.text(c.code, cx, 35.4, { align: 'center' })
+
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(5.8)
+  doc.setTextColor(GOLD)
+  doc.text('VALID TILL', cx, 52, { align: 'center' })
+  doc.setFont('times', 'bold')
+  doc.setFontSize(11)
+  doc.setTextColor(GOLD_PALE)
+  doc.text(c.expiry_date ? expiryText(c) : 'No expiry', cx, 58, { align: 'center' })
+  if (c.min_order_value > 0) {
     doc.setFont('helvetica', 'bold')
-    doc.text(`For ${customerName.trim()}`, W / 2, y, { align: 'center' })
-    doc.setFont('helvetica', 'normal')
-    y += 4.5
+    doc.setFontSize(5.8)
+    doc.setTextColor(GOLD)
+    doc.text('MIN. PURCHASE', cx, 70, { align: 'center' })
+    doc.setFont('times', 'bold')
+    doc.setFontSize(11)
+    doc.setTextColor(GOLD_PALE)
+    doc.text(pdfSafe(formatCurrency(c.min_order_value)), cx, 76, { align: 'center' })
   }
-  for (const t of couponTerms(c, onlyForCustomer)) {
-    doc.text(t, W / 2, y, { align: 'center' })
-    y += 4
-  }
+  drawDiamond(doc, cx, 86, 8)
+  doc.setFont('times', 'italic')
   doc.setFontSize(7)
-  doc.setTextColor('#666666')
-  doc.text([shop.address, shop.phone].filter(Boolean).join('  ·  ').slice(0, 110), W / 2, H - 12, { align: 'center' })
+  doc.setTextColor('#8C836F')
+  doc.text('Gold · Diamond · Silver', cx, H - 11.5, { align: 'center' })
 
   const blob = doc.output('blob')
   return new File([blob], `Coupon-${c.code}.pdf`, { type: 'application/pdf' })

@@ -3727,17 +3727,17 @@ export default function Dashboard() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {([
-                  ['Total Coupons', coupons.length, 'Configured promotional codes', <Tag key="t" className="w-3.5 h-3.5 text-[#000000]/60" />, 'bg-black/5', 'text-[#000000]'],
-                  ['Active Coupons', coupons.filter(c => c.is_active).length, 'Live & ready at POS checkout', <CheckCircle2 key="c" className="w-3.5 h-3.5 text-[#059669]" />, 'bg-[#059669]/10', 'text-[#059669]'],
-                  ['Total Redemptions', coupons.reduce((acc, c) => acc + (c.usage_count || 0), 0), 'Total customer discount usages', <Percent key="p" className="w-3.5 h-3.5 text-white" />, 'bg-[var(--accent)]', 'text-[#000000]'],
+                  ['Total Coupons', coupons.length, 'Configured promotional codes', <Tag key="t" className="w-4 h-4 text-[#000000]/60" />, 'bg-black/5', 'text-[#000000]'],
+                  ['Active Coupons', coupons.filter(c => c.is_active).length, 'Live & ready at POS checkout', <CheckCircle2 key="c" className="w-4 h-4 text-[#059669]" />, 'bg-[#059669]/10', 'text-[#059669]'],
+                  ['Total Redemptions', coupons.reduce((acc, c) => acc + (c.usage_count || 0), 0), 'Total customer discount usages', <Percent key="p" className="w-4 h-4 text-[#A88426]" />, 'bg-[#FBF3DE]', 'text-[#A88426]'],
                 ] as const).map(([label, value, hint, icon, iconBg, valueColor]) => (
-                  <div key={label} className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
-                      <span className={`w-7 h-7 rounded-full ${iconBg} flex items-center justify-center shrink-0`}>{icon}</span>
+                  <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-xs flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-black/55">{label}</p>
+                      <p className={`mt-1 text-2xl font-black ${valueColor}`}>{value}</p>
+                      <p className="mt-0.5 text-[10px] text-black/45">{hint}</p>
                     </div>
-                    <p className={`mt-2 text-2xl font-black ${valueColor}`}>{value}</p>
-                    <p className="mt-1 text-[11px] font-medium text-[#000000]/60">{hint}</p>
+                    <span className={`w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center shrink-0`}>{icon}</span>
                   </div>
                 ))}
               </div>
@@ -3752,7 +3752,7 @@ export default function Dashboard() {
               <form onSubmit={saveCoupon} className="bg-white border border-black/10 rounded-xl p-5 shadow-sm space-y-4">
                 <div className="flex items-start justify-between gap-3 pb-4 border-b border-black/5">
                   <div>
-                    <span className="inline-block rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">{editingCouponId !== null ? 'Edit mode' : 'New coupon'}</span>
+                    <span className="inline-block rounded-full bg-[#FBF3DE] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">{editingCouponId !== null ? 'Edit mode' : 'New coupon'}</span>
                     <h3 className="mt-2 text-base font-black text-[#000000] tracking-tight">
                       {editingCouponId !== null ? l('Edit Coupon', 'கூப்பனை திருத்து') : l('Create Coupon', 'புதிய கூப்பன்')}
                     </h3>
@@ -3793,7 +3793,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         onClick={generateCouponCode}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-[var(--accent-dark)] cursor-pointer"
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#A88426] px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-[#8A6A1E] cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-white/60" /> Generate
                       </button>
@@ -3855,7 +3855,7 @@ export default function Dashboard() {
 
                 <button
                   type="submit"
-                  className="w-full py-3 bg-[var(--accent)] hover:bg-[var(--accent-dark)] text-white rounded-lg font-black text-[11px] uppercase tracking-[0.1em] transition-all active:scale-[0.98] shadow-[0_4px_14px_rgba(0,0,0,0.25)] cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#0B0B0B] hover:bg-black text-[#F3E5AB] ring-1 ring-[#D4AF37]/60 rounded-lg font-black text-[11px] uppercase tracking-[0.15em] transition-all active:scale-[0.98] shadow-[0_8px_20px_-8px_rgba(168,132,38,0.6)] cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <Ticket className="w-3.5 h-3.5 text-white/60" />
                   {editingCouponId !== null ? l('Update Coupon', 'கூப்பனை புதுப்பி') : l('Create Coupon', 'கூப்பனை உருவாக்கு')}
@@ -3866,7 +3866,7 @@ export default function Dashboard() {
                 <div className="mb-4 pb-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-base font-black text-[#000000] tracking-tight">
                     {l('All Coupons', 'அனைத்து கூப்பன்கள்')}
-                    <span className="inline-flex min-w-[24px] justify-center rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-black text-white">{coupons.length}</span>
+                    <span className="inline-flex min-w-[24px] justify-center rounded-full bg-[#A88426] px-2 py-0.5 text-[10px] font-black text-white">{coupons.length}</span>
                   </h3>
                   <span className="rounded-full border border-black/10 bg-[#F9FAFB] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#000000]">
                     {l('Admin only', 'அட்மின் மட்டும்')}
@@ -3879,76 +3879,64 @@ export default function Dashboard() {
                     const isExhausted = coupon.usage_limit !== null && coupon.usage_count >= coupon.usage_limit
                     const isEditing = editingCouponId === coupon.id
                     return (
-                      <div
-                        key={coupon.id}
-                        className={`rounded-xl border p-3 shadow-sm transition-all ${
-                          isEditing
-                            ? 'border-[var(--accent)] bg-[#FFF8F3] ring-1 ring-[var(--accent-a15)]'
-                            : 'border-[#F0E2C8] bg-white hover:border-[var(--accent)]'
-                        }`}
-                      >
-                        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                          <div className="min-w-0 space-y-1.5">
+                      <div key={coupon.id}
+                        className={`relative overflow-hidden rounded-xl bg-[#0B0B0B] text-white shadow-md transition-all ring-1 ${isEditing ? 'ring-2 ring-[#D4AF37]' : 'ring-[#A88426]/50 hover:ring-[#D4AF37]'} ${!coupon.is_active || isExpired || isExhausted ? 'opacity-70' : ''}`}>
+                        <div className="pointer-events-none absolute inset-0 opacity-[0.06] bg-[repeating-linear-gradient(45deg,#D4AF37_0_1px,transparent_1px_12px),repeating-linear-gradient(-45deg,#D4AF37_0_1px,transparent_1px_12px)]" />
+                        <div className="relative flex flex-col sm:flex-row">
+                          {/* Offer */}
+                          <div className="flex shrink-0 flex-col items-center justify-center px-5 py-4 sm:w-32 sm:border-r sm:border-dashed sm:border-[#A88426]/60">
+                            <Gem className="mb-1.5 h-4 w-4 text-[#D4AF37]" strokeWidth={1.5} />
+                            <p className="font-serif text-4xl font-bold leading-none text-[#D4AF37]">{coupon.percentage}%</p>
+                            <p className="mt-1 font-serif text-sm font-bold tracking-[0.3em] text-[#F3E5AB]">OFF</p>
+                          </div>
+                          {/* Code and terms */}
+                          <div className="min-w-0 flex-1 px-4 py-3.5 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <p className="break-words text-sm font-black uppercase tracking-[0.14em] text-[#000000]">{coupon.code}</p>
-                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${coupon.is_active ? 'bg-[#FCE7EA] text-[var(--accent)]' : 'bg-[#F8EDD9] text-[#9A6700]'}`}>
+                              <span className="rounded-md bg-gradient-to-b from-[#E9C95A] to-[#A88426] px-2.5 py-1 font-mono text-sm font-black tracking-[0.2em] text-[#0B0B0B]">{coupon.code}</span>
+                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${coupon.is_active ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/10 text-white/60'}`}>
                                 {coupon.is_active ? l('Active', 'செயலில்') : l('Inactive', 'செயலற்ற')}
                               </span>
-                              {isExpired && (
-                                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-red-700">
-                                  Expired
-                                </span>
-                              )}
-                              {!isExpired && isExhausted && (
-                                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-orange-700">
-                                  Limit reached
-                                </span>
-                              )}
+                              {isExpired && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-red-300">Expired</span>}
+                              {!isExpired && isExhausted && <span className="rounded-full bg-orange-400/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-orange-300">Limit reached</span>}
                             </div>
-
-                            <p className="text-xs font-semibold text-[var(--accent)]">
-                              {coupon.percentage}% off
-                              {coupon.min_order_value > 0 && ` • min ₹${coupon.min_order_value}`}
+                            <p className="text-[11px] font-semibold text-[#CFC6B0]">
+                              {coupon.min_order_value > 0 ? `Min. purchase ₹${coupon.min_order_value.toLocaleString('en-IN')}` : 'No minimum'}
+                              {coupon.expiry_date ? ` · Valid till ${new Date(coupon.expiry_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` : ' · No expiry'}
                             </p>
-
-                            <p className="text-[11px] text-[#000000]">
+                            <p className="text-[11px] text-white/55">
                               Used {coupon.usage_count}{coupon.usage_limit ? `/${coupon.usage_limit}` : ''} times
-                              {coupon.expiry_date ? ` • expires ${new Date(coupon.expiry_date).toLocaleDateString('en-IN')}` : ' • no expiry'}
+                              {(coupon.allowed_phones?.length ?? 0) > 0 && <span className="ml-1.5 rounded bg-[#D4AF37]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#E9C95A]">Only for {coupon.allowed_phones!.length} customer{coupon.allowed_phones!.length === 1 ? '' : 's'}</span>}
                             </p>
-                            {(coupon.allowed_phones?.length ?? 0) > 0 && (
-                              <p className="inline-block rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                                Only for {coupon.allowed_phones!.length} customer{coupon.allowed_phones!.length === 1 ? '' : 's'} it was sent to
-                              </p>
-                            )}
                           </div>
-
-                          <div className="flex shrink-0 items-center gap-1.5">
+                          {/* Actions */}
+                          <div className="flex shrink-0 items-center gap-1.5 px-4 pb-3.5 sm:pb-0">
                             <button
                               type="button"
                               onClick={() => setSendingCoupon(coupon)}
                               disabled={!coupon.is_active || isExpired || isExhausted}
                               title={!coupon.is_active || isExpired || isExhausted ? 'Only active coupons can be sent' : 'Send to a customer on WhatsApp'}
-                              className="flex items-center gap-1 rounded-full bg-[#25D366] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1EBE5B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              className="flex h-8 items-center gap-1 rounded-lg bg-[#25D366] px-3 text-[10px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1EBE5B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                             >
                               <MessageCircle size={13} /> {l('Send', 'அனுப்பு')}
                             </button>
                             <button
                               onClick={() => void toggleCoupon(coupon)}
-                              className={`rounded-full px-2.5 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] transition-colors ${
-                                coupon.is_active ? 'bg-[#FCE7EA] text-[var(--accent)] hover:bg-[#F8D7DD]' : 'bg-[#F8EDD9] text-[#9A6700] hover:bg-[#F2E0B9]'
-                              }`}
+                              title={coupon.is_active ? 'Turn off' : 'Turn on'}
+                              className={`h-8 rounded-lg px-2.5 text-[10px] font-black uppercase tracking-[0.14em] transition-colors cursor-pointer ${coupon.is_active ? 'bg-[#D4AF37]/15 text-[#E9C95A] hover:bg-[#D4AF37]/25' : 'bg-white/10 text-white/70 hover:bg-white/20'}`}
                             >
-                              {coupon.is_active ? l('Active', 'செயலில்') : l('Off', 'ஆஃப்')}
+                              {coupon.is_active ? l('On', 'ஆன்') : l('Off', 'ஆஃப்')}
                             </button>
                             <button
                               onClick={() => startEditCoupon(coupon)}
-                              className="rounded-full border border-black/10 bg-white p-2 text-[var(--accent)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-dark)]"
+                              title="Edit"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D4AF37]/50 text-[#E9C95A] transition-colors hover:bg-[#D4AF37]/15 cursor-pointer"
                             >
                               <Edit2 size={14} />
                             </button>
                             <button
                               onClick={() => void deleteCoupon(coupon)}
-                              className="rounded-full border border-[#DC2626]/30 bg-white p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-700"
+                              title="Delete"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-400/40 text-red-300 transition-colors hover:bg-red-500/15 cursor-pointer"
                             >
                               <Trash2 size={14} />
                             </button>

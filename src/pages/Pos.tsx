@@ -3092,45 +3092,65 @@ export default function Pos(props: PosProps = {}) {
       </div>
 
       {oldGoldOpen && (<ModalPortal>
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4">
-          <div className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-white shadow-2xl">
-            <div className="shrink-0 flex items-start justify-between gap-3 mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/55 p-3 sm:p-4" onMouseDown={e => { if (e.target === e.currentTarget) setOldGoldOpen(false) }}>
+          <div className="flex w-full max-w-3xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="shrink-0 flex items-start justify-between gap-3 mb-modal-head px-6 pt-5 pb-4">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[.16em] text-[var(--accent-dark)]">Part-payment</p>
-                <h3 className="text-lg sm:text-xl font-black text-[#000000]">Old Gold Exchange</h3>
-                <p className="mt-0.5 text-[11px] sm:text-xs font-semibold text-[#000000]">Recorded separately and linked to this bill.</p>
+                <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#A88426]">Part-payment</p>
+                <h3 className="text-xl font-black text-[#111111]">Old Gold Exchange</h3>
+                <p className="mt-0.5 text-xs font-semibold text-black/55">Recorded separately and linked to this bill.</p>
               </div>
-              <button type="button" onClick={() => setOldGoldOpen(false)} className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 shrink-0"><X size={20} /></button>
+              <button type="button" onClick={() => setOldGoldOpen(false)} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-white hover:bg-black/5 cursor-pointer"><X size={18} /></button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4 grid grid-cols-2 gap-3">
-              <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Description</span><input value={oldGoldForm.description} onChange={e => setOldGoldForm(f => ({ ...f, description: e.target.value }))} placeholder="e.g. Old chain, 2 bangles" className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" /></label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Metal</span>
-                <select value={oldGoldForm.metalType} onChange={e => setOldGoldForm(f => ({ ...f, metalType: e.target.value }))} className="h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold outline-none focus:border-[var(--accent)]">
-                  <option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option>
-                </select>
-              </label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Stated purity</span>
-                {oldGoldForm.metalType === 'gold' ? (
-                  <select value={oldGoldForm.purity} onChange={e => setOldGoldForm(f => ({ ...f, purity: e.target.value }))} className="h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold outline-none focus:border-[var(--accent)]">
-                    {GOLD_PURITIES.map(pu => <option key={pu} value={pu}>{pu}</option>)}
-                  </select>
-                ) : <div className="h-[42px] rounded-xl border bg-gray-50 px-3 flex items-center text-sm text-gray-500">Standard</div>}
-              </label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Tested purity (%)</span><input type="number" min="0" max="100" step="0.01" value={oldGoldForm.testedPurity} onChange={e => setOldGoldForm(f => ({ ...f, testedPurity: e.target.value }))} placeholder="e.g. 91.6" className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" /></label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Gross wt (g) *</span><input type="number" min="0" step="0.001" value={oldGoldForm.grossWeight} onChange={e => setOldGoldForm(f => ({ ...f, grossWeight: e.target.value }))} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" /></label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Stone wt (g)</span><input type="number" min="0" step="0.001" value={oldGoldForm.stoneWeight} onChange={e => setOldGoldForm(f => ({ ...f, stoneWeight: e.target.value }))} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" /></label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Net wt (g)</span><div className="rounded-xl bg-gray-50 border px-3 py-2.5 text-sm font-bold">{oldGoldNet.toFixed(3)}</div></label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Melting / wastage (%)</span><input type="number" min="0" max="100" step="0.01" value={oldGoldForm.meltingDeduction} onChange={e => setOldGoldForm(f => ({ ...f, meltingDeduction: e.target.value }))} placeholder="0" className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" /></label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Exchange rate (₹/g)</span><input type="number" min="0" step="0.01" value={oldGoldForm.exchangeRate} onChange={e => setOldGoldForm(f => ({ ...f, exchangeRate: e.target.value }))} placeholder={suggestedOldGoldRate ? String(suggestedOldGoldRate) : 'Rate'} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" /></label>
-              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Other deduction (₹)</span><input type="number" min="0" step="0.01" value={oldGoldForm.otherDeduction} onChange={e => setOldGoldForm(f => ({ ...f, otherDeduction: e.target.value }))} placeholder="0" className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" /></label>
-              <div className="col-span-2 rounded-2xl bg-[var(--accent-a10)] p-3 text-[12px] font-bold text-[#000000] space-y-0.5">
-                <div className="flex justify-between"><span>Weight after melting loss</span><span>{oldGoldPreview.effectiveWeight.toFixed(3)} g</span></div>
-                <div className="flex justify-between"><span>@ {formatCurrency(oldGoldRate)}/g{oldGoldForm.exchangeRate.trim() === '' && suggestedOldGoldRate ? ' (today\'s rate)' : ''}</span><span>{formatCurrency(oldGoldPreview.grossValue)}</span></div>
-                <div className="flex justify-between text-[14px] font-black text-[#000000] pt-1 border-t border-[var(--accent-a30)]"><span>Exchange value</span><span>{formatCurrency(oldGoldPreview.value)}</span></div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_240px]">
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <label className="block col-span-2 sm:col-span-3"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Description</span><input value={oldGoldForm.description} onChange={e => setOldGoldForm(f => ({ ...f, description: e.target.value }))} placeholder="e.g. Old chain, 2 bangles" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
+                  <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Metal</span>
+                    <select value={oldGoldForm.metalType} onChange={e => setOldGoldForm(f => ({ ...f, metalType: e.target.value }))} className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal cursor-pointer">
+                      <option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option>
+                    </select>
+                  </label>
+                  <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Stated purity</span>
+                    {oldGoldForm.metalType === 'gold' ? (
+                      <select value={oldGoldForm.purity} onChange={e => setOldGoldForm(f => ({ ...f, purity: e.target.value }))} className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal cursor-pointer">
+                        {GOLD_PURITIES.map(pu => <option key={pu} value={pu}>{pu}</option>)}
+                      </select>
+                    ) : <div className="flex h-10 items-center rounded-lg border border-black/10 bg-black/[0.03] px-3 text-sm text-black/50">Standard</div>}
+                  </label>
+                  <label className="block col-span-2 sm:col-span-1"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Tested purity %</span><input type="number" min="0" max="100" step="0.01" value={oldGoldForm.testedPurity} onChange={e => setOldGoldForm(f => ({ ...f, testedPurity: e.target.value }))} placeholder="e.g. 91.6" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
+                </div>
+                <div>
+                  <p className="mb-2 text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">Weight</p>
+                  <div className="grid grid-cols-3 gap-3">
+                    <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Gross (g) *</span><input type="number" min="0" step="0.001" value={oldGoldForm.grossWeight} onChange={e => setOldGoldForm(f => ({ ...f, grossWeight: e.target.value }))} placeholder="0.000" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
+                    <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Stone (g)</span><input type="number" min="0" step="0.001" value={oldGoldForm.stoneWeight} onChange={e => setOldGoldForm(f => ({ ...f, stoneWeight: e.target.value }))} placeholder="0.000" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
+                    <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Net (g)</span><div className="flex h-10 items-center rounded-lg border border-[#A88426]/30 bg-[#FBF3DE]/60 px-3 text-sm font-black">{oldGoldNet.toFixed(3)}</div></label>
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">Value</p>
+                  <div className="grid grid-cols-3 gap-3">
+                    <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Melting %</span><input type="number" min="0" max="100" step="0.01" value={oldGoldForm.meltingDeduction} onChange={e => setOldGoldForm(f => ({ ...f, meltingDeduction: e.target.value }))} placeholder="0" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
+                    <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Rate ₹/g</span><input type="number" min="0" step="0.01" value={oldGoldForm.exchangeRate} onChange={e => setOldGoldForm(f => ({ ...f, exchangeRate: e.target.value }))} placeholder={suggestedOldGoldRate ? String(suggestedOldGoldRate) : 'Rate'} className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
+                    <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Deduction ₹</span><input type="number" min="0" step="0.01" value={oldGoldForm.otherDeduction} onChange={e => setOldGoldForm(f => ({ ...f, otherDeduction: e.target.value }))} placeholder="0" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
+                  </div>
+                </div>
+                {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
               </div>
-              {error && <div className="col-span-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
+              {/* Live calculation */}
+              <div className="h-fit rounded-xl bg-[#0B0B0B] p-4 text-white ring-1 ring-[#D4AF37]/50 md:sticky md:top-0">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D4AF37]">Exchange Value</p>
+                <p className="mt-1 text-3xl font-black text-[#F3E5AB]">{formatCurrency(oldGoldPreview.value)}</p>
+                <div className="mt-4 space-y-2 border-t border-white/10 pt-3 text-xs">
+                  <div className="flex justify-between gap-2"><span className="text-white/60">Net weight</span><span className="font-bold">{oldGoldNet.toFixed(3)} g</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-white/60">After melting</span><span className="font-bold">{oldGoldPreview.effectiveWeight.toFixed(3)} g</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-white/60">Rate{oldGoldForm.exchangeRate.trim() === '' && suggestedOldGoldRate ? ' (today)' : ''}</span><span className="font-bold">{formatCurrency(oldGoldRate)}/g</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-white/60">Metal value</span><span className="font-bold">{formatCurrency(oldGoldPreview.grossValue)}</span></div>
+                </div>
+              </div>
             </div>
-            <div className="shrink-0 flex gap-3 border-t border-black/10 bg-white px-4 py-3 sm:px-6"><button type="button" onClick={() => setOldGoldOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" onClick={addOldGold} className="flex-[1.5] rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white">Add to Bill</button></div>
+            <div className="shrink-0 flex gap-3 border-t border-black/10 bg-white px-6 py-3"><button type="button" onClick={() => setOldGoldOpen(false)} className="flex-1 rounded-xl border border-black/10 py-3 text-sm font-black hover:bg-black/5 cursor-pointer">Cancel</button><button type="button" onClick={addOldGold} className="flex-[1.5] rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] py-3 text-sm font-black text-white cursor-pointer">Add to Bill</button></div>
           </div>
         </div>
       </ModalPortal>)}

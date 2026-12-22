@@ -11,10 +11,18 @@ export type DeskReceipt = {
   customerName?: string
   phone?: string
   rows: Array<[string, string]>
+  /** Line items (quotations): shown as an invoice-style item table above the details. */
+  items?: Array<{ name: string; detail?: string; qty: number; rate?: string; amount: string }>
   /** Highlighted closing rows, e.g. [['Balance', '₹1,200']] */
   totals?: Array<[string, string]>
   footer?: string
 }
+
+/** Items (if any) as "name × qty → amount" rows, followed by the slip's own rows. For slips, WhatsApp and the details pop-up. */
+export const deskRows = (r: DeskReceipt): Array<[string, string]> => [
+  ...(r.items || []).map((it): [string, string] => [`${it.name} × ${it.qty}`, it.amount]),
+  ...r.rows,
+]
 
 /** Prints an 80mm thermal slip for advances, repairs, returns etc. (same layout as the advance receipt). */
 const STORE_KEY = 'jewellery_desk_doc'
@@ -59,7 +67,7 @@ ${row(['Date', r.date])}
 ${r.customerName ? row(['Customer', r.customerName]) : ''}
 ${r.phone ? row(['Phone', formatPhoneDisplay(r.phone) || r.phone]) : ''}
 <div class="line"></div>
-${r.rows.map(row).join('')}
+${deskRows(r).map(row).join('')}
 ${r.totals?.length ? `<div class="line"></div>${r.totals.map(([k, v]) => `<div class="r t"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}` : ''}
 <div class="line"></div>
 <div class="foot">${esc(r.footer || 'Thank you!')}</div>
