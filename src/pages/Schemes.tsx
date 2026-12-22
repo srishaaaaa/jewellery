@@ -928,7 +928,7 @@ export default function Schemes() {
       </div>
       <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs whitespace-nowrap">
             <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
               <tr>{['Date', 'Receipt No', 'Scheme / Customer', 'Installment', 'Amount', 'Gold', 'Method', 'Received By', 'Notes', 'Receipt'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr>
             </thead>
@@ -943,10 +943,10 @@ export default function Schemes() {
                   <tr key={p.id} className="hover:bg-emerald-50/30 transition-colors">
                     <td className="px-4 py-3.5 text-xs font-semibold text-[#000000]">{p.paymentDate ? new Date(p.paymentDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
                     <td className="px-4 py-3.5 font-black text-emerald-700">{p.receiptNumber}</td>
-                    <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{s?.schemeNumber || '—'}</p><p className="text-xs text-[#000000]">{s?.customerName || ''} {s?.phone ? `• ${s.phone}` : ''}</p></td>
+                    <td className="px-4 py-3.5 text-xs"><span className="font-bold text-[#000000]">{s?.schemeNumber || '—'}</span>{s?.customerName ? <span className="text-[#000000]"> · {s.customerName}</span> : null}{s?.phone ? <span className="text-[#000000]/60"> • {s.phone}</span> : null}</td>
                     <td className="px-4 py-3.5 text-xs font-bold">{p.installmentNumber}{s ? ` of ${s.totalInstallments}` : ''}</td>
                     <td className="px-4 py-3.5 font-black text-[#000000]">{formatCurrency(p.amountPaid)}</td>
-                    <td className="px-4 py-3.5 text-xs">{p.goldGrams != null && p.goldRate ? <><p className="font-black text-amber-700">{p.goldGrams.toFixed(3)} g</p><p className="text-[#000000]">@ {formatCurrency(p.goldRate)}/g{p.goldPurity ? ` ${p.goldPurity}` : ''}</p></> : '—'}</td>
+                    <td className="px-4 py-3.5 text-xs">{p.goldGrams != null && p.goldRate ? <><span className="font-black text-amber-700">{p.goldGrams.toFixed(3)} g</span><span className="text-[#000000]"> @ {formatCurrency(p.goldRate)}/g{p.goldPurity ? ` ${p.goldPurity}` : ''}</span></> : '—'}</td>
                     <td className="px-4 py-3.5 text-xs">{paymentMethodLabel(p.paymentMethod)}</td>
                     <td className="px-4 py-3.5 text-xs text-[#000000]">{p.createdBy || '—'}</td>
                     <td className="px-4 py-3.5 text-xs text-[#000000] max-w-[200px] truncate" title={p.notes}>{p.notes || '—'}</td>

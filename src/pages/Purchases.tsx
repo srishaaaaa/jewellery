@@ -325,7 +325,8 @@ export default function Purchases() {
       ))}
     </div>}
 
-    <div className="inline-flex self-start items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
+    <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+    <div className="inline-flex self-start xl:self-auto items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
       {([['dashboard', 'Dashboard', LayoutDashboard], ['purchases', 'Purchases', Truck], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => (
         <button key={key} onClick={() => { setTab(key); setSearch(''); setSearchDraft(''); setNotice('') }}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
@@ -333,14 +334,7 @@ export default function Purchases() {
         </button>
       ))}
     </div>
-
-    {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
-    {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
-
-    {tab === 'dashboard' ? (
-      <PurchaseDashboard purchases={purchases} suppliers={suppliers} onOpen={(pu) => void openDetail(pu)} />
-    ) : <>
-    <div className="flex flex-col lg:flex-row lg:items-center justify-end gap-3">
+    {tab !== 'dashboard' && (
       <PeriodBar
         preset={period}
         from={range.from}
@@ -349,8 +343,17 @@ export default function Purchases() {
         onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
         onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
         onExport={exportCsv}
+        alignEnd
       />
+    )}
     </div>
+
+    {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
+    {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
+
+    {tab === 'dashboard' ? (
+      <PurchaseDashboard purchases={purchases} suppliers={suppliers} onOpen={(pu) => void openDetail(pu)} />
+    ) : <>
     {tab === 'purchases' ? (
       <FilterCard
         tabs={[{ id: 'all' as const, label: 'All Purchases' }, { id: 'owed' as const, label: 'Balance Owed' }, { id: 'paid' as const, label: 'Paid' }]}

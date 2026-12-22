@@ -9,7 +9,7 @@ import {
 
 /** Jewellery attributes of a catalogue product, or null for a regular (non-jewellery) item. */
 export const getJewelleryAttributes = (product: Pick<Product,
-  'metalType' | 'purity' | 'grossWeight' | 'stoneWeight' | 'netWeight' | 'makingCharge' | 'makingChargeType'
+  'metalType' | 'metalName' | 'purity' | 'grossWeight' | 'stoneWeight' | 'netWeight' | 'makingCharge' | 'makingChargeType'
   | 'wastage' | 'wastageType' | 'stoneCharge' | 'otherCharge' | 'huid' | 'designNumber' | 'subcategory'
   | 'otherWeight' | 'hallmarkStatus' | 'stoneDetails' | 'serialNo'>,
 ): JewelleryAttributes | null => {
@@ -20,6 +20,7 @@ export const getJewelleryAttributes = (product: Pick<Product,
   const net = Number(product.netWeight) || calculateNetWeight(gross, stone, other)
   return {
     metalType: product.metalType,
+    metalName: product.metalName || '',
     purity: product.purity || '',
     grossWeight: gross,
     stoneWeight: stone,

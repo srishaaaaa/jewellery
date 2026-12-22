@@ -318,7 +318,7 @@ function JewelleryCartDetails({ item, expanded, onToggle, className = '' }: {
         className="w-full text-left px-2.5 py-1 rounded-md bg-[var(--accent-a10)] border border-[var(--accent-a30)] text-[11px] font-bold text-[var(--accent-dark)] break-words flex items-center gap-1.5"
       >
         <span className="min-w-0 flex-1">
-          {metalLabel(j.metal_type, j.purity)} · Net {formatWeight(j.net_weight)}{j.rate_per_gram > 0 ? ` @ ${formatCurrency(j.rate_per_gram)}/g` : ''}{j.huid ? ` · HUID ${j.huid}` : ''}{j.serial_no ? ` · Sr ${j.serial_no}` : ''}
+          {metalLabel(j.metal_type, j.purity, j.metal_name)} · Net {formatWeight(j.net_weight)}{j.rate_per_gram > 0 ? ` @ ${formatCurrency(j.rate_per_gram)}/g` : ''}{j.huid ? ` · HUID ${j.huid}` : ''}{j.serial_no ? ` · Sr ${j.serial_no}` : ''}
         </span>
         <ChevronDown size={12} className={`shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} />
       </button>

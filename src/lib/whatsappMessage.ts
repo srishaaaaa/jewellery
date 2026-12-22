@@ -122,7 +122,7 @@ export const buildProfessionalWhatsAppMessage = (input: BuildWhatsAppMessageInpu
   const formattedNo = formatInvoiceNo(input.invoiceNumber)
   const itemsText = input.items && input.items.length > 0
     ? input.items.map(item => `• ${item.name} (x${item.qty}) - ₹ ${Number(item.lineTotal || 0).toFixed(2)}` +
-        (item.jewellery ? `\n   ${[metalLabel(item.jewellery.metal_type, item.jewellery.purity), item.jewellery.net_weight > 0 ? `Net ${formatWeight(item.jewellery.net_weight)}` : '', item.jewellery.rate_per_gram > 0 ? `@ ₹ ${item.jewellery.rate_per_gram.toFixed(2)}/g` : '', item.jewellery.huid ? `HUID ${item.jewellery.huid}` : ''].filter(Boolean).join(' · ')}` : '') +
+        (item.jewellery ? `\n   ${[metalLabel(item.jewellery.metal_type, item.jewellery.purity, item.jewellery.metal_name), item.jewellery.net_weight > 0 ? `Net ${formatWeight(item.jewellery.net_weight)}` : '', item.jewellery.rate_per_gram > 0 ? `@ ₹ ${item.jewellery.rate_per_gram.toFixed(2)}/g` : '', item.jewellery.huid ? `HUID ${item.jewellery.huid}` : ''].filter(Boolean).join(' · ')}` : '') +
         (item.giftNote ? `\n   🎁 FREE GIFT: ${item.giftNote}${Number(item.giftValue) > 0 ? ` (worth ₹ ${Number(item.giftValue).toFixed(2)})` : ''} - FREE` : '')).join('\n')
     : ''
 

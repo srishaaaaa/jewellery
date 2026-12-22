@@ -120,7 +120,7 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
     for (const o of jewelleryOrders) {
       for (const i of o.items) {
         if (!i.jewellery) continue
-        const key = metalLabel(i.jewellery.metal_type, i.jewellery.purity)
+        const key = metalLabel(i.jewellery.metal_type, i.jewellery.purity, i.jewellery.metal_name)
         metalCounts.set(key, (metalCounts.get(key) || 0) + 1)
         if (i.category) categoryCounts.set(i.category, (categoryCounts.get(i.category) || 0) + 1)
       }
@@ -260,7 +260,7 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                           {o.items.map((i, idx) => (
                             <p key={idx} className="text-[#000000]">
                               <span className="font-bold">{i.name}</span>
-                              {i.jewellery ? <span className="text-[#000000]"> • {metalLabel(i.jewellery.metal_type, i.jewellery.purity)} • {formatWeight(i.jewellery.net_weight)}</span> : null}
+                              {i.jewellery ? <span className="text-[#000000]"> • {metalLabel(i.jewellery.metal_type, i.jewellery.purity, i.jewellery.metal_name)} • {formatWeight(i.jewellery.net_weight)}</span> : null}
                             </p>
                           ))}
                         </td>

@@ -48,6 +48,7 @@ import { currentProductPrice } from '../../lib/jewelleryProduct'
 import { useMetalRateStore } from '../../store/metalRateStore'
 import { isMissingSchemaError } from '../../services/productService'
 import { uploadProductImage } from '../../lib/storage'
+import { useCustomMetals } from '../../lib/customMetals'
 import { auditService } from '../../services/auditService'
 import {
   EMPTY_STONE_DETAILS,
@@ -183,6 +184,9 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
   const isAdminUser = useAdminAuthStore((s) => s.role) === 'admin'
   const [openStoneExtras, setOpenStoneExtras] = useState<Record<number, boolean>>({})
   const [metalType, setMetalType] = useState<MetalType | ''>('')
+  /** Shop-added metal of this item (Rose Gold, White Gold...); saved with metal type "other". */
+  const [metalName, setMetalName] = useState<string>('')
+  const customMetals = useCustomMetals()
   const [purityChoice, setPurityChoice] = useState<string>('22K')
   const [customPurity, setCustomPurity] = useState<string>('')
   const [grossWeight, setGrossWeight] = useState<string>('')
@@ -271,6 +275,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
     setVariantRows([])
     setStatusMessage(null)
     setMetalType('')
+    setMetalName('')
     setPurityChoice('22K')
     setCustomPurity('')
     setGrossWeight('')
@@ -328,6 +333,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
     setSpecialOfferCost(p.specialOfferCost != null ? String(p.specialOfferCost) : '')
     setStatusMessage(null)
     setMetalType(p.metalType || '')
+    setMetalName(p.metalType === 'other' ? (p.metalName || '') : '')
     const storedPurity = (p.purity || '').trim()
     const presetPurities = p.metalType === 'gold' ? (GOLD_PURITIES as readonly string[]) : [STANDARD_PURITY]
     if (!storedPurity) {
@@ -554,6 +560,22 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
     }
   }
 
+  /** Metal Type dropdown: a shop-added metal is "custom:<name>" (saved as metal type "other" + its name). */
+  const metalPickValue = metalType === 'other' && metalName ? `custom:${metalName}` : metalType
+  const pickMetal = (value: string) => {
+    if (value.startsWith('custom:')) {
+      setMetalName(value.slice('custom:'.length))
+      selectMetal('other')
+    } else {
+      setMetalName('')
+      selectMetal(value as MetalType | '')
+    }
+  }
+  /** The metal list, plus this item's own metal if it was since removed from the list. */
+  const metalChoices = metalType === 'other' && metalName && !customMetals.some((m) => m.toLowerCase() === metalName.toLowerCase())
+    ? [...customMetals, metalName]
+    : customMetals
+
   /** Validates jewellery fields; returns an error message or null. */
   const validateJewellery = (): string | null => {
     if (!metalType) return null
@@ -605,12 +627,17 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
     if (!metalType) {
       // Only touch jewellery columns when turning an existing jewellery item back into a regular one,
       // so regular products keep saving even before the jewellery migration is applied.
-      const wasJewellery = Boolean(products.find((prod) => Number(prod.id) === selectedProductId)?.metalType)
-      return wasJewellery ? { ...base, metal_type: null } : base
+      const previous = products.find((prod) => Number(prod.id) === selectedProductId)
+      const wasJewellery = Boolean(previous?.metalType)
+      return wasJewellery ? { ...base, metal_type: null, ...(previous?.metalName ? { metal_name: null } : {}) } : base
     }
+    // metal_name is only sent when it is set or has to be cleared, so items still save before the database update.
+    const hadMetalName = Boolean(products.find((prod) => Number(prod.id) === selectedProductId)?.metalName)
+    const ownMetalName = metalType === 'other' ? metalName.trim() : ''
     return {
       ...base,
       metal_type: metalType,
+      ...(ownMetalName ? { metal_name: ownMetalName } : hadMetalName ? { metal_name: null } : {}),
       purity: effectivePurity || null,
       gross_weight: roundTo(parseFloat(grossWeight) || 0, 3),
       stone_weight: roundTo(parseFloat(stoneWeight) || 0, 3),
@@ -1275,7 +1302,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
                       {p.metalType && (
                         <div className="mt-0.5 text-[10px] font-bold text-[var(--accent-dark)] truncate">
-                          {metalLabel(p.metalType, p.purity)}{p.netWeight ? ` • ${Number(p.netWeight).toFixed(3)} g` : ''}{p.huid ? ` • HUID ${p.huid}` : ''}
+                          {metalLabel(p.metalType, p.purity, p.metalName)}{p.netWeight ? ` • ${Number(p.netWeight).toFixed(3)} g` : ''}{p.huid ? ` • HUID ${p.huid}` : ''}
                         </div>
                       )}
                     </div>
@@ -1409,14 +1436,18 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                   Metal Type
                 </label>
                 <select
-                  value={metalType}
-                  onChange={(e) => selectMetal(e.target.value as MetalType | '')}
+                  value={metalPickValue}
+                  onChange={(e) => pickMetal(e.target.value)}
                   className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
                 >
                   <option value="">Not jewellery (regular item)</option>
-                  {(['gold', 'silver', 'platinum', 'other'] as const).map((m) => (
+                  {(['gold', 'silver', 'platinum'] as const).map((m) => (
                     <option key={m} value={m}>{METAL_LABELS[m]}</option>
                   ))}
+                  {metalChoices.map((m) => (
+                    <option key={`custom:${m}`} value={`custom:${m}`}>{m}</option>
+                  ))}
+                  <option value="other">{METAL_LABELS.other}</option>
                 </select>
               </div>
 
@@ -1435,7 +1466,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     {metalType === 'other' ? (
                       <input
                         type="text"
-                        placeholder="e.g. 925, 80%"
+                        placeholder="e.g. 18K, 950, 925"
                         value={customPurity}
                         onChange={(e) => setCustomPurity(e.target.value)}
                         className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"

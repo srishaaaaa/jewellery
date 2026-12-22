@@ -163,7 +163,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
       if (!p.metalType) continue
       const pieces = Math.max(0, Number(p.stock || 0))
       const key = `${p.metalType}|${p.purity || ''}`
-      const g = groups.get(key) || { label: metalLabel(p.metalType, p.purity), items: 0, pieces: 0, gross: 0, net: 0, value: 0 }
+      const g = groups.get(key) || { label: metalLabel(p.metalType, p.purity, p.metalName), items: 0, pieces: 0, gross: 0, net: 0, value: 0 }
       g.items += 1
       g.pieces += pieces
       g.gross += (p.grossWeight || 0) * pieces

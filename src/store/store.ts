@@ -92,6 +92,8 @@ export interface Product {
   // Jewellery fields. An item with a gold/silver/platinum metal type is priced
   // from the current metal rate at billing time, not from `price`.
   metalType?: MetalType | null
+  /** Name of a shop-added metal when metalType is "other" (Rose Gold, White Gold, Palladium...) */
+  metalName?: string
   purity?: string
   grossWeight?: number
   stoneWeight?: number
@@ -409,6 +411,7 @@ const mapDbProduct = (input: unknown, categoriesById: Record<string, string> = {
     location: readString(p.location) || null,
 
     metalType: normalizeMetalType(p.metal_type),
+    metalName: readString(p.metal_name),
     purity: readString(p.purity),
     grossWeight: toNumber(p.gross_weight, 0),
     stoneWeight: toNumber(p.stone_weight, 0),

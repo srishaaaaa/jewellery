@@ -75,10 +75,14 @@ export const normalizeMakingChargeType = (value: unknown): MakingChargeType => {
 export const normalizeWastageType = (value: unknown): WastageType =>
   String(value ?? '').trim().toLowerCase() === 'grams' ? 'grams' : 'percentage'
 
-/** "Gold 22K", "Silver", "Platinum". */
-export const metalLabel = (metal: MetalType | null | undefined, purity?: string | null) => {
+/** Metals the shop adds itself (Rose Gold, White Gold, Palladium, Diamond...), kept in Store Settings. */
+export const DEFAULT_CUSTOM_METALS = ['Rose Gold', 'White Gold', 'Palladium', 'Diamond']
+
+/** "Gold 22K", "Silver", "Platinum", or the item's own metal name ("Rose Gold 18K") for a shop-added metal. */
+export const metalLabel = (metal: MetalType | null | undefined, purity?: string | null, metalName?: string | null) => {
   if (!metal) return ''
-  const base = METAL_LABELS[metal]
+  const custom = metal === 'other' ? String(metalName || '').trim() : ''
+  const base = custom || METAL_LABELS[metal]
   const p = String(purity || '').trim()
   return p && p !== STANDARD_PURITY ? `${base} ${p}` : base
 }
@@ -223,6 +227,8 @@ export const normalizeItemStatus = (v: unknown): ItemStatus =>
 // ── Item attributes & price calculation ────────────────────────────────────
 export interface JewelleryAttributes {
   metalType: MetalType | null
+  /** Name of a shop-added metal (metal type "other"), e.g. "Rose Gold" */
+  metalName?: string
   purity: string
   grossWeight: number
   stoneWeight: number
@@ -589,6 +595,8 @@ export const calculateJewelleryPrice = (input: PriceInput): PriceBreakdown => {
  */
 export interface JewellerySnapshot {
   metal_type: MetalType
+  /** Name of a shop-added metal (metal type "other"), e.g. "Rose Gold" */
+  metal_name?: string | null
   purity: string
   rate_per_gram: number
   rate_source: 'exact' | 'derived' | 'fixed'
@@ -685,6 +693,7 @@ export const priceJewelleryItem = (
     ok: true,
     snapshot: {
       metal_type: attrs.metalType,
+      ...(attrs.metalType === 'other' && attrs.metalName ? { metal_name: attrs.metalName } : {}),
       purity: attrs.purity || (isRatedMetal(attrs.metalType) && attrs.metalType !== 'gold' ? STANDARD_PURITY : ''),
       rate_per_gram: ratePerGram,
       rate_source: rateSource,

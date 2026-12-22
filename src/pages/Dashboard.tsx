@@ -3667,7 +3667,7 @@ export default function Dashboard() {
                                         <p className="font-bold text-[#000000] break-words">{String(item.name)}</p>
                                         {item.jewellery && (
                                           <p className="text-[10px] font-semibold text-[#000000]/60 break-words">
-                                            {metalLabel(item.jewellery.metal_type, item.jewellery.purity)}
+                                            {metalLabel(item.jewellery.metal_type, item.jewellery.purity, item.jewellery.metal_name)}
                                             {item.jewellery.net_weight > 0 ? ` • Net ${formatWeight(item.jewellery.net_weight)}` : ''}
                                             {item.jewellery.gross_weight > 0 ? ` • Gross ${formatWeight(item.jewellery.gross_weight)}` : ''}
                                             {item.jewellery.huid ? ` • HUID ${item.jewellery.huid}` : ''}

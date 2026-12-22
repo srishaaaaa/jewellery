@@ -133,7 +133,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
     const lines = qt.items.map((raw) => {
       const it = normalizeStructuredOrderItem(raw)
       const j = it.jewellery
-      return `• ${it.name} (x${it.quantity}) - ₹ ${it.line_total.toFixed(2)}${j ? `\n   ${metalLabel(j.metal_type, j.purity)}${j.net_weight ? ` · Net ${formatWeight(j.net_weight)}` : ''}${j.rate_per_gram ? ` @ ₹ ${j.rate_per_gram}/g` : ''}` : ''}`
+      return `• ${it.name} (x${it.quantity}) - ₹ ${it.line_total.toFixed(2)}${j ? `\n   ${metalLabel(j.metal_type, j.purity, j.metal_name)}${j.net_weight ? ` · Net ${formatWeight(j.net_weight)}` : ''}${j.rate_per_gram ? ` @ ₹ ${j.rate_per_gram}/g` : ''}` : ''}`
     }).join('\n')
     sendWhatsApp(qt.phone, `💎 *Quotation — ${shopName()}*\n\nDear ${qt.customerName || 'Customer'},\n\n📌 *Quotation No:* ${qt.quotationNumber}\n📅 *Date:* ${fmtDate(qt.createdAt)}${qt.validUntil ? `\n⏳ *Valid until:* ${fmtDate(qt.validUntil)}` : ''}\n\n${lines}\n\n💰 *Estimated Total:* ₹ ${qt.total.toFixed(2)}\n\nPrices are at today's metal rate and may change with the rate. This is not an invoice.`)
   }
@@ -891,7 +891,7 @@ export default function SalesDesk({ onBillQuotation }: { onBillQuotation?: (quot
                   <div key={idx} className="flex items-center justify-between gap-3 rounded-xl border border-black/10 p-2.5">
                     <div className="min-w-0 text-sm">
                       <p className="font-bold break-words">{it.name}</p>
-                      <p className="text-[11px] text-[#000000]">Sold {it.quantity} • {formatCurrency(it.line_total)}{it.jewellery ? ` • ${metalLabel(it.jewellery.metal_type, it.jewellery.purity)} ${formatWeight(it.jewellery.net_weight)} @ ${formatCurrency(it.jewellery.rate_per_gram)}/g` : ''}{alreadyReturned[idx] ? ` • ${alreadyReturned[idx]} already returned` : ''}</p>
+                      <p className="text-[11px] text-[#000000]">Sold {it.quantity} • {formatCurrency(it.line_total)}{it.jewellery ? ` • ${metalLabel(it.jewellery.metal_type, it.jewellery.purity, it.jewellery.metal_name)} ${formatWeight(it.jewellery.net_weight)} @ ${formatCurrency(it.jewellery.rate_per_gram)}/g` : ''}{alreadyReturned[idx] ? ` • ${alreadyReturned[idx]} already returned` : ''}</p>
                     </div>
                     <input type="number" min="0" max={left} step="1" disabled={left <= 0} className="w-20 rounded-xl border border-black/10 px-2 py-2 text-sm text-right" placeholder="0"
                       value={returnQty[idx] || ''} onChange={(e) => setReturnQty((m) => ({ ...m, [idx]: e.target.value }))} aria-label={`Quantity of ${it.name} to return`} />

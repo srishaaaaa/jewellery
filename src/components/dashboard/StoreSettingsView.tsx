@@ -1,6 +1,7 @@
 import { LoginAccessSettings } from './LoginAccessSettings'
 import { UpiSettingsCard } from './UpiSettingsCard'
 import { CustomerRemindersCard } from './CustomerRemindersCard'
+import { MetalTypesCard } from './MetalTypesCard'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ALERT_KINDS, LEAD_LABELS, type AlertLead } from '../../lib/alertSettings'
 import { Store, Phone, MapPin, Palette, Package, SlidersHorizontal, Lock, RefreshCw, Camera, Trash2, X, Check, AlertCircle, Save, Receipt, ShieldCheck, BellRing, TrendingUp } from 'lucide-react'
@@ -458,6 +459,8 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
                   White backgrounds, layout and components are unchanged — only the accent colour follows this setting.
                 </p>
               </SectionCard>
+              {/* Shop-added metals for the Metal Type list */}
+              <MetalTypesCard />
               {/* What staff may do at the counter */}
               <SectionCard icon={ShieldCheck} title="Staff Permissions" subtitle="Limits for staff logins (admin is not limited)">
                 <div className="space-y-4">

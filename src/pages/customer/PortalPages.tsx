@@ -408,7 +408,7 @@ export function PortalPurchases() {
                 </div>
                 {j && (
                   <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:grid-cols-4">
-                    <span>Metal: <b>{metalLabel(j.metal_type, j.purity)}</b></span><span>Gross / Net: <b>{j.gross_weight.toFixed(3)} / {j.net_weight.toFixed(3)} g</b></span>
+                    <span>Metal: <b>{metalLabel(j.metal_type, j.purity, j.metal_name)}</b></span><span>Gross / Net: <b>{j.gross_weight.toFixed(3)} / {j.net_weight.toFixed(3)} g</b></span>
                     <span>Rate: <b>{inr(j.rate_per_gram)}/g</b></span><span>Qty: <b>{it.quantity}</b></span>
                     {j.making_amount > 0 && <span>Making: <b>{inr(j.making_amount)}</b></span>}{j.wastage_amount > 0 && <span>Wastage: <b>{inr(j.wastage_amount)}</b></span>}
                     {(j.diamond_value || 0) > 0 && <span>Diamonds: <b>{inr(j.diamond_value || 0)}</b></span>}{(j.pearl_value || 0) > 0 && <span>Pearls: <b>{inr(j.pearl_value || 0)}</b></span>}

@@ -6,7 +6,7 @@ import { PERIODS, filterLabel, type PeriodPreset } from './filterStyles'
  * Period buttons + From / To dates + Export CSV, as on Order History.
  * Picking a period fills the dates; typing a date switches the period to custom.
  */
-export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, exportDisabled, children }: {
+export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, exportDisabled, alignEnd, children }: {
   preset: PeriodPreset
   from: string
   to: string
@@ -15,11 +15,13 @@ export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, 
   onTo: (value: string) => void
   onExport?: () => void
   exportDisabled?: boolean
+  /** Line the pieces up on the right edge when they wrap onto two lines (bar placed opposite page tabs). */
+  alignEnd?: boolean
   /** Extra buttons placed after Export CSV (e.g. New Advance Order). */
   children?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+    <div className={`flex flex-wrap items-center gap-3 w-full lg:w-auto ${alignEnd ? 'justify-end' : ''}`}>
       <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-xl p-1 gap-1 max-w-full">
         <span className="text-[9px] font-bold text-[#000000] uppercase tracking-wider px-2">Period:</span>
         {PERIODS.map(([value, label]) => (
