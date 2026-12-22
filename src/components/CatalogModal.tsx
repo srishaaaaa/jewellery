@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { X, Search, ShoppingBag, Edit2, Trash2, MapPin, Gift, Plus } from 'lucide-react'
+import { X, Search, ShoppingBag, Edit2, Trash2, Gift, RefreshCw } from 'lucide-react'
 import { useProductStore, type Product } from '../store/store'
 import { supabase } from '../lib/supabase'
 import { useSound } from '../context/SoundContext'
@@ -31,6 +31,17 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
   const [editError, setEditError] = useState('')
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([])
   const rates = useMetalRateStore((s) => s.rates)
+  /** Ticked products, added together with "Add N products". */
+  const [picks, setPicks] = useState<string[]>([])
+  const togglePick = (p: Product) => {
+    const id = String(p.id)
+    setPicks(cur => (cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]))
+  }
+  const addPicks = () => {
+    const chosen = picks.map(id => products.find(p => String(p.id) === id)).filter((p): p is Product => Boolean(p))
+    setPicks([])
+    chosen.forEach(p => onAdd(p))
+  }
 
   useEffect(() => {
     if (isOpen) void fetchProducts(true)
@@ -94,6 +105,21 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
     return src
   }, [products, search, activeCategory])
 
+  /** Filtered items grouped under their category, in the category order. */
+  const groups = useMemo(() => {
+    const byCat = new Map<string, Product[]>()
+    for (const p of filtered) {
+      const key = (p.category || '').trim() || 'General'
+      if (!byCat.has(key)) byCat.set(key, [])
+      byCat.get(key)!.push(p)
+    }
+    const order = categories.filter(c => c !== 'All')
+    return Array.from(byCat.entries()).sort(([x], [y]) => {
+      const ix = order.indexOf(x), iy = order.indexOf(y)
+      return (ix < 0 ? 999 : ix) - (iy < 0 ? 999 : iy) || x.localeCompare(y)
+    })
+  }, [filtered, categories])
+
   const startEdit = (p: Product) => {
     setEditingProduct(p)
     // metal: '' = not jewellery, 'other', or 'custom:<name>' for a shop-added metal. Gold / silver / platinum are kept as they are.
@@ -152,7 +178,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
 
   return (
     <ModalPortal><div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-5xl flex min-h-0 flex-col shadow-2xl overflow-hidden border border-black/10 max-h-[calc(100dvh-1rem)] sm:max-h-[85vh]">
+      <div className="bg-white rounded-2xl w-full max-w-xl flex min-h-0 flex-col shadow-2xl overflow-hidden border border-black/10 max-h-[calc(100dvh-1rem)] sm:max-h-[85vh]">
 
         {editingProduct ? (
           <>
@@ -221,118 +247,112 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
           </>
         ) : (
           <>
-            <div className="mb-modal-head flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
-              <h2 className="flex items-center gap-3 text-[18px] font-black text-[#000000]">
-                <span className="mb-icon-tile flex h-10 w-10 items-center justify-center rounded-xl shadow-sm"><Search size={18} /></span>
-                Search Catalog
-                {!loading && !error && <span className="rounded-full border border-[#D4AF37]/40 bg-white px-2.5 py-0.5 text-[11px] font-black text-[#8A6A1E]">{filtered.length}</span>}
-              </h2>
-              <button onClick={onClose} className="p-2 rounded-xl hover:bg-white/80 text-[#000000] cursor-pointer">
-                <X size={20} />
+            {/* Search, refresh, close */}
+            <div className="flex items-center gap-2 border-b border-black/10 p-3">
+              <div className="relative min-w-0 flex-1">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/50" />
+                <input type="text" value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search catalog items..."
+                  autoFocus
+                  className="w-full rounded-lg border border-[#D4AF37] bg-white py-2.5 pl-9 pr-3 text-sm font-medium text-[#000000] placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20" />
+              </div>
+              <button type="button" onClick={() => void fetchProducts(true)} title="Refresh" aria-label="Refresh"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#000000] hover:bg-black/5 cursor-pointer">
+                <RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
+              </button>
+              <button type="button" onClick={onClose} title="Close" aria-label="Close"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#000000] hover:bg-black/5 cursor-pointer">
+                <X size={19} />
               </button>
             </div>
-            <div className="border-b border-black/10 bg-white px-4 py-4 sm:px-6">
-              <div className="grid grid-cols-1 gap-4 rounded-2xl border border-black/10 bg-white p-4 shadow-sm sm:grid-cols-3">
-                <label className="block sm:col-span-2">
-                  <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">Search Product</span>
-                  <div className="relative">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/50" />
-                    <input type="text" value={search}
-                      onChange={e => setSearch(e.target.value)}
-                      placeholder="Name, HUID, SKU, barcode or purity"
-                      autoFocus
-                      className="w-full rounded-xl border border-black/10 bg-white py-2.5 pl-9 pr-3 text-xs font-semibold text-[#000000] focus:border-[#D4AF37] focus:outline-none" />
-                  </div>
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">Category</span>
-                  <select value={activeCategory} onChange={e => setActiveCategory(e.target.value)}
-                    className="w-full cursor-pointer rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-bold text-[#000000] focus:border-[#D4AF37] focus:outline-none">
-                    {categories.map(cat => (
-                      <option key={cat} value={cat}>{cat === 'All' ? 'All Categories' : cat}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+
+            {/* Category */}
+            <div className="border-b border-black/10">
+              <select value={activeCategory} onChange={e => setActiveCategory(e.target.value)} aria-label="Category"
+                className="w-full cursor-pointer bg-white px-5 py-3 text-sm font-bold text-[#000000] focus:outline-none">
+                {categories.map(cat => (
+                  <option key={cat} value={cat}>{cat === 'All' ? 'All categories' : cat}</option>
+                ))}
+              </select>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto bg-white p-3 sm:p-5">
-              {loading ? (
-                <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-[#000000]/70">
+
+            {/* Items, grouped by category */}
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {loading && products.length === 0 ? (
+                <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-[#000000]/70">
                   <span className="h-7 w-7 animate-spin rounded-full border-2 border-black/10 border-t-[#A88426]" />
                   <p className="text-[13px] font-bold">Loading catalog...</p>
                 </div>
               ) : error ? (
-                <div className="flex min-h-48 flex-col items-center justify-center gap-2 px-4 text-center text-red-500">
+                <div className="flex min-h-40 flex-col items-center justify-center gap-2 px-4 text-center text-red-500">
                   <p className="text-[13px] font-bold">Unable to load catalog items.</p>
                   <button type="button" onClick={() => void fetchProducts(true)} className="rounded-lg bg-[#A88426] hover:bg-[#8A6A1E] px-3 py-2 text-[11px] font-black text-white cursor-pointer">Try again</button>
                 </div>
               ) : filtered.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-[#000000]/60 py-12">
-                  <ShoppingBag size={48} className="mb-4 opacity-20" />
-                  <p className="text-[14px] font-bold">No items found</p>
+                <div className="flex flex-col items-center justify-center py-12 text-[#000000]/60">
+                  <ShoppingBag size={40} className="mb-3 opacity-20" />
+                  <p className="text-[13px] font-bold">{search.trim() ? `No items match "${search.trim()}"` : 'No items found'}</p>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {filtered.map(product => {
+              ) : groups.map(([groupName, groupItems]) => (
+                <div key={groupName}>
+                  <div className="sticky top-0 z-10 border-y border-black/[0.06] bg-[#F4F4F2] px-5 py-2 text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">
+                    {groupName}
+                  </div>
+                  {groupItems.map(product => {
                     const livePrice = currentProductPrice(product, rates)
-                    const metal = String(product.metalType || '').toLowerCase()
-                    const tone = metal === 'gold' ? 'border-amber-200 bg-amber-50 text-amber-800' : metal === 'silver' ? 'border-slate-200 bg-slate-50 text-slate-700' : metal ? 'border-sky-200 bg-sky-50 text-sky-800' : 'border-black/10 bg-black/[0.03] text-black/70'
-                    const showLocation = product.location && /^[a-zA-Z0-9\s,\-./]+$/.test(product.location)
+                    const picked = picks.includes(String(product.id))
+                    const detail = product.metalType
+                      ? [metalLabel(product.metalType, product.purity, product.metalName), product.netWeight ? formatWeight(product.netWeight) : '', product.huid ? `HUID ${product.huid}` : ''].filter(Boolean).join(' · ')
+                      : ''
                     return (
-                      <div key={product.id}
-                        className="group flex min-w-0 flex-col rounded-2xl border border-black/10 bg-white p-4 shadow-sm transition-all hover:border-[#D4AF37] hover:shadow-[0_10px_30px_-12px_rgba(168,132,38,0.45)]">
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="truncate rounded-full border border-[#D4AF37]/30 bg-[#FBF3DE] px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">{product.category || 'Item'}</span>
-                          <div className="flex shrink-0 gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
-                            <button type="button" onClick={(e) => { e.stopPropagation(); startEdit(product) }} title="Edit product" aria-label={`Edit ${product.name}`}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg border border-black/10 bg-white text-[#000000] transition-colors hover:border-[#D4AF37] hover:text-[#A88426] cursor-pointer">
-                              <Edit2 size={13} />
-                            </button>
-                            <button type="button" onClick={(e) => { e.stopPropagation(); void handleDelete(product) }} title="Delete product" aria-label={`Delete ${product.name}`}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg border border-black/10 bg-white text-red-500 transition-colors hover:border-red-300 hover:text-red-600 cursor-pointer">
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <button type="button" onClick={() => onAdd(product)} className="mt-2.5 flex min-w-0 flex-1 flex-col items-start justify-start text-left cursor-pointer">
-                          <h4 className="line-clamp-2 text-[14px] font-black leading-snug text-[#000000] transition-colors group-hover:text-[#8A6A1E]">{product.name}</h4>
-                          {showLocation && <p className="mt-0.5 flex items-center gap-1 text-[10px] font-bold text-black/50"><MapPin size={11} /> {product.location}</p>}
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <span className={`rounded-md border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${tone}`}>{product.metalType ? metalLabel(product.metalType, product.purity, product.metalName) : 'Item'}</span>
-                            {product.metalType && product.netWeight ? <span className="text-[11px] font-bold text-black/70">{formatWeight(product.netWeight)}</span> : null}
-                          </div>
-                          {product.metalType && ((product.pieces?.length ?? 0) > 1 || product.huid) ? (
-                            <p className="mt-1 truncate text-[10px] font-semibold text-black/45">{(product.pieces?.length ?? 0) > 1 ? `${product.pieces!.length} numbered pieces` : `HUID ${product.huid}`}</p>
-                          ) : null}
-                        </button>
-
-                        <div className="mt-3 flex items-end justify-between gap-2 border-t border-black/[0.07] pt-3">
-                          <div className="min-w-0">
+                      <div key={product.id} className={`flex items-center border-b border-black/[0.06] transition-colors ${picked ? 'bg-[#FBF3DE]' : 'hover:bg-black/[0.02]'}`}>
+                        <button type="button" role="checkbox" aria-checked={picked} onClick={() => togglePick(product)}
+                          className="flex min-w-0 flex-1 items-center gap-3.5 py-3 pl-5 pr-2 text-left cursor-pointer">
+                          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[12px] font-black leading-none ${picked ? 'border-[#A88426] bg-[#A88426] text-white' : 'border-black/25 bg-white text-transparent'}`}>✓</span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-bold text-[#000000]">{product.name}</span>
+                            {detail && <span className="block truncate text-[10px] font-semibold text-black/50">{detail}</span>}
                             {livePrice == null
-                              ? <span className="text-[11px] font-black text-amber-700">Rate missing: update Metal Rates</span>
-                              : <span className="block truncate text-[17px] font-black leading-tight text-[#000000]">₹{livePrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>}
-                            {!!product.purchasePrice && <span className="block truncate text-[10px] font-semibold text-black/40">Cost ₹{Number(product.purchasePrice).toLocaleString('en-IN')}</span>}
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            {onAddFree && (
-                              <button type="button" onClick={(e) => { e.stopPropagation(); onAddFree(product) }}
-                                title="Add at ₹0 as a free gift. It still comes out of stock."
-                                className="flex h-8 items-center gap-1 rounded-lg border border-[#D4AF37]/50 bg-white px-2.5 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] transition-colors hover:bg-[#FBF3DE] cursor-pointer">
-                                <Gift size={12} /> Free
-                              </button>
-                            )}
-                            <button type="button" onClick={() => onAdd(product)}
-                              className="flex h-8 items-center gap-1 rounded-lg bg-[#A88426] px-3.5 text-[10px] font-black uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#8A6A1E] cursor-pointer">
-                              <Plus size={13} /> Add
+                              ? <span className="block text-[11px] font-bold text-amber-700">Rate missing: update Metal Rates</span>
+                              : <span className="block text-xs font-bold text-[#A88426]">₹{livePrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>}
+                          </span>
+                        </button>
+                        <div className="flex shrink-0 items-center pr-2">
+                          {onAddFree && (
+                            <button type="button" onClick={() => onAddFree(product)} title="Add at ₹0 as a free gift. It still comes out of stock." aria-label={`Add ${product.name} free`}
+                              className="p-2.5 text-[#000000] hover:text-emerald-700 transition-colors cursor-pointer">
+                              <Gift size={16} />
                             </button>
-                          </div>
+                          )}
+                          <button type="button" onClick={() => startEdit(product)} title="Edit item" aria-label={`Edit ${product.name}`}
+                            className="p-2.5 text-[#000000] hover:text-[#A88426] transition-colors cursor-pointer">
+                            <Edit2 size={16} />
+                          </button>
+                          <button type="button" onClick={() => void handleDelete(product)} title="Delete item" aria-label={`Delete ${product.name}`}
+                            className="p-2.5 text-[#000000] hover:text-red-600 transition-colors cursor-pointer">
+                            <Trash2 size={16} />
+                          </button>
                         </div>
                       </div>
                     )
                   })}
                 </div>
+              ))}
+            </div>
+
+            {/* Add the ticked products */}
+            <div className="flex items-center gap-2 border-t border-black/10 bg-white p-3">
+              {picks.length > 0 && (
+                <button type="button" onClick={() => setPicks([])}
+                  className="rounded-lg px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black/60 hover:text-black cursor-pointer">
+                  Clear
+                </button>
               )}
+              <button type="button" disabled={picks.length === 0} onClick={addPicks}
+                className="flex-1 rounded-lg bg-[#A88426] py-3 text-[12px] font-black uppercase tracking-wider text-white transition-colors hover:bg-[#8A6A1E] disabled:cursor-not-allowed disabled:bg-gray-300 cursor-pointer">
+                {picks.length === 0 ? 'Tick products to add' : `Add ${picks.length} product${picks.length === 1 ? '' : 's'}`}
+              </button>
             </div>
           </>
         )}

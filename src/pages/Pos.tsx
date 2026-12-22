@@ -1921,12 +1921,12 @@ export default function Pos(props: PosProps = {}) {
         <div className="flex flex-wrap justify-between items-center gap-3 w-full py-2 border-b border-black/10">
           <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
             <div>
-              <h2 className="flex items-center gap-2.5 text-[28px] md:text-3xl font-black text-[#111111] tracking-tight leading-tight">
-                <span className="w-1.5 h-8 rounded-full bg-[#A88426] flex-shrink-0 inline-block" />
+              <h2 className="flex items-center gap-2 text-xl md:text-[22px] font-black text-[#111111] tracking-tight leading-tight">
+                <span className="w-1 h-5 rounded-full bg-[#A88426] flex-shrink-0 inline-block" />
                 <span>POS Billing Panel</span>
               </h2>
               <div>
-                <p className="text-sm font-medium text-gray-500 leading-snug mt-1 ml-4">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })}{role ? ` · ${role === 'admin' ? 'Admin' : 'Staff'}` : ''}</p>
+                <p className="text-xs font-medium text-gray-500 leading-snug mt-0.5 ml-3">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })}{role ? ` · ${role === 'admin' ? 'Admin' : 'Staff'}` : ''}</p>
               </div>
             </div>
             {todayRates.length > 0 && (
@@ -3040,7 +3040,7 @@ export default function Pos(props: PosProps = {}) {
                 type="button"
                 onClick={generateBill}
                 disabled={saving}
-                className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[12px] font-black uppercase tracking-[0.1em] text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition-all hover:brightness-110 active:scale-[0.99] ${saving ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+                className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[11px] font-black uppercase tracking-[0.1em] text-white shadow-sm transition-all hover:brightness-110 active:scale-[0.99] ${saving ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
               >
                 {saving ? (
                   <><Loader2 className="h-4 w-4 animate-spin" /><span>Processing Sale...</span></>
