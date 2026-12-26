@@ -1359,13 +1359,15 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
               <ArrowLeft size={16} />
             </button>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-black flex items-center gap-2 truncate">
-                <Package size={16} className="text-[var(--accent)] shrink-0" />
-                {selectedProductId ? 'Edit Item & Stock Details' : 'Add New Item to Catalog'}
-              </h3>
-              <p className="text-[11px] text-gray-500 font-semibold">
-                {selectedProductId ? "Update jewellery details, stock & categories" : "Start with the name below"}
-              </p>
+              <div className="flex items-center gap-3">
+                <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A88426] text-white sm:flex"><Package size={18} /></span>
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-black text-black">{selectedProductId ? 'Edit Item' : 'Add to Catalog'}</h3>
+                  <p className="text-[11px] font-semibold text-black/55">
+                    {selectedProductId ? 'Update the jewellery details, stock and category' : 'Pick a metal for jewellery (priced from the day\'s rate), or leave it for a regular item'}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -1381,7 +1383,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                 <button
                   type="button"
                   onClick={() => handleDeleteProduct(selectedProductId, name)}
-                  className="text-xs font-bold text-red-600 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 text-[10px] font-black uppercase tracking-wider text-red-600 hover:bg-red-50 cursor-pointer"
                   title="Delete this item"
                 >
                   <Trash2 size={13} /> Delete Item
@@ -1389,9 +1391,9 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 cursor-pointer"
                 >
-                  + Create Another
+                  + Add Another
                 </button>
               </>
             )}
@@ -1400,7 +1402,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
         {/* Scrollable Form Body with Pinned Bottom Action Bar */}
         <form onSubmit={handleSaveProduct} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 min-h-0 hide-scrollbar">
+          <div className="flex-1 overflow-y-auto bg-[#FAFAF7] p-4 sm:p-6 space-y-4 min-h-0 hide-scrollbar">
             {/* Status Message */}
             {statusMessage && (
               <div
@@ -1416,10 +1418,10 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
             )}
 
             {/* Step 1: Name Fields */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-black/10 bg-white p-4 shadow-xs sm:grid-cols-2">
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
-                  1. Item Name <span className="text-red-500 ml-0.5">*</span>
+                <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                  Item Name <span className="text-red-500 ml-0.5">*</span>
                 </label>
                 <input
                   type="text"
@@ -1428,18 +1430,18 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                   placeholder="e.g. 22K Gold Ring, Silver Anklet, Diamond Stud"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                   Metal Type
                 </label>
                 <select
                   value={metalPickValue}
                   onChange={(e) => pickMetal(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
                 >
                   <option value="">Not jewellery (regular item)</option>
                   {(['gold', 'silver', 'platinum'] as const).map((m) => (
@@ -1456,28 +1458,28 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
             {/* Jewellery Details — weights, charges and hallmark; price is calculated from the day's metal rate */}
             {isJewellery && (
-              <div className="p-3.5 bg-white border border-black/10 rounded-xl space-y-3">
-                <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-700 flex items-center gap-1.5">
+              <div className="p-4 bg-white border border-black/10 rounded-2xl shadow-xs space-y-3">
+                <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E]">
                   <Gem size={13} className="text-[var(--accent)]" /> 2. Jewellery Details
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Purity</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Purity</label>
                     {metalType === 'other' ? (
                       <input
                         type="text"
                         placeholder="e.g. 18K, 950, 925"
                         value={customPurity}
                         onChange={(e) => setCustomPurity(e.target.value)}
-                        className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                        className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                       />
                     ) : (
                       <div className="flex gap-2">
                         <select
                           value={purityChoice}
                           onChange={(e) => setPurityChoice(e.target.value)}
-                          className="flex-1 min-w-0 h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
+                          className="flex-1 min-w-0 h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
                         >
                           {metalType === 'gold'
                             ? GOLD_PURITIES.map((pur) => <option key={pur} value={pur}>{pur}</option>)
@@ -1491,14 +1493,14 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                             placeholder={metalType === 'gold' ? 'e.g. 19K / 916' : 'e.g. 925'}
                             value={customPurity}
                             onChange={(e) => setCustomPurity(e.target.value)}
-                            className="w-24 h-10 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                            className="w-24 h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                           />
                         )}
                       </div>
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                       Subcategory <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1506,11 +1508,11 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       placeholder="e.g. Kids Ring, Temple Necklace"
                       value={subcategory}
                       onChange={(e) => setSubcategory(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                       Brand <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1518,14 +1520,14 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       placeholder="e.g. House brand"
                       value={brand}
                       onChange={(e) => setBrand(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-start">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                       Gross Weight (g) {isRatePriced && <span className="text-red-500 ml-0.5">*</span>}
                     </label>
                     <input
@@ -1536,11 +1538,11 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       placeholder="0.000"
                       value={grossWeight}
                       onChange={(e) => setGrossWeight(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Stone Weight (g)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Stone Weight (g)</label>
                     <input
                       type="number"
                       min="0"
@@ -1549,11 +1551,11 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       placeholder="0.000"
                       value={stoneWeight}
                       onChange={(e) => setStoneWeight(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Other Weight (g)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Other Weight (g)</label>
                     <input
                       type="number"
                       min="0"
@@ -1563,7 +1565,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       value={otherWeight}
                       onChange={(e) => setOtherWeight(e.target.value)}
                       title="Non-metal weight such as thread, lac or beads"
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                   <div>
@@ -1593,13 +1595,13 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Making Charge</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Making Charge</label>
                     <div className="flex gap-2">
                       <select
                         value={makingChargeType}
                         onChange={(e) => setMakingChargeType(e.target.value as MakingChargeType)}
                         aria-label="Making charge type"
-                        className="shrink-0 h-10 px-2 rounded-xl border border-gray-300 bg-white text-[11px] font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
+                        className="shrink-0 h-10 px-2 rounded-xl border border-black/10 bg-white text-[11px] font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
                       >
                         {(Object.keys(MAKING_CHARGE_TYPE_LABELS) as MakingChargeType[]).map((t) => (
                           <option key={t} value={t}>{t === 'per_gram' ? '₹/g' : t === 'percentage' ? '%' : '₹'}</option>
@@ -1613,19 +1615,19 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         value={makingCharge}
                         onChange={(e) => setMakingCharge(e.target.value)}
                         title={MAKING_CHARGE_TYPE_LABELS[makingChargeType]}
-                        className="flex-1 min-w-0 h-10 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                        className="flex-1 min-w-0 h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                       />
                     </div>
                     <p className="mt-1 text-[10px] text-gray-500 font-medium">{MAKING_CHARGE_TYPE_LABELS[makingChargeType]}</p>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Wastage</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Wastage</label>
                     <div className="flex gap-2">
                       <select
                         value={wastageType}
                         onChange={(e) => setWastageType(e.target.value as WastageType)}
                         aria-label="Wastage type"
-                        className="shrink-0 h-10 px-2 rounded-xl border border-gray-300 bg-white text-[11px] font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
+                        className="shrink-0 h-10 px-2 rounded-xl border border-black/10 bg-white text-[11px] font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
                       >
                         {(Object.keys(WASTAGE_TYPE_LABELS) as WastageType[]).map((t) => (
                           <option key={t} value={t}>{t === 'percentage' ? '%' : 'g'}</option>
@@ -1639,13 +1641,13 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         value={wastage}
                         onChange={(e) => setWastage(e.target.value)}
                         title={WASTAGE_TYPE_LABELS[wastageType]}
-                        className="flex-1 min-w-0 h-10 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                        className="flex-1 min-w-0 h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                       />
                     </div>
                     <p className="mt-1 text-[10px] text-gray-500 font-medium">{WASTAGE_TYPE_LABELS[wastageType]}</p>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Stone Charge (₹)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Stone Charge (₹)</label>
                     <input
                       type="number"
                       min="0"
@@ -1653,14 +1655,14 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       placeholder="0"
                       value={stoneCharge}
                       onChange={(e) => setStoneCharge(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                     {showStones && stoneTotal.value > 0 && (
                       <p className="mt-1 text-[10px] font-medium text-gray-500">Stones below total ₹{stoneTotal.value.toLocaleString('en-IN')}</p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Other Charge (₹)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Other Charge (₹)</label>
                     <input
                       type="number"
                       min="0"
@@ -1668,7 +1670,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       placeholder="0"
                       value={otherCharge}
                       onChange={(e) => setOtherCharge(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                 </div>
@@ -1695,7 +1697,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                             onChange={(e) => updatePiece(i, { serial: e.target.value })}
                             autoCorrect="off"
                             spellCheck={false}
-                            className="w-full h-10 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                            className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                           />
                           <input
                             type="text"
@@ -1706,7 +1708,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                             autoCorrect="off"
                             spellCheck={false}
                             maxLength={20}
-                            className="w-full h-10 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                            className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                           />
                         </div>
                       )
@@ -1717,29 +1719,29 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Hallmark Status</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Hallmark Status</label>
                     <select
                       value={hallmarkStatus}
                       onChange={(e) => setHallmarkStatus(e.target.value as HallmarkStatus | '')}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
                     >
                       <option value="">Not set</option>
                       {(Object.keys(HALLMARK_LABELS) as HallmarkStatus[]).map((h) => <option key={h} value={h}>{HALLMARK_LABELS[h]}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">Piece Status</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Piece Status</label>
                     <select
                       value={itemStatus}
                       onChange={(e) => setItemStatus(e.target.value as ItemStatus)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] touch-manipulation appearance-none relative z-20"
                     >
                       {(Object.keys(ITEM_STATUS_LABELS) as ItemStatus[]).map((s) => <option key={s} value={s}>{ITEM_STATUS_LABELS[s]}</option>)}
                     </select>
                     {itemStatus !== 'available' && <p className="mt-1 text-[10px] font-semibold text-amber-700">This piece cannot be billed until it is Available again.</p>}
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                       Item Code / SKU <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1749,11 +1751,11 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       onChange={(e) => setSku(e.target.value)}
                       autoCorrect="off"
                       spellCheck={false}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                       Design Number <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1761,7 +1763,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       placeholder="e.g. D-2291"
                       value={designNumber}
                       onChange={(e) => setDesignNumber(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                     />
                   </div>
                 </div>
@@ -1788,7 +1790,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                           : 'Each stone gets its own kind, weight, grade and price. The values are added up into Stone Charge.'}
                       </p>
                       {(stoneMode === 'single' ? stones.slice(0, 1) : stones).map((d, idx) => {
-                        const field = 'w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]'
+                        const field = 'w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]'
                         const lbl = 'block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center whitespace-nowrap'
                         const set = (patch: Partial<StoneDetails>) => updateStone(idx, patch)
                         const diamond = isDiamondKind(d.kind)
@@ -2008,10 +2010,11 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
             )}
 
             <>
-              {/* Step 2: Unit of Measure */}
+              {/* Step 2: Unit of Measure + Step 3: pricing, side by side (regular items only) */}
                 {!isJewellery && (
-                <div className="p-3.5 bg-white border border-black/10 rounded-xl space-y-2.5">
-                  <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-700 flex items-center gap-1.5">
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <div className="p-4 bg-white border border-black/10 rounded-2xl shadow-xs space-y-2.5">
+                  <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E]">
                     <Ruler size={13} className="text-[var(--accent)]" /> 2. What unit is it sold in?
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2.5">
@@ -2032,7 +2035,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         placeholder="Type your unit, e.g. Sack, Roll, Set"
                         value={customUnitLabel}
                         onChange={(e) => setCustomUnitLabel(e.target.value)}
-                        className="w-full sm:max-w-xs h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                        className="w-full sm:max-w-xs h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                       />
                     )}
                   </div>
@@ -2071,12 +2074,10 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     </div>
                   )}
                 </div>
-                )}
 
                 {/* Step 3: Single price vs multiple pack sizes (jewellery pieces always have a single calculated price) */}
-                {!isJewellery && (
-                <div className="p-3.5 bg-white border border-black/10 rounded-xl space-y-2.5">
-                  <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-700 flex items-center gap-1.5">
+                <div className="p-4 bg-white border border-black/10 rounded-2xl shadow-xs space-y-2.5">
+                  <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E]">
                     <Tag size={13} className="text-[var(--accent)]" /> 3. How is it priced?
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2084,7 +2085,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       type="button"
                       onClick={() => setHasVariants(false)}
                       className={`text-left p-3 rounded-xl border-2 transition-all cursor-pointer ${
-                        !hasVariants ? 'border-[#0A0A0A] bg-[#FFF9E6]' : 'border-black/10 bg-white hover:border-gray-300'
+                        !hasVariants ? 'border-[#A88426] bg-[#FBF3DE]' : 'border-black/10 bg-white hover:border-gray-300'
                       }`}
                     >
                       <span className="block text-xs font-black text-gray-900">Single Price</span>
@@ -2100,7 +2101,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         if (variantRows.length === 0) handleAddVariantRow()
                       }}
                       className={`text-left p-3 rounded-xl border-2 transition-all cursor-pointer ${
-                        hasVariants ? 'border-[#0A0A0A] bg-[#FFF9E6]' : 'border-black/10 bg-white hover:border-gray-300'
+                        hasVariants ? 'border-[#A88426] bg-[#FBF3DE]' : 'border-black/10 bg-white hover:border-gray-300'
                       }`}
                     >
                       <span className="block text-xs font-black text-gray-900">Multiple Pack Sizes</span>
@@ -2110,11 +2111,12 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     </button>
                   </div>
                 </div>
+                </div>
                 )}
 
                 {/* Sold loose by weight/volume — only makes sense for a single-price kg/gm/L/ml product */}
                 {!hasVariants && (selectedUnitInfo.unitType === 'weight' || selectedUnitInfo.unitType === 'volume') && (
-                  <div className="p-3.5 bg-white border border-black/10 rounded-xl">
+                  <div className="p-4 bg-white border border-black/10 rounded-2xl shadow-xs">
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <span className="block text-xs font-black text-gray-900">Sold Loose By Weight</span>
@@ -2137,10 +2139,10 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                 {/* Single Price & Received Stock */}
                 {!hasVariants && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-white border border-black/10 rounded-xl items-start">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white border border-black/10 rounded-2xl shadow-xs items-start">
                     {isRatePriced ? (
                       <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Jewellery Price (₹)
                         </label>
                         <div
@@ -2153,7 +2155,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
                     ) : (
                     <div>
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                      <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                         {soldByWeight ? `Price per ${selectedUnitInfo.suffix} (₹)` : 'Selling Price (₹)'} <span className="text-red-500 ml-0.5">*</span>
                       </label>
                       <input
@@ -2164,13 +2166,13 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         placeholder="0.00"
                         value={price}
                         onChange={(e) => setPrice(e.target.value)}
-                        className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                        className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                       />
                     </div>
                     )}
 
                     <div>
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                      <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                         {soldByWeight ? `Cost per ${selectedUnitInfo.suffix} (₹)` : 'Cost Price (₹)'}
                       </label>
                       <input
@@ -2180,7 +2182,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         placeholder="0.00"
                         value={purchasePrice}
                         onChange={(e) => setPurchasePrice(e.target.value)}
-                        className="w-full h-10 px-3.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                        className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                       />
                     </div>
 
@@ -2236,7 +2238,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                               placeholder="e.g. 20"
                               value={v.qty}
                               onChange={(e) => handleUpdateVariantRow(v.id, 'qty', e.target.value)}
-                              className="w-full h-8 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                              className="w-full h-8 px-2.5 rounded-lg border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                             />
                           </div>
 
@@ -2252,7 +2254,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                               placeholder="0.00"
                               value={v.price || ''}
                               onChange={(e) => handleUpdateVariantRow(v.id, 'price', parseFloat(e.target.value) || 0)}
-                              className="w-full h-8 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                              className="w-full h-8 px-2.5 rounded-lg border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                             />
                           </div>
 
@@ -2267,7 +2269,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                               placeholder="0.00"
                               value={v.costPrice || ''}
                               onChange={(e) => handleUpdateVariantRow(v.id, 'costPrice', parseFloat(e.target.value) || 0)}
-                              className="w-full h-8 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                              className="w-full h-8 px-2.5 rounded-lg border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                             />
                           </div>
 
@@ -2294,7 +2296,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                               placeholder="e.g. 8901234567"
                               value={v.customBarcode || ''}
                               onChange={(e) => handleUpdateVariantRow(v.id, 'customBarcode', e.target.value)}
-                              className="w-full h-8 px-2.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
+                              className="w-full h-8 px-2.5 rounded-lg border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                               title="Product barcode for this pack size (optional)"
                             />
                           </div>
@@ -2327,7 +2329,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     {/* Two even rows: Category, Barcode, Location / Photo, Low Stock Alert, Description */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 items-start">
                       <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Category
                         </label>
                         <select
@@ -2345,7 +2347,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Barcode / SKU <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <input
@@ -2369,7 +2371,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Storage Location <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <input
@@ -2382,7 +2384,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Item Photo <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <div className="flex items-center gap-2">
@@ -2397,7 +2399,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Low Stock Alert Threshold
                         </label>
                         <input
@@ -2411,7 +2413,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1.5 h-4 flex items-center">
+                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Description / Notes <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <textarea
@@ -2455,7 +2457,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                               placeholder="e.g. Buy 1 Get 1 Free, or Free sample gift with purchase"
                               value={specialOfferNote}
                               onChange={(e) => setSpecialOfferNote(e.target.value)}
-                              className="w-full p-3 rounded-xl border border-gray-300 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[var(--accent)]"
+                              className="w-full p-3 rounded-xl border border-black/10 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[var(--accent)]"
                             />
                           </div>
                           <div>
@@ -2467,7 +2469,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                               placeholder="0"
                               value={specialOfferCost}
                               onChange={(e) => setSpecialOfferCost(e.target.value)}
-                              className="w-full p-3 rounded-xl border border-gray-300 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[var(--accent)]"
+                              className="w-full p-3 rounded-xl border border-black/10 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[var(--accent)]"
                             />
                           </div>
                         </div>
