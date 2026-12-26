@@ -1033,7 +1033,7 @@ export default function Schemes() {
           <div className="grid gap-4 md:grid-cols-3 mt-4">
             <Field label="Start Date *"><input required type="date" className={inputClass} value={form.startDate} onChange={(e) => updateForm({ startDate: e.target.value })} /></Field>
             <Field label="Maturity Date *"><input required type="date" className={inputClass} value={form.maturityDate} onChange={(e) => updateForm({ maturityDate: e.target.value, maturityTouched: true })} /></Field>
-            <Field label={form.frequency === 'one_time' ? 'Deposit' : 'Total to be saved'}><div className="flex h-10 items-center rounded-xl bg-black px-3 text-sm font-black text-[#F3E5AB]">{formatCurrency(createTarget)}</div></Field>
+            <Field label={form.frequency === 'one_time' ? 'Deposit' : 'Total to be saved'}><div className="flex h-10 items-center rounded-xl border border-[#D4AF37]/60 bg-[#FBF3DE] px-3 text-sm font-black text-[#8A6A1E]">{formatCurrency(createTarget)}</div></Field>
           </div>
           </div>
           <div className="rounded-2xl border border-black/10 bg-white p-4">
@@ -1305,6 +1305,86 @@ export default function Schemes() {
         )}
         {detail.notes && <div className="mt-3 rounded-xl border p-3"><p className="text-[10px] font-bold uppercase text-[#000000]">Notes</p><p className="text-sm">{detail.notes}</p></div>}
 
+        {isAdmin && detail.installmentsPaid === 0 && detail.totalPaid === 0 && detail.amountRedeemed === 0 && !detail.benefitUsed && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50/50 p-4">
+            <p className="text-xs font-semibold text-red-700">No payments yet — this scheme can be deleted if it was created by mistake.</p>
+            <button onClick={() => void deleteScheme()} disabled={saving} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-black text-white disabled:opacity-50">Delete scheme</button>
+          </div>
+        )}
+
+        {isAdmin && detail.status !== 'cancelled' && detail.status !== 'redeemed' && (
+          <div className="mt-6 rounded-xl border border-black/10 p-4 space-y-2">
+            <h4 className="font-black">Redemption Terms <span className="text-xs font-semibold text-[#000000]">(admin)</span></h4>
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end">
+              <Field label="Redeem by grams">
+                <select className={inputClass} value={termsForm.allowGrams} onChange={(e) => setTermsForm((f) => ({ ...f, allowGrams: e.target.value }))}>
+                  <option value="auto">By rule (after {rules.gramRedemptionMinMonths} months)</option><option value="yes">Allow grams</option><option value="no">Value only</option>
+                </select>
+              </Field>
+              <Field label="Making / wastage benefit">
+                <select className={inputClass} value={termsForm.keepBenefit} onChange={(e) => setTermsForm((f) => ({ ...f, keepBenefit: e.target.value }))}>
+                  <option value="yes">Applies</option><option value="no">Does not apply</option>
+                </select>
+              </Field>
+              <button disabled={saving} onClick={() => void submitTerms()} className="rounded-xl bg-[var(--accent-dark)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50">Save</button>
+            </div>
+          </div>
+        )}
+
+        {isAdmin && detail.status !== 'cancelled' && detail.status !== 'redeemed' && (rules.allowCancellation || rules.allowTransfer || detail.status === 'active') && (
+          <div className="mt-6 rounded-xl border border-black/10 p-4">
+            <h4 className="font-black">Admin Actions</h4>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {rules.allowTransfer && <button onClick={() => { setDetailAction('transfer'); setTransferForm({ phone: '', name: '' }); setModalError('') }} className="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-black text-emerald-700">Transfer to another customer</button>}
+              {rules.allowCancellation && detail.amountRedeemed === 0 && <button onClick={() => { setDetailAction('cancel'); setCancelReason(''); setModalError('') }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-black text-red-600">Cancel scheme</button>}
+              {detail.status === 'active' && detail.totalPaid > 0 && <button onClick={() => { setDetailAction('close'); setCloseForm({ reason: '', allowGrams: 'auto', keepBenefit: 'auto' }); setModalError('') }} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-black text-amber-800">Close early (redeem now)</button>}
+            </div>
+            {detailAction === 'close' && (() => {
+              const early = addMonthsIso(detail.startDate, rules.gramRedemptionMinMonths) > today
+              return (
+                <div className="mt-3 space-y-3 rounded-xl bg-amber-50/60 p-3">
+                  <p className="text-xs font-semibold text-amber-900">
+                    {early
+                      ? `Started ${fmtDate(detail.startDate)}, less than ${rules.gramRedemptionMinMonths} months ago: by the rule it becomes value only (${formatCurrency(detail.totalPaid)}) and the making / wastage benefit does not apply.`
+                      : `Started ${fmtDate(detail.startDate)}: over ${rules.gramRedemptionMinMonths} months, so it can still be redeemed by grams and keeps its benefit.`}
+                    {' '}Unpaid installments will not be collected.
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="Redeem by grams">
+                      <select className={inputClass} value={closeForm.allowGrams} onChange={(e) => setCloseForm((f) => ({ ...f, allowGrams: e.target.value }))}>
+                        <option value="auto">By rule ({early ? 'value only' : 'grams allowed'})</option><option value="yes">Allow grams (admin override)</option><option value="no">Value only</option>
+                      </select>
+                    </Field>
+                    <Field label="Benefit">
+                      <select className={inputClass} value={closeForm.keepBenefit} onChange={(e) => setCloseForm((f) => ({ ...f, keepBenefit: e.target.value }))}>
+                        <option value="auto">By rule ({early ? 'does not apply' : 'applies'})</option><option value="yes">Applies (admin override)</option><option value="no">Does not apply</option>
+                      </select>
+                    </Field>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-[1fr_auto] items-end">
+                    <Field label="Reason for closing"><input className={inputClass} value={closeForm.reason} onChange={(e) => setCloseForm((f) => ({ ...f, reason: e.target.value }))} placeholder="e.g. Customer buying now, cannot continue" /></Field>
+                    <button disabled={saving} onClick={() => void submitCloseEarly()} className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-black text-white disabled:opacity-50">{saving ? 'Closing…' : 'Close Scheme'}</button>
+                  </div>
+                </div>
+              )
+            })()}
+            {detailAction === 'transfer' && (
+              <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end">
+                <Field label="New customer mobile"><input className={inputClass} list="scheme-customers-transfer" value={transferForm.phone} onChange={(e) => setTransferForm((f) => ({ ...f, phone: e.target.value }))} /></Field>
+                <datalist id="scheme-customers-transfer">{customers.map((c) => <option key={c.id} value={c.phone}>{c.name}</option>)}</datalist>
+                <Field label="New customer name"><input className={inputClass} value={transferForm.name} onChange={(e) => setTransferForm((f) => ({ ...f, name: e.target.value }))} /></Field>
+                <button disabled={saving} onClick={() => void submitTransfer()} className="rounded-xl bg-[var(--accent-dark)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50">Transfer</button>
+              </div>
+            )}
+            {detailAction === 'cancel' && (
+              <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] items-end">
+                <Field label="Reason for cancelling"><input className={inputClass} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="e.g. Customer request, amount refunded" /></Field>
+                <button disabled={saving} onClick={() => void submitCancel()} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-black text-white disabled:opacity-50">Cancel Scheme</button>
+              </div>
+            )}
+          </div>
+        )}
+
         {(() => {
           const pendingOf = (st: string) => st === 'due' || st === 'overdue' || st === 'upcoming'
           const listed = detailInstallments.filter((i) => {
@@ -1420,85 +1500,6 @@ export default function Schemes() {
           </div>
         )}
 
-        {isAdmin && detail.installmentsPaid === 0 && detail.totalPaid === 0 && detail.amountRedeemed === 0 && !detail.benefitUsed && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50/50 p-4">
-            <p className="text-xs font-semibold text-red-700">No payments yet — this scheme can be deleted if it was created by mistake.</p>
-            <button onClick={() => void deleteScheme()} disabled={saving} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-black text-white disabled:opacity-50">Delete scheme</button>
-          </div>
-        )}
-
-        {isAdmin && detail.status !== 'cancelled' && detail.status !== 'redeemed' && (
-          <div className="mt-6 rounded-xl border border-black/10 p-4 space-y-2">
-            <h4 className="font-black">Redemption Terms <span className="text-xs font-semibold text-[#000000]">(admin)</span></h4>
-            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end">
-              <Field label="Redeem by grams">
-                <select className={inputClass} value={termsForm.allowGrams} onChange={(e) => setTermsForm((f) => ({ ...f, allowGrams: e.target.value }))}>
-                  <option value="auto">By rule (after {rules.gramRedemptionMinMonths} months)</option><option value="yes">Allow grams</option><option value="no">Value only</option>
-                </select>
-              </Field>
-              <Field label="Making / wastage benefit">
-                <select className={inputClass} value={termsForm.keepBenefit} onChange={(e) => setTermsForm((f) => ({ ...f, keepBenefit: e.target.value }))}>
-                  <option value="yes">Applies</option><option value="no">Does not apply</option>
-                </select>
-              </Field>
-              <button disabled={saving} onClick={() => void submitTerms()} className="rounded-xl bg-[var(--accent-dark)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50">Save</button>
-            </div>
-          </div>
-        )}
-
-        {isAdmin && detail.status !== 'cancelled' && detail.status !== 'redeemed' && (rules.allowCancellation || rules.allowTransfer || detail.status === 'active') && (
-          <div className="mt-6 rounded-xl border border-black/10 p-4">
-            <h4 className="font-black">Admin Actions</h4>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {rules.allowTransfer && <button onClick={() => { setDetailAction('transfer'); setTransferForm({ phone: '', name: '' }); setModalError('') }} className="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-black text-emerald-700">Transfer to another customer</button>}
-              {rules.allowCancellation && detail.amountRedeemed === 0 && <button onClick={() => { setDetailAction('cancel'); setCancelReason(''); setModalError('') }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-black text-red-600">Cancel scheme</button>}
-              {detail.status === 'active' && detail.totalPaid > 0 && <button onClick={() => { setDetailAction('close'); setCloseForm({ reason: '', allowGrams: 'auto', keepBenefit: 'auto' }); setModalError('') }} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-black text-amber-800">Close early (redeem now)</button>}
-            </div>
-            {detailAction === 'close' && (() => {
-              const early = addMonthsIso(detail.startDate, rules.gramRedemptionMinMonths) > today
-              return (
-                <div className="mt-3 space-y-3 rounded-xl bg-amber-50/60 p-3">
-                  <p className="text-xs font-semibold text-amber-900">
-                    {early
-                      ? `Started ${fmtDate(detail.startDate)}, less than ${rules.gramRedemptionMinMonths} months ago: by the rule it becomes value only (${formatCurrency(detail.totalPaid)}) and the making / wastage benefit does not apply.`
-                      : `Started ${fmtDate(detail.startDate)}: over ${rules.gramRedemptionMinMonths} months, so it can still be redeemed by grams and keeps its benefit.`}
-                    {' '}Unpaid installments will not be collected.
-                  </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="Redeem by grams">
-                      <select className={inputClass} value={closeForm.allowGrams} onChange={(e) => setCloseForm((f) => ({ ...f, allowGrams: e.target.value }))}>
-                        <option value="auto">By rule ({early ? 'value only' : 'grams allowed'})</option><option value="yes">Allow grams (admin override)</option><option value="no">Value only</option>
-                      </select>
-                    </Field>
-                    <Field label="Benefit">
-                      <select className={inputClass} value={closeForm.keepBenefit} onChange={(e) => setCloseForm((f) => ({ ...f, keepBenefit: e.target.value }))}>
-                        <option value="auto">By rule ({early ? 'does not apply' : 'applies'})</option><option value="yes">Applies (admin override)</option><option value="no">Does not apply</option>
-                      </select>
-                    </Field>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-[1fr_auto] items-end">
-                    <Field label="Reason for closing"><input className={inputClass} value={closeForm.reason} onChange={(e) => setCloseForm((f) => ({ ...f, reason: e.target.value }))} placeholder="e.g. Customer buying now, cannot continue" /></Field>
-                    <button disabled={saving} onClick={() => void submitCloseEarly()} className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-black text-white disabled:opacity-50">{saving ? 'Closing…' : 'Close Scheme'}</button>
-                  </div>
-                </div>
-              )
-            })()}
-            {detailAction === 'transfer' && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end">
-                <Field label="New customer mobile"><input className={inputClass} list="scheme-customers-transfer" value={transferForm.phone} onChange={(e) => setTransferForm((f) => ({ ...f, phone: e.target.value }))} /></Field>
-                <datalist id="scheme-customers-transfer">{customers.map((c) => <option key={c.id} value={c.phone}>{c.name}</option>)}</datalist>
-                <Field label="New customer name"><input className={inputClass} value={transferForm.name} onChange={(e) => setTransferForm((f) => ({ ...f, name: e.target.value }))} /></Field>
-                <button disabled={saving} onClick={() => void submitTransfer()} className="rounded-xl bg-[var(--accent-dark)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50">Transfer</button>
-              </div>
-            )}
-            {detailAction === 'cancel' && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] items-end">
-                <Field label="Reason for cancelling"><input className={inputClass} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="e.g. Customer request, amount refunded" /></Field>
-                <button disabled={saving} onClick={() => void submitCancel()} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-black text-white disabled:opacity-50">Cancel Scheme</button>
-              </div>
-            )}
-          </div>
-        )}
         </div>
       </div>
     </div></ModalPortal>}

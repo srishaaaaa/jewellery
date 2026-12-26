@@ -18,10 +18,10 @@ export function PaymentModePicker({ mode, onMode, split, onSplit, total, label =
   return (
     <div>
       <p className="mb-2 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
-      <div className="flex w-full flex-wrap gap-1 rounded-xl border border-black/10 bg-[#F7F7F7] p-1">
+      <div className={`grid w-full gap-1 rounded-xl border border-black/10 bg-[#F7F7F7] p-1 ${PAYMENT_MODES.length > 4 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-4'}`}>
         {PAYMENT_MODES.map(m => (
           <button key={m} type="button" onClick={() => onMode(m)}
-            className={`flex-1 min-w-[64px] h-9 rounded-lg text-[11px] font-black uppercase tracking-[0.08em] transition-colors cursor-pointer ${mode === m ? 'bg-[#A88426] text-white shadow-sm' : 'text-[#000000] hover:bg-white'}`}>
+            className={`min-w-0 h-9 truncate rounded-lg px-1 text-[11px] font-black uppercase tracking-[0.04em] transition-colors cursor-pointer ${mode === m ? 'bg-[#A88426] text-white shadow-sm' : 'text-[#000000] hover:bg-white'}`}>
             {paymentModeLabel(m)}
           </button>
         ))}

@@ -228,11 +228,11 @@ export default function OccasionView({ kind }: { kind: EventKind }) {
                     <button key={i} type="button" onClick={() => { setPickedDay(picked ? null : day); setFilterPreset(''); setFilterFromDate(''); setFilterToDate('') }}
                       className={`relative aspect-square rounded-lg text-xs font-black transition-colors cursor-pointer ${
                         picked ? 'bg-[#A88426] text-white'
-                          : isToday ? 'bg-black text-white'
+                          : isToday ? 'bg-[#FBF3DE] text-[#8A6A1E] ring-2 ring-[#A88426]'
                             : has ? 'bg-[#D4AF37]/25 text-[#8A6A1E] hover:bg-[#D4AF37]/40'
                               : 'text-black/70 hover:bg-black/5'}`}>
                       {day}
-                      {has && <span className={`absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${picked || isToday ? 'bg-white' : 'bg-[#A88426]'}`} />}
+                      {has && <span className={`absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${picked ? 'bg-white' : 'bg-[#A88426]'}`} />}
                     </button>
                   )
                 })}

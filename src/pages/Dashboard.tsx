@@ -2545,13 +2545,13 @@ export default function Dashboard() {
             {posAnalyticsTab === 'revenue' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/40 bg-[#0B0B0B] p-5 text-white shadow-md">
+                  <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#FFFBF0] via-[#FBF3DE] to-[#F6E7BF] p-5 text-black shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37]">{analytics.isProfitable ? 'Net Earnings' : 'Net Loss'}</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">{analytics.isProfitable ? 'Net Earnings' : 'Net Loss'}</p>
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black"><Wallet size={18} /></span>
                     </div>
-                    <p className={`mt-3 text-[26px] font-black leading-tight break-words ${analytics.isProfitable ? 'text-[#F3E5AB]' : 'text-rose-300'}`}>{analytics.isProfitable ? '' : '−'}{formatCurrency(Math.abs(analytics.netProfit))}</p>
-                    <p className="mt-2 text-[10px] font-semibold text-white/60">{analytics.netFormula}</p>
+                    <p className={`mt-3 text-[26px] font-black leading-tight break-words ${analytics.isProfitable ? 'text-emerald-700' : 'text-rose-600'}`}>{analytics.isProfitable ? '' : '−'}{formatCurrency(Math.abs(analytics.netProfit))}</p>
+                    <p className="mt-2 text-[10px] font-semibold text-black/55">{analytics.netFormula}</p>
                   </div>
                   <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
@@ -3846,9 +3846,9 @@ export default function Dashboard() {
 
                 <button
                   type="submit"
-                  className="w-full py-3 bg-[#0B0B0B] hover:bg-black text-[#F3E5AB] ring-1 ring-[#D4AF37]/60 rounded-lg font-black text-[11px] uppercase tracking-[0.15em] transition-all active:scale-[0.98] shadow-[0_8px_20px_-8px_rgba(168,132,38,0.6)] cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#A88426] hover:bg-[#8A6A1E] text-white rounded-lg font-black text-[11px] uppercase tracking-[0.15em] transition-all active:scale-[0.98] shadow-[0_8px_20px_-8px_rgba(168,132,38,0.6)] cursor-pointer inline-flex items-center justify-center gap-2"
                 >
-                  <Ticket className="w-3.5 h-3.5 text-white/60" />
+                  <Ticket className="w-3.5 h-3.5 text-white/80" />
                   {editingCouponId !== null ? l('Update Coupon', 'கூப்பனை புதுப்பி') : l('Create Coupon', 'கூப்பனை உருவாக்கு')}
                 </button>
               </form>
@@ -3884,7 +3884,7 @@ export default function Dashboard() {
                           {/* Code and terms */}
                           <div className="min-w-0 flex-1 px-4 py-3.5 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className={`rounded-md px-2.5 py-1 font-mono text-sm font-black tracking-[0.2em] ${isLive ? 'bg-[#0B0B0B] text-[#F3E5AB]' : 'bg-black/10 text-black/55'}`}>{coupon.code}</span>
+                              <span className={`rounded-md px-2.5 py-1 font-mono text-sm font-black tracking-[0.2em] ${isLive ? 'border border-[#A88426] bg-white text-[#8A6A1E]' : 'border border-black/10 bg-black/5 text-black/55'}`}>{coupon.code}</span>
                               <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${coupon.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-black/5 text-black/50'}`}>
                                 {coupon.is_active ? l('Active', 'செயலில்') : l('Inactive', 'செயலற்ற')}
                               </span>
