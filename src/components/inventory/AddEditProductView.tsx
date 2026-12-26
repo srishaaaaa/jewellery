@@ -36,7 +36,7 @@ import {
   STANDARD_PURITY,
   WASTAGE_TYPE_LABELS,
   calculateNetWeight,
-  isRatedMetal,
+  usesMetalRate,
   metalLabel,
   priceJewelleryItem,
   purityToKarat,
@@ -454,7 +454,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
   // ── Jewellery derived values ──────────────────────────────────────────
   const isJewellery = metalType !== ''
-  const isRatePriced = isRatedMetal(metalType || null)
+  const isRatePriced = usesMetalRate(metalType || null, metalType === 'other' ? metalName : null)
   const effectivePurity = !metalType
     ? ''
     : purityChoice === CUSTOM_PURITY || metalType === 'other'
@@ -526,6 +526,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
   const jewelleryPreview = metalType
     ? priceJewelleryItem({
         metalType,
+        metalName: metalType === 'other' ? metalName : '',
         purity: effectivePurity,
         grossWeight: parseFloat(grossWeight) || 0,
         stoneWeight: parseFloat(stoneWeight) || 0,

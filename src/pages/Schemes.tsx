@@ -3,6 +3,7 @@ import { filterInput } from '../components/filters/filterStyles'
 import {
   AlertTriangle, CalendarDays, CheckCircle2, Clock3, Download, Edit2, Gem, MessageCircle, PiggyBank, Trash2,
   Plus, Printer, RefreshCw, Search, Settings, Trophy, Wallet, X,
+  FileSpreadsheet, ReceiptText,
 } from 'lucide-react'
 import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency } from '../lib/retail'
@@ -21,7 +22,7 @@ import { SchemeDashboard } from '../components/schemes/SchemeDashboard'
 import { DocumentPreviewModal } from '../components/invoice/InvoiceParts'
 import { SchemeReceiptSheet } from '../components/invoice/SchemeReceiptSheet'
 import { useNavigate } from 'react-router-dom'
-import { DocIcon, EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
+import { EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
 import { PAYMENT_MODES, splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
 import { printDepositCertificate } from '../lib/schemeCertificate'
 import {
@@ -895,7 +896,7 @@ export default function Schemes() {
                           <WhatsAppIcon className="w-4 h-4" />
                         </button>
                         <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'print')} title={s.installmentsPaid ? 'View / print latest receipt' : 'No payments yet'} aria-label="Print latest receipt" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000] disabled:opacity-30 disabled:cursor-not-allowed`}>
-                          <DocIcon className="w-4 h-4" />
+                          <ReceiptText className="w-4 h-4" />
                         </button>
                         <button type="button" onClick={() => void openDetail(s)} title="View details" aria-label="View details" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}>
                           <EyeIcon className="w-4 h-4" />
@@ -904,7 +905,7 @@ export default function Schemes() {
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button type="button" onClick={() => void downloadStatement(s)} title="Download statement (CSV)" aria-label="Download statement" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}>
-                          <Download className="w-4 h-4" />
+                          <FileSpreadsheet className="w-4 h-4" />
                         </button>
                         <button type="button" disabled={!isAdmin} onClick={() => void deleteScheme(s)} title={isAdmin ? 'Delete scheme' : 'Only the admin can delete'} aria-label="Delete scheme" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`}>
                           <Trash2 className="w-4 h-4" />
@@ -955,7 +956,7 @@ export default function Schemes() {
                     <td className="px-4 py-3.5">
                       {s && <div className="flex items-center gap-1.5">
                         <button type="button" onClick={() => void reprintFromHistory(p, 'whatsapp')} title="Send receipt on WhatsApp" aria-label="Send receipt on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}><WhatsAppIcon className="w-4 h-4" /></button>
-                        <button type="button" onClick={() => void reprintFromHistory(p, 'print')} title="View / print receipt" aria-label="View receipt" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}><DocIcon className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => void reprintFromHistory(p, 'print')} title="View / print receipt" aria-label="View receipt" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}><ReceiptText className="w-4 h-4" /></button>
                         <button type="button" onClick={() => openEditPay(p)} title="Edit payment method / notes" aria-label="Edit payment" className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`}><Edit2 className="w-4 h-4" /></button>
                         <button type="button" onClick={() => void openDetail(s)} title="Open scheme" aria-label="Open scheme" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}><EyeIcon className="w-4 h-4" /></button>
                         {isAdmin && <button type="button" onClick={() => void voidPay(p)} title="Remove payment (entered by mistake)" aria-label="Remove payment" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626]`}><Trash2 className="w-4 h-4" /></button>}

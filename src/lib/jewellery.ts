@@ -67,6 +67,36 @@ export const normalizeMetalType = (value: unknown): MetalType | null => {
 export const isRatedMetal = (metal: MetalType | null | undefined): metal is RatedMetal =>
   metal === 'gold' || metal === 'silver' || metal === 'platinum'
 
+/** Any metal that can carry a daily rate: the three built-in ones, or "other" for a shop-added metal. */
+export type RateMetal = RatedMetal | 'other'
+
+// ── Shop-added metals priced from a daily rate ─────────────────────────────
+// Chosen in Store Settings > Metal Types. Their rate is saved in metal_rates as
+// metal_type "other" with the metal's name (upper case) as the purity key.
+let ratedCustomNames = new Map<string, string>() // lower-case name -> display name
+
+/** Called when the settings load or change. */
+export const setRatedCustomMetals = (names: string[]) => {
+  ratedCustomNames = new Map(names.map((n) => String(n || '').trim().replace(/\s+/g, ' ')).filter(Boolean).map((n) => [n.toLowerCase(), n]))
+}
+export const getRatedCustomMetals = (): string[] => [...ratedCustomNames.values()]
+
+/** Rate key ("purity") of a shop-added metal, e.g. "ROSE GOLD". */
+export const customRateKey = (name: string) => String(name || '').trim().replace(/\s+/g, ' ').toUpperCase()
+
+/** True when items of this metal are priced from a daily rate. */
+export const usesMetalRate = (metal: MetalType | null | undefined, metalName?: string | null): boolean =>
+  isRatedMetal(metal) || (metal === 'other' && Boolean(metalName) && ratedCustomNames.has(String(metalName).trim().replace(/\s+/g, ' ').toLowerCase()))
+
+/** Label of one rate slot: "Gold 22K", "Silver", or a shop-added metal's own name. */
+export const rateSlotLabel = (metal: RateMetal, purity: string) => {
+  if (metal === 'other') {
+    const hit = [...ratedCustomNames.values()].find((n) => customRateKey(n) === purity)
+    return hit || purity.charAt(0) + purity.slice(1).toLowerCase()
+  }
+  return purity === STANDARD_PURITY ? METAL_LABELS[metal] : `${METAL_LABELS[metal]} ${purity}`
+}
+
 export const normalizeMakingChargeType = (value: unknown): MakingChargeType => {
   const raw = String(value ?? '').trim().toLowerCase()
   return raw === 'per_gram' || raw === 'percentage' ? raw : 'fixed'
@@ -92,7 +122,7 @@ export const formatWeight = (grams: number) => `${roundTo(toNumber(grams, 0), 3)
 // ── Metal rates ────────────────────────────────────────────────────────────
 export interface MetalRate {
   id: number
-  metalType: RatedMetal
+  metalType: RateMetal
   purity: string
   ratePerGram: number
   effectiveFrom: string
@@ -108,7 +138,7 @@ export const rateKey = (metal: string, purity: string) => `${metal}:${purity}`
 
 export const mapMetalRateRow = (row: Record<string, unknown>): MetalRate => ({
   id: toNumber(row.id, 0),
-  metalType: String(row.metal_type) as RatedMetal,
+  metalType: String(row.metal_type) as RateMetal,
   purity: String(row.purity || STANDARD_PURITY),
   ratePerGram: toNumber(row.rate_per_gram, 0),
   effectiveFrom: String(row.effective_from || row.created_at || ''),
@@ -165,7 +195,13 @@ export const resolveRate = (
   metal: MetalType | null | undefined,
   purity: string | null | undefined,
   rates: CurrentRates,
+  metalName?: string | null,
 ): ResolvedRate | null => {
+  if (metal === 'other') {
+    if (!usesMetalRate(metal, metalName)) return null
+    const own = rates[rateKey('other', customRateKey(String(metalName)))]
+    return own ? { ratePerGram: own.ratePerGram, source: 'exact', basis: own } : null
+  }
   if (!isRatedMetal(metal)) return null
   const p = String(purity || '').trim().toUpperCase()
 
@@ -197,7 +233,21 @@ export const isCustomGoldPurity = (purity: string) => {
   return k > 0 && k <= 24 && !(GOLD_PURITIES as readonly string[]).includes(purity)
 }
 
+const checkRateValue = (label: string, raw: string): RateValidation => {
+  const text = String(raw ?? '').trim()
+  if (!text) return { ok: false, error: `${label} rate is empty.` }
+  const value = Number(text)
+  if (!Number.isFinite(value)) return { ok: false, error: `${label} rate must be a number.` }
+  if (value <= 0) return { ok: false, error: `${label} rate must be greater than zero.` }
+  if (value > 10_000_000) return { ok: false, error: `${label} rate looks too large.` }
+  return { ok: true, value: roundTo(value, 2) }
+}
+
 export const validateRateInput = (metal: string, purity: string, raw: string): RateValidation => {
+  if (metal === 'other') {
+    if (!/^[A-Z0-9][A-Z0-9 &./()-]{0,39}$/.test(purity)) return { ok: false, error: `"${purity}" is not a valid metal name for a rate.` }
+    return checkRateValue(rateSlotLabel('other', purity), raw)
+  }
   if (!isRatedMetal(normalizeMetalType(metal))) return { ok: false, error: `Invalid metal type "${metal}".` }
   const validPurity = metal === 'gold'
     ? (GOLD_PURITIES as readonly string[]).includes(purity) || isCustomGoldPurity(purity)
@@ -660,11 +710,12 @@ export const priceJewelleryItem = (
   let rateId: number | null = null
   let rateEffectiveFrom: string | null = null
 
-  if (isRatedMetal(attrs.metalType)) {
+  const rated = usesMetalRate(attrs.metalType, attrs.metalName)
+  if (rated) {
     if (net <= 0) return { ok: false, error: 'Net weight must be greater than zero to price this item.' }
-    const resolved = resolveRate(attrs.metalType, attrs.purity, rates)
+    const resolved = resolveRate(attrs.metalType, attrs.purity, rates, attrs.metalName)
     if (!resolved) {
-      return { ok: false, error: `No current rate for ${metalLabel(attrs.metalType, attrs.purity) || METAL_LABELS[attrs.metalType]}. Update today's Metal Rates first.` }
+      return { ok: false, error: `No current rate for ${metalLabel(attrs.metalType, attrs.purity, attrs.metalName) || METAL_LABELS[attrs.metalType]}. Update today's Metal Rates first.` }
     }
     ratePerGram = resolved.ratePerGram
     rateSource = resolved.source
@@ -684,10 +735,10 @@ export const priceJewelleryItem = (
   })
 
   // "Other" metal: no market rate, so the fixed price stands in for the metal value.
-  const fixedMetalValue = isRatedMetal(attrs.metalType)
+  const fixedMetalValue = rated
     ? breakdown.metalValue
     : Math.max(0, roundTo(toNumber(ids.fallbackPrice, 0) - breakdown.makingAmount - breakdown.wastageAmount - breakdown.stoneCharge - breakdown.otherCharge, 2))
-  const unitPrice = isRatedMetal(attrs.metalType) ? breakdown.total : roundTo(Math.max(0, toNumber(ids.fallbackPrice, 0)), 2)
+  const unitPrice = rated ? breakdown.total : roundTo(Math.max(0, toNumber(ids.fallbackPrice, 0)), 2)
 
   return {
     ok: true,

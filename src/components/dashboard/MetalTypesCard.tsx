@@ -1,14 +1,29 @@
 import { useEffect, useState } from 'react'
 import { Gem, Plus, Pencil, Trash2, Check, X } from 'lucide-react'
-import { cleanMetalList, saveCustomMetals, useCustomMetals } from '../../lib/customMetals'
+import { cleanMetalList, saveCustomMetals, saveRatedMetals, useCustomMetals, useRatedMetals } from '../../lib/customMetals'
+import { useMetalRateStore } from '../../store/metalRateStore'
 
 /**
  * Store Settings > Metal Types: the shop's own metals (Rose Gold, White Gold, Palladium, Diamond...).
  * They appear in the Metal Type list when adding or editing an item. Gold, Silver and Platinum are
- * built in and priced from Metal Rates; these metals are priced from each item's own price.
+ * built in and priced from Metal Rates. A metal with "Daily rate" on gets its own rate on the
+ * Metal Rates page and its items are priced from it; the others use each item's own price.
  */
 export function MetalTypesCard() {
   const saved = useCustomMetals()
+  const rated = useRatedMetals()
+  const isRated = (name: string) => rated.some((r) => r.toLowerCase() === name.toLowerCase())
+  const toggleRate = async (name: string) => {
+    setBusy(true)
+    setMessage(null)
+    const on = !isRated(name)
+    const error = await saveRatedMetals(on ? [...rated, name] : rated.filter((r) => r.toLowerCase() !== name.toLowerCase()))
+    setBusy(false)
+    if (error) { setMessage({ ok: false, text: error }); return }
+    // Re-price everything on screen with the new setting.
+    useMetalRateStore.setState((st) => ({ rates: { ...st.rates } }))
+    setMessage({ ok: true, text: on ? `${name} now uses a daily rate. Set it on the Metal Rates page.` : `${name} is priced from each item's own price again.` })
+  }
   const [list, setList] = useState<string[]>(saved)
   const [newName, setNewName] = useState('')
   const [editing, setEditing] = useState<number | null>(null)
@@ -99,8 +114,16 @@ export function MetalTypesCard() {
               </>
             ) : (
               <>
-                <span className="text-sm font-bold text-[#000000]">{m}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#000000]">{m}</span>
                 <div className="flex items-center gap-1">
+                  <button type="button" role="switch" aria-checked={isRated(m)} onClick={() => void toggleRate(m)} disabled={busy}
+                    title={isRated(m) ? 'Priced from its daily rate. Click to use each item\'s own price.' : 'Priced from each item\'s own price. Click to use a daily rate.'}
+                    className={`mr-1 inline-flex items-center gap-2 rounded-lg border px-2 py-1 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${isRated(m) ? 'border-[#A88426] bg-[#FBF3DE] text-[#8A6A1E]' : 'border-black/10 bg-white text-black/50 hover:text-black'}`}>
+                    <span className={`relative h-4 w-7 rounded-full transition-colors ${isRated(m) ? 'bg-[#A88426]' : 'bg-black/15'}`}>
+                      <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${isRated(m) ? 'left-3.5' : 'left-0.5'}`} />
+                    </span>
+                    Daily rate
+                  </button>
                   <button type="button" onClick={() => { setEditing(i); setEditName(m); setMessage(null) }} disabled={busy} title={`Rename ${m}`} className="rounded-lg p-2 text-[#2563EB] hover:bg-[#2563EB]/10 cursor-pointer"><Pencil size={14} /></button>
                   <button type="button" onClick={() => void remove(i)} disabled={busy} title={`Remove ${m}`} className="rounded-lg p-2 text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"><Trash2 size={14} /></button>
                 </div>
@@ -113,7 +136,7 @@ export function MetalTypesCard() {
       {message && (
         <p className={`mt-3 text-[11px] font-bold ${message.ok ? 'text-emerald-700' : 'text-red-600'}`}>{message.text}</p>
       )}
-      <p className="mt-3 text-[11px] text-black/50">An item made of one of these metals is priced from its own price, so a change here affects only the items you pick it for.</p>
+      <p className="mt-3 text-[11px] text-black/50">Turn on <b>Daily rate</b> to price a metal like gold: it gets its own rate on the Metal Rates page and its items are priced from weight × rate. With it off, each item keeps its own price.</p>
     </div>
   )
 }

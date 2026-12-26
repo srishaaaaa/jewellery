@@ -5,7 +5,7 @@ import {
   validateRateInput,
   type CurrentRates,
   type MetalRate,
-  type RatedMetal,
+  type RateMetal,
 } from '../lib/jewellery'
 import { isMissingSchemaError } from './productService'
 
@@ -18,7 +18,7 @@ const toError = (error: unknown, fallback: string) => {
   return new Error(message || fallback)
 }
 
-export type NewRateEntry = { metal: RatedMetal; purity: string; rate: string | number }
+export type NewRateEntry = { metal: RateMetal; purity: string; rate: string | number }
 
 export const metalRateService = {
   /** Latest active rate for every metal/purity. */
@@ -39,7 +39,7 @@ export const metalRateService = {
   },
 
   /** Rate history, newest first. */
-  async fetchHistory(filter: { metal?: RatedMetal | ''; purity?: string; from?: string; to?: string; limit?: number } = {}): Promise<MetalRate[]> {
+  async fetchHistory(filter: { metal?: RateMetal | ''; purity?: string; from?: string; to?: string; limit?: number } = {}): Promise<MetalRate[]> {
     let query = supabase
       .from('metal_rates')
       .select('*')

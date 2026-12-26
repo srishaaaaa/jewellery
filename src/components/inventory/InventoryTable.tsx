@@ -35,7 +35,7 @@ import { getErrorMessage } from '../../lib/errorMessage'
 import { lowStockLimit } from '../../lib/stockLevels'
 import { useMetalRateStore } from '../../store/metalRateStore'
 import { currentProductPrice } from '../../lib/jewelleryProduct'
-import { formatWeight, isRatedMetal, ITEM_STATUS_LABELS, metalLabel } from '../../lib/jewellery'
+import { formatWeight, ITEM_STATUS_LABELS, metalLabel, usesMetalRate } from '../../lib/jewellery'
 
 type InventoryTab = 'stock' | 'products' | 'analytics'
 
@@ -478,7 +478,7 @@ export const InventoryTable: React.FC = () => {
                         {/* Price */}
                         <td className="px-3 py-3 whitespace-nowrap text-right font-black text-xs text-gray-900">
                           <div className="inline-flex items-center justify-end gap-1.5 group">
-                            {isRatedMetal(jewelleryOf(item)?.metalType) ? (
+                            {usesMetalRate(jewelleryOf(item)?.metalType, jewelleryOf(item)?.metalName) ? (
                               <span className="flex flex-col items-end whitespace-nowrap leading-tight" title="Calculated from today's metal rate">
                                 {currentProductPrice(jewelleryOf(item)!, rates) == null
                                   ? <span className="text-amber-700">Rate missing</span>
@@ -488,7 +488,7 @@ export const InventoryTable: React.FC = () => {
                             ) : (
                             <span>{formatCurrency(item.price)}</span>
                             )}
-                            {role === 'admin' && !isRatedMetal(jewelleryOf(item)?.metalType) && (
+                            {role === 'admin' && !usesMetalRate(jewelleryOf(item)?.metalType, jewelleryOf(item)?.metalName) && (
                               <button
                                 type="button"
                                 onClick={() => setPriceModalItem(item)}

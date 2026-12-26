@@ -3139,14 +3139,14 @@ export default function Pos(props: PosProps = {}) {
                 {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
               </div>
               {/* Live calculation */}
-              <div className="h-fit rounded-xl bg-[#0B0B0B] p-4 text-white ring-1 ring-[#D4AF37]/50 md:sticky md:top-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D4AF37]">Exchange Value</p>
-                <p className="mt-1 text-3xl font-black text-[#F3E5AB]">{formatCurrency(oldGoldPreview.value)}</p>
-                <div className="mt-4 space-y-2 border-t border-white/10 pt-3 text-xs">
-                  <div className="flex justify-between gap-2"><span className="text-white/60">Net weight</span><span className="font-bold">{oldGoldNet.toFixed(3)} g</span></div>
-                  <div className="flex justify-between gap-2"><span className="text-white/60">After melting</span><span className="font-bold">{oldGoldPreview.effectiveWeight.toFixed(3)} g</span></div>
-                  <div className="flex justify-between gap-2"><span className="text-white/60">Rate{oldGoldForm.exchangeRate.trim() === '' && suggestedOldGoldRate ? ' (today)' : ''}</span><span className="font-bold">{formatCurrency(oldGoldRate)}/g</span></div>
-                  <div className="flex justify-between gap-2"><span className="text-white/60">Metal value</span><span className="font-bold">{formatCurrency(oldGoldPreview.grossValue)}</span></div>
+              <div className="h-fit rounded-xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#FBF3DE] via-[#FFFBF0] to-[#F6E7BF] p-4 text-black md:sticky md:top-0">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8A6A1E]">Exchange Value</p>
+                <p className="mt-1 text-3xl font-black text-[#0B0B0B]">{formatCurrency(oldGoldPreview.value)}</p>
+                <div className="mt-4 space-y-2 border-t border-[#D4AF37]/40 pt-3 text-xs">
+                  <div className="flex justify-between gap-2"><span className="text-black/60">Net weight</span><span className="font-bold">{oldGoldNet.toFixed(3)} g</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-black/60">After melting</span><span className="font-bold">{oldGoldPreview.effectiveWeight.toFixed(3)} g</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-black/60">Rate{oldGoldForm.exchangeRate.trim() === '' && suggestedOldGoldRate ? ' (today)' : ''}</span><span className="font-bold">{formatCurrency(oldGoldRate)}/g</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-black/60">Metal value</span><span className="font-bold">{formatCurrency(oldGoldPreview.grossValue)}</span></div>
                 </div>
               </div>
             </div>

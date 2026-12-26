@@ -1,15 +1,23 @@
 import { useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './supabase'
-import { DEFAULT_CUSTOM_METALS } from './jewellery'
+import { DEFAULT_CUSTOM_METALS, setRatedCustomMetals } from './jewellery'
 
 /**
  * Metals the shop adds itself (Rose Gold, White Gold, Palladium, Diamond...).
  * The list lives in store_settings.custom_metals and is edited in Store Settings > Metal Types.
- * An item made of one of them is saved with metal_type "other" and its own metal_name,
- * so it is priced from the item's own price (never from a shared metal rate).
+ * An item made of one of them is saved with metal_type "other" and its own metal_name.
+ * Metals listed in store_settings.rated_metals are priced from their own daily rate on the
+ * Metal Rates page; the rest are priced from each item's own price.
  */
 
 let cache: string[] | null = null
+let ratedCache: string[] = []
+const ratedListeners = new Set<(list: string[]) => void>()
+const publishRated = (list: string[]) => {
+  ratedCache = list
+  setRatedCustomMetals(list)
+  ratedListeners.forEach((fn) => fn(list))
+}
 let pending: Promise<string[]> | null = null
 const listeners = new Set<(list: string[]) => void>()
 
@@ -40,9 +48,13 @@ export const loadCustomMetals = (force = false): Promise<string[]> => {
     return Promise.resolve(cache!)
   }
   pending = (async () => {
-    const { data, error } = await supabase.from('store_settings').select('custom_metals').eq('id', 1).maybeSingle()
+    let { data, error } = await supabase.from('store_settings').select('custom_metals, rated_metals').eq('id', 1).maybeSingle()
+    // Before the database update rated_metals does not exist yet: read the metals alone.
+    if (error && /rated_metals/.test(error.message)) ({ data, error } = await supabase.from('store_settings').select('custom_metals').eq('id', 1).maybeSingle())
+    const row = (data || {}) as { custom_metals?: unknown; rated_metals?: unknown }
     // Before the database update the column does not exist yet: fall back to the default list.
-    const list = error || !data ? [...DEFAULT_CUSTOM_METALS] : cleanMetalList((data as { custom_metals?: unknown }).custom_metals)
+    const list = error || !data ? [...DEFAULT_CUSTOM_METALS] : cleanMetalList(row.custom_metals)
+    publishRated(cleanMetalList(row.rated_metals).filter((n) => list.some((m) => m.toLowerCase() === n.toLowerCase())))
     publish(list)
     pending = null
     return list
@@ -61,7 +73,30 @@ export const saveCustomMetals = async (list: string[]): Promise<string | null> =
       : error.message
   }
   publish(clean)
+  const keptRated = ratedCache.filter((n) => clean.some((m) => m.toLowerCase() === n.toLowerCase()))
+  if (keptRated.length !== ratedCache.length) await saveRatedMetals(keptRated)
   return null
+}
+
+/** Saves which shop-added metals are priced from a daily rate. Returns an error message, or null. */
+export const saveRatedMetals = async (list: string[]): Promise<string | null> => {
+  const clean = cleanMetalList(list)
+  if (!isSupabaseConfigured) { publishRated(clean); return null }
+  const { error } = await supabase.from('store_settings').update({ rated_metals: clean }).eq('id', 1)
+  if (error) return error.message
+  publishRated(clean)
+  return null
+}
+
+/** Shop-added metals priced from a daily rate, kept up to date when changed in Store Settings. */
+export const useRatedMetals = (): string[] => {
+  const [list, setList] = useState<string[]>(ratedCache)
+  useEffect(() => {
+    ratedListeners.add(setList)
+    void loadCustomMetals().then(() => setList(ratedCache))
+    return () => { ratedListeners.delete(setList) }
+  }, [])
+  return list
 }
 
 /** The shop's own metals, kept up to date when they are edited in Store Settings. */

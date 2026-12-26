@@ -14,12 +14,14 @@ import {
   RATE_SLOTS,
   STANDARD_PURITY,
   localIsoDate,
-  metalLabel,
   rateKey,
   validateRateInput,
+  customRateKey,
+  rateSlotLabel,
   type MetalRate,
-  type RatedMetal,
+  type RateMetal,
 } from '../lib/jewellery'
+import { useRatedMetals } from '../lib/customMetals'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[#D4AF37] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
@@ -30,7 +32,10 @@ const fmtDateTime = (iso: string) => {
   return `${d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}, ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`
 }
 
-type PendingChange = { metal: RatedMetal; purity: string; from: number | null; to: number }
+type PendingChange = { metal: RateMetal; purity: string; from: number | null; to: number }
+/** Metal column in the history: "Gold", "Silver", or the shop's own metal name. */
+const historyMetal = (r: MetalRate) => (r.metalType === 'other' ? rateSlotLabel('other', r.purity) : METAL_LABELS[r.metalType])
+const historyPurity = (r: MetalRate) => (r.metalType === 'other' || r.purity === STANDARD_PURITY ? 'Standard' : r.purity)
 
 function MetalRatesPanel() {
   const role = useAdminAuthStore((s) => s.role)
@@ -40,7 +45,10 @@ function MetalRatesPanel() {
   const [historyLoading, setHistoryLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [filterMetal, setFilterMetal] = useState<RatedMetal | ''>('')
+  const [filterMetal, setFilterMetal] = useState<RateMetal | ''>('')
+  // Shop-added metals priced from a daily rate (Store Settings > Metal Types)
+  const ratedCustom = useRatedMetals()
+  const allSlots = useMemo(() => [...RATE_SLOTS, ...ratedCustom.map((n) => ({ metal: 'other' as const, purity: customRateKey(n) }))], [ratedCustom])
   const [filterPurity, setFilterPurity] = useState('')
   const [filterFrom, setFilterFrom] = useState('')
   const [filterTo, setFilterTo] = useState('')
@@ -76,7 +84,7 @@ function MetalRatesPanel() {
 
   const openUpdate = () => {
     const initial: Record<string, string> = {}
-    for (const slot of RATE_SLOTS) {
+    for (const slot of allSlots) {
       const current = rates[rateKey(slot.metal, slot.purity)]
       initial[rateKey(slot.metal, slot.purity)] = current ? String(current.ratePerGram) : ''
     }
@@ -93,7 +101,7 @@ function MetalRatesPanel() {
   const reviewChanges = (event: FormEvent) => {
     event.preventDefault()
     const changes: PendingChange[] = []
-    for (const slot of RATE_SLOTS) {
+    for (const slot of allSlots) {
       const key = rateKey(slot.metal, slot.purity)
       const raw = (form[key] || '').trim()
       const current = rates[key]
@@ -147,7 +155,7 @@ function MetalRatesPanel() {
   }
 
   const deleteRate = async (row: MetalRate) => {
-    if (!window.confirm(`Delete the ${metalLabel(row.metalType, row.purity)} rate of ${formatCurrency(row.ratePerGram)}/g from ${fmtDateTime(row.effectiveFrom)}?
+    if (!window.confirm(`Delete the ${rateSlotLabel(row.metalType, row.purity)} rate of ${formatCurrency(row.ratePerGram)}/g from ${fmtDateTime(row.effectiveFrom)}?
 
 Use this for a wrong entry. If it is the current rate, the previous rate becomes current. Bills already made keep their own rate.`)) return
     try {
@@ -177,20 +185,21 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
   const exportHistory = () => {
     downloadCsv(`metal_rates_${today}.csv`, [
       ['Date & Time', 'Metal', 'Purity', 'Rate per gram (INR)', 'Updated By', 'Note'],
-      ...history.map((r) => [csvDate(r.effectiveFrom, true), METAL_LABELS[r.metalType], r.purity === STANDARD_PURITY ? 'Standard' : r.purity, r.ratePerGram.toFixed(2), r.createdBy, r.note]),
+      ...history.map((r) => [csvDate(r.effectiveFrom, true), historyMetal(r), historyPurity(r), r.ratePerGram.toFixed(2), r.createdBy, r.note]),
     ])
   }
 
   /** Every current rate, in board order: gold purities (standard, then custom), silver, platinum. */
-  const rateSlots: Array<[RatedMetal, string]> = [
-    ...[...GOLD_PURITIES, ...customPurities].map((p) => ['gold', p] as [RatedMetal, string]),
+  const rateSlots: Array<[RateMetal, string]> = [
+    ...[...GOLD_PURITIES, ...customPurities].map((p) => ['gold', p] as [RateMetal, string]),
     ['silver', STANDARD_PURITY],
     ['platinum', STANDARD_PURITY],
+    ...ratedCustom.map((n) => ['other', customRateKey(n)] as [RateMetal, string]),
   ]
-  const metalTone: Record<RatedMetal, string> = { gold: 'bg-[#D4AF37]', silver: 'bg-slate-400', platinum: 'bg-sky-400' }
-  const slotLabel = (metal: RatedMetal, purity: string) => (purity === STANDARD_PURITY ? METAL_LABELS[metal] : `${METAL_LABELS[metal]} ${purity}`)
+  const metalTone: Record<RateMetal, string> = { gold: 'bg-[#D4AF37]', silver: 'bg-slate-400', platinum: 'bg-sky-400', other: 'bg-rose-300' }
+  const slotLabel = rateSlotLabel
 
-  const renderRateTile = (metal: RatedMetal, purity: string) => {
+  const renderRateTile = (metal: RateMetal, purity: string) => {
     const current = rates[rateKey(metal, purity)]
     const updatedToday = current && localIsoDate(new Date(current.effectiveFrom)) === today
     return (
@@ -242,9 +251,10 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
         <h3 className="flex items-center gap-2 text-sm font-black text-[#000000]"><History size={16} className="text-[#A88426]" /> Rate History</h3>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <select className={`${inputClass} sm:w-48`} value={filterMetal} onChange={(e) => { setFilterMetal(e.target.value as RatedMetal | ''); setFilterPurity('') }} aria-label="Metal">
+        <select className={`${inputClass} sm:w-48`} value={filterMetal} onChange={(e) => { setFilterMetal(e.target.value as RateMetal | ''); setFilterPurity('') }} aria-label="Metal">
           <option value="">All Metals</option>
           {(['gold', 'silver', 'platinum'] as const).map((m) => <option key={m} value={m}>{METAL_LABELS[m]}</option>)}
+          {ratedCustom.length > 0 && <option value="other">Your Metals</option>}
         </select>
         <select
           className={`${inputClass} sm:w-56`}
@@ -260,7 +270,8 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
         >
           <option value="">All Purities</option>
           {(filterMetal === '' || filterMetal === 'gold') && GOLD_PURITIES.map((p) => <option key={p} value={p}>Gold {p}</option>)}
-          {filterMetal !== 'gold' && <option value={STANDARD_PURITY}>Standard (Silver / Platinum)</option>}
+          {filterMetal !== 'gold' && filterMetal !== 'other' && <option value={STANDARD_PURITY}>Standard (Silver / Platinum)</option>}
+          {(filterMetal === '' || filterMetal === 'other') && ratedCustom.map((n) => <option key={n} value={customRateKey(n)}>{n}</option>)}
         </select>
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2 shadow-sm">
           <label className="flex items-center gap-1.5">
@@ -298,8 +309,8 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
             ) : historyWithChange.map(({ row, change }) => (
               <tr key={row.id} className="hover:bg-emerald-50/30 transition-colors">
                 <td className="px-4 py-3.5 font-semibold text-[#000000]">{fmtDateTime(row.effectiveFrom)}</td>
-                <td className="px-4 py-3.5 font-bold text-[#000000]">{METAL_LABELS[row.metalType]}</td>
-                <td className="px-4 py-3.5 text-[#000000]">{row.purity === STANDARD_PURITY ? 'Standard' : row.purity}</td>
+                <td className="px-4 py-3.5 font-bold text-[#000000]">{historyMetal(row)}</td>
+                <td className="px-4 py-3.5 text-[#000000]">{historyPurity(row)}</td>
                 <td className="px-4 py-3.5 font-black text-[#000000]">{formatCurrency(row.ratePerGram)}</td>
                 <td className={`px-4 py-3.5 text-xs font-black ${change == null || change === 0 ? 'text-[#9CA3AF]' : change > 0 ? 'text-emerald-700' : 'text-red-600'}`}>
                   {change == null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatCurrency(Math.abs(change))}`}
@@ -330,8 +341,8 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
               {confirming.map((c) => (
                 <p key={rateKey(c.metal, c.purity)} className="rounded-xl bg-black/[0.03] px-3 py-2.5 text-sm font-bold text-[#000000]">
                   {c.from == null
-                    ? `Set ${metalLabel(c.metal, c.purity)} rate to ${formatCurrency(c.to)}/g?`
-                    : `Update ${metalLabel(c.metal, c.purity)} rate from ${formatCurrency(c.from)}/g to ${formatCurrency(c.to)}/g?`}
+                    ? `Set ${rateSlotLabel(c.metal, c.purity)} rate to ${formatCurrency(c.to)}/g?`
+                    : `Update ${rateSlotLabel(c.metal, c.purity)} rate from ${formatCurrency(c.from)}/g to ${formatCurrency(c.to)}/g?`}
                 </p>
               ))}
               <p className="rounded-xl bg-amber-50 p-3 text-[11px] font-semibold text-amber-800">
@@ -343,11 +354,11 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
               <div>
                 <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#A88426]">All rates (₹ per gram)</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {RATE_SLOTS.map((slot) => {
+                  {allSlots.map((slot) => {
                     const key = rateKey(slot.metal, slot.purity)
                     const current = rates[key]
                     return (
-                      <Field key={key} label={slotLabel(slot.metal, slot.purity)}>
+                      <Field key={key} label={rateSlotLabel(slot.metal, slot.purity)}>
                         <input type="number" min="0.01" step="0.01" inputMode="decimal" className={inputClass} placeholder="0.00"
                           value={form[key] ?? ''}
                           onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />

@@ -6,7 +6,7 @@ import { useSound } from '../context/SoundContext'
 import { ModalPortal } from './ModalPortal'
 import { useMetalRateStore } from '../store/metalRateStore'
 import { currentProductPrice } from '../lib/jewelleryProduct'
-import { formatWeight, isRatedMetal, metalLabel, METAL_LABELS } from '../lib/jewellery'
+import { formatWeight, isRatedMetal, metalLabel, METAL_LABELS, usesMetalRate } from '../lib/jewellery'
 import { useCustomMetals } from '../lib/customMetals'
 
 interface CatalogModalProps {
@@ -147,7 +147,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
       name: editForm.name.trim(),
       category: categoryName,
       category_id: selectedCategory.id,
-      ...(isRatedMetal(editingProduct.metalType) ? {} : { price: Number(editForm.price) }),
+      ...(usesMetalRate(editingProduct.metalType, editingProduct.metalName) ? {} : { price: Number(editForm.price) }),
       ...metalColumns(editingProduct, editForm.metal),
     }).eq('id', editingProduct.id)
     if (error) { play('error'); setEditError(error.message); setEditLoading(false); return }
@@ -211,7 +211,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
                 </div>
                 <div>
                   <label className="block text-[10px] font-black text-[#000000] tracking-wider uppercase mb-1.5">Price (₹)</label>
-                  {isRatedMetal(editingProduct.metalType) ? (
+                  {usesMetalRate(editingProduct.metalType, editingProduct.metalName) ? (
                     <div className="w-full px-4 py-3 bg-white border border-black/10 rounded-xl text-[12px] font-bold text-[#000000]">
                       Calculated from the metal rate
                     </div>
@@ -224,7 +224,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
               </div>
               <div>
                 <label className="block text-[10px] font-black text-[#000000] tracking-wider uppercase mb-1.5">Metal Type</label>
-                {isRatedMetal(editingProduct.metalType) ? (
+                {usesMetalRate(editingProduct.metalType, editingProduct.metalName) ? (
                   <div className="w-full px-4 py-3 bg-white border border-black/10 rounded-xl text-[12px] font-bold text-[#000000]">
                     {metalLabel(editingProduct.metalType, editingProduct.purity, editingProduct.metalName)}: change it in Inventory
                   </div>

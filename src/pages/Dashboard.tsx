@@ -3869,34 +3869,35 @@ export default function Dashboard() {
                     const isExpired = coupon.expiry_date ? new Date(coupon.expiry_date) < new Date() : false
                     const isExhausted = coupon.usage_limit !== null && coupon.usage_count >= coupon.usage_limit
                     const isEditing = editingCouponId === coupon.id
+                    const isLive = coupon.is_active && !isExpired && !isExhausted
                     return (
                       <div key={coupon.id}
-                        className={`relative overflow-hidden rounded-xl bg-[#0B0B0B] text-white shadow-md transition-all ring-1 ${isEditing ? 'ring-2 ring-[#D4AF37]' : 'ring-[#A88426]/50 hover:ring-[#D4AF37]'} ${!coupon.is_active || isExpired || isExhausted ? 'opacity-70' : ''}`}>
-                        <div className="pointer-events-none absolute inset-0 opacity-[0.06] bg-[repeating-linear-gradient(45deg,#D4AF37_0_1px,transparent_1px_12px),repeating-linear-gradient(-45deg,#D4AF37_0_1px,transparent_1px_12px)]" />
+                        className={`relative overflow-hidden rounded-xl text-black shadow-sm transition-all ring-1 ${isLive ? 'bg-gradient-to-br from-[#FFFBF0] via-[#FBF3DE] to-[#F6E7BF]' : 'bg-[#F7F7F5]'} ${isEditing ? 'ring-2 ring-[#A88426]' : isLive ? 'ring-[#D4AF37]/60 hover:ring-[#A88426]' : 'ring-black/10'}`}>
+                        <div className="pointer-events-none absolute inset-0 opacity-[0.08] bg-[repeating-linear-gradient(45deg,#A88426_0_1px,transparent_1px_12px),repeating-linear-gradient(-45deg,#A88426_0_1px,transparent_1px_12px)]" />
                         <div className="relative flex flex-col sm:flex-row">
                           {/* Offer */}
-                          <div className="flex shrink-0 flex-col items-center justify-center px-5 py-4 sm:w-32 sm:border-r sm:border-dashed sm:border-[#A88426]/60">
-                            <Gem className="mb-1.5 h-4 w-4 text-[#D4AF37]" strokeWidth={1.5} />
-                            <p className="font-serif text-4xl font-bold leading-none text-[#D4AF37]">{coupon.percentage}%</p>
-                            <p className="mt-1 font-serif text-sm font-bold tracking-[0.3em] text-[#F3E5AB]">OFF</p>
+                          <div className="flex shrink-0 flex-col items-center justify-center px-5 py-4 sm:w-32 sm:border-r sm:border-dashed sm:border-[#A88426]/50">
+                            <Gem className={`mb-1.5 h-4 w-4 ${isLive ? 'text-[#A88426]' : 'text-black/35'}`} strokeWidth={1.5} />
+                            <p className={`font-serif text-4xl font-bold leading-none ${isLive ? 'text-[#8A6A1E]' : 'text-black/40'}`}>{coupon.percentage}%</p>
+                            <p className={`mt-1 font-serif text-sm font-bold tracking-[0.3em] ${isLive ? 'text-[#0B0B0B]' : 'text-black/40'}`}>OFF</p>
                           </div>
                           {/* Code and terms */}
                           <div className="min-w-0 flex-1 px-4 py-3.5 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="rounded-md bg-gradient-to-b from-[#E9C95A] to-[#A88426] px-2.5 py-1 font-mono text-sm font-black tracking-[0.2em] text-[#0B0B0B]">{coupon.code}</span>
-                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${coupon.is_active ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/10 text-white/60'}`}>
+                              <span className={`rounded-md px-2.5 py-1 font-mono text-sm font-black tracking-[0.2em] ${isLive ? 'bg-[#0B0B0B] text-[#F3E5AB]' : 'bg-black/10 text-black/55'}`}>{coupon.code}</span>
+                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${coupon.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-black/5 text-black/50'}`}>
                                 {coupon.is_active ? l('Active', 'செயலில்') : l('Inactive', 'செயலற்ற')}
                               </span>
-                              {isExpired && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-red-300">Expired</span>}
-                              {!isExpired && isExhausted && <span className="rounded-full bg-orange-400/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-orange-300">Limit reached</span>}
+                              {isExpired && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-red-700">Expired</span>}
+                              {!isExpired && isExhausted && <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-orange-700">Limit reached</span>}
                             </div>
-                            <p className="text-[11px] font-semibold text-[#CFC6B0]">
+                            <p className="text-[11px] font-bold text-black/75">
                               {coupon.min_order_value > 0 ? `Min. purchase ₹${coupon.min_order_value.toLocaleString('en-IN')}` : 'No minimum'}
                               {coupon.expiry_date ? ` · Valid till ${new Date(coupon.expiry_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` : ' · No expiry'}
                             </p>
-                            <p className="text-[11px] text-white/55">
+                            <p className="text-[11px] font-semibold text-black/50">
                               Used {coupon.usage_count}{coupon.usage_limit ? `/${coupon.usage_limit}` : ''} times
-                              {(coupon.allowed_phones?.length ?? 0) > 0 && <span className="ml-1.5 rounded bg-[#D4AF37]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#E9C95A]">Only for {coupon.allowed_phones!.length} customer{coupon.allowed_phones!.length === 1 ? '' : 's'}</span>}
+                              {(coupon.allowed_phones?.length ?? 0) > 0 && <span className="ml-1.5 rounded border border-[#D4AF37]/50 bg-white/70 px-1.5 py-0.5 text-[10px] font-bold text-[#8A6A1E]">Only for {coupon.allowed_phones!.length} customer{coupon.allowed_phones!.length === 1 ? '' : 's'}</span>}
                             </p>
                           </div>
                           {/* Actions */}
@@ -3913,21 +3914,21 @@ export default function Dashboard() {
                             <button
                               onClick={() => void toggleCoupon(coupon)}
                               title={coupon.is_active ? 'Turn off' : 'Turn on'}
-                              className={`h-8 rounded-lg px-2.5 text-[10px] font-black uppercase tracking-[0.14em] transition-colors cursor-pointer ${coupon.is_active ? 'bg-[#D4AF37]/15 text-[#E9C95A] hover:bg-[#D4AF37]/25' : 'bg-white/10 text-white/70 hover:bg-white/20'}`}
+                              className={`h-8 rounded-lg px-2.5 text-[10px] font-black uppercase tracking-[0.14em] transition-colors cursor-pointer ${coupon.is_active ? 'bg-[#A88426] text-white hover:bg-[#8A6A1E]' : 'border border-black/15 bg-white text-black/60 hover:bg-black/5'}`}
                             >
                               {coupon.is_active ? l('On', 'ஆன்') : l('Off', 'ஆஃப்')}
                             </button>
                             <button
                               onClick={() => startEditCoupon(coupon)}
                               title="Edit"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D4AF37]/50 text-[#E9C95A] transition-colors hover:bg-[#D4AF37]/15 cursor-pointer"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#A88426]/50 bg-white text-[#8A6A1E] transition-colors hover:bg-[#A88426] hover:text-white cursor-pointer"
                             >
                               <Edit2 size={14} />
                             </button>
                             <button
                               onClick={() => void deleteCoupon(coupon)}
                               title="Delete"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-400/40 text-red-300 transition-colors hover:bg-red-500/15 cursor-pointer"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition-colors hover:bg-red-50 cursor-pointer"
                             >
                               <Trash2 size={14} />
                             </button>

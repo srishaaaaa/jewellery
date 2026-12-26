@@ -9,7 +9,7 @@ import { certificateService, looseStoneService, type GemCertificate, type LooseS
 
 type Box = { label: string; value: string; hint: string; tone?: 'red' | 'green' }
 type Section = { id: string; title: string; icon: typeof Boxes; tab: string; boxes: Box[] }
-type Coupon = { is_active: boolean; expiry_date: string | null }
+type Coupon = { is_active: boolean; expiry_date: string | null; usage_count?: number | null }
 
 /**
  * Analytics: one row of boxes per section (Sales Desk, Inventory, Loose Stones & Certificates,
@@ -28,7 +28,7 @@ export function SectionAnalytics({ from, to, billKind = 'all', onOpen }: { from:
     Promise.all([
       safe(quotationService.list()), safe(returnService.list()), safe(repairService.list()), safe(advanceService.list()),
       safe(looseStoneService.list()), safe(certificateService.list()), safe(customerService.fetchAll()),
-      safe(Promise.resolve(supabase.from('coupons').select('is_active, expiry_date')).then(({ data: rows }) => (rows || []) as Coupon[])),
+      safe(Promise.resolve(supabase.from('coupons').select('is_active, expiry_date, usage_count')).then(({ data: rows }) => (rows || []) as Coupon[])),
     ]).then(([quotations, returns, repairs, advances, stones, certs, customers, coupons]) => {
       if (live) setData({ quotations, returns, repairs, advances, stones, certs, customers, coupons })
     })
@@ -66,6 +66,9 @@ export function SectionAnalytics({ from, to, billKind = 'all', onOpen }: { from:
   const bdays = data.customers.filter((c) => c.birthday && c.birthday.slice(5, 7) === month).length
   const annivs = data.customers.filter((c) => c.anniversary && c.anniversary.slice(5, 7) === month).length
   const noDates = data.customers.filter((c) => !c.birthday && !c.anniversary).length
+  const weekAhead = (() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10) })()
+  const couponUses = data.coupons.reduce((n, c) => n + (Number(c.usage_count) || 0), 0)
+  const expiringSoon = data.coupons.filter((c) => c.is_active && c.expiry_date && c.expiry_date.slice(0, 10) >= today && c.expiry_date.slice(0, 10) <= weekAhead).length
   const activeCoupons = data.coupons.filter((c) => c.is_active && (!c.expiry_date || c.expiry_date.slice(0, 10) >= today)).length
 
   const sections: Section[] = [
@@ -96,6 +99,8 @@ export function SectionAnalytics({ from, to, billKind = 'all', onOpen }: { from:
     { id: 'coupons', title: 'Coupons', icon: Tag, tab: 'coupons', boxes: [
       { label: 'Active coupons', value: String(activeCoupons), hint: `${data.coupons.length} created in all` },
       { label: 'Expired / off', value: String(data.coupons.length - activeCoupons), hint: 'Not usable at checkout' },
+      { label: 'Times used', value: String(couponUses), hint: 'Coupon redemptions on bills' },
+      { label: 'Expiring in 7 days', value: String(expiringSoon), hint: expiringSoon ? 'Send them to customers soon' : 'Nothing ending this week', tone: expiringSoon ? 'red' : undefined },
     ] },
   ]
 
