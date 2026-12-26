@@ -364,6 +364,8 @@ export function PortalSchemeDetail() {
 }
 
 // ── Purchases (items on the bills, as billed) ──
+const filterBox = 'h-10 w-full rounded-xl border border-black/15 bg-white px-3 text-sm font-semibold outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15'
+
 export function PortalPurchases() {
   const { data } = usePortal()
   const [q, setQ] = useState('')
@@ -389,32 +391,52 @@ export function PortalPurchases() {
         { icon: Gem, label: 'Gold bought', value: `${goldGrams.toFixed(3)} g`, hint: silverGrams > 0 ? `Silver ${silverGrams.toFixed(3)} g` : 'Net weight' },
         { icon: CalendarClock, label: 'Last purchase', value: lastBill ? shortDate(lastBill.created_at) : '—', hint: lastBill ? formatInvoiceNo(lastBill.invoice_no) : 'No bills yet' },
       ]} />
-      <div className={`${card} mb-4 grid gap-3 sm:grid-cols-4`}>
-        <input className="rounded-xl border border-black/15 px-3 py-2.5 text-sm" placeholder="Invoice / item / category" value={q} onChange={(e) => setQ(e.target.value)} />
-        <input type="date" className="rounded-xl border border-black/15 px-3 py-2.5 text-sm" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <input type="date" className="rounded-xl border border-black/15 px-3 py-2.5 text-sm" value={to} onChange={(e) => setTo(e.target.value)} />
-        <select className="rounded-xl border border-black/15 px-3 py-2.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All payment statuses</option>{Object.entries(PAY_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <div className={`${card} mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4`}>
+        <input className={filterBox} placeholder="Invoice / item / category" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="date" aria-label="From date" className={filterBox} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <input type="date" aria-label="To date" className={filterBox} value={to} onChange={(e) => setTo(e.target.value)} />
+        <select className={filterBox} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All payment statuses</option>{Object.entries(PAY_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </div>
       {visible.length === 0 ? <div className={card}><p className="text-sm text-black/60">No purchases match.</p></div> : (
         <div className="grid gap-3 xl:grid-cols-2">
           {visible.map(({ b, k, it }) => {
             const j = it.jewellery
             const stones = j ? describeStones(normalizeStoneDetails(j.stones)) || j.stone_summary : ''
+            const cells: Array<[string, string]> = j ? [
+              ['Metal', metalLabel(j.metal_type, j.purity, j.metal_name)],
+              ['Gross', `${j.gross_weight.toFixed(3)} g`],
+              ['Net', `${j.net_weight.toFixed(3)} g`],
+              ['Rate', j.rate_per_gram > 0 ? `${inr(j.rate_per_gram)}/g` : '—'],
+              ['Qty', String(it.quantity)],
+              ...(j.making_amount > 0 ? [['Making', inr(j.making_amount)] as [string, string]] : []),
+              ...(j.wastage_amount > 0 ? [['Wastage', inr(j.wastage_amount)] as [string, string]] : []),
+              ...((j.diamond_value || 0) > 0 ? [['Diamonds', inr(j.diamond_value || 0)] as [string, string]] : []),
+              ...((j.pearl_value || 0) > 0 ? [['Pearls', inr(j.pearl_value || 0)] as [string, string]] : []),
+            ] : []
             return (
-              <Link key={`${b.id}-${k}`} to={`/customer/bills/${b.id}`} className={`${card} block`}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div><p className="text-base font-black">{it.name}</p><p className="text-[11px] font-semibold text-black/60">{shortDate(b.created_at)} · {formatInvoiceNo(b.invoice_no)}{it.category ? ` · ${it.category}` : ''}</p></div>
-                  <div className="text-right"><p className="text-base font-black">{inr(it.line_total)}</p><Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} /></div>
+              <Link key={`${b.id}-${k}`} to={`/customer/bills/${b.id}`} className={`${card} flex flex-col gap-3 hover:border-[#D4AF37]/60`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-black">{it.name}</p>
+                    <p className="text-[11px] font-semibold text-black/55">{shortDate(b.created_at)} · {formatInvoiceNo(b.invoice_no)}{it.category ? ` · ${it.category}` : ''}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <p className="whitespace-nowrap text-base font-black">{inr(it.line_total)}</p>
+                    <Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} />
+                  </div>
                 </div>
-                {j && (
-                  <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:grid-cols-4">
-                    <span>Metal: <b>{metalLabel(j.metal_type, j.purity, j.metal_name)}</b></span><span>Gross / Net: <b>{j.gross_weight.toFixed(3)} / {j.net_weight.toFixed(3)} g</b></span>
-                    <span>Rate: <b>{inr(j.rate_per_gram)}/g</b></span><span>Qty: <b>{it.quantity}</b></span>
-                    {j.making_amount > 0 && <span>Making: <b>{inr(j.making_amount)}</b></span>}{j.wastage_amount > 0 && <span>Wastage: <b>{inr(j.wastage_amount)}</b></span>}
-                    {(j.diamond_value || 0) > 0 && <span>Diamonds: <b>{inr(j.diamond_value || 0)}</b></span>}{(j.pearl_value || 0) > 0 && <span>Pearls: <b>{inr(j.pearl_value || 0)}</b></span>}
+                {cells.length > 0 && (
+                  <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10 sm:grid-cols-4">
+                    {cells.map(([label, value]) => (
+                      <div key={label} className="min-w-0 bg-white px-3 py-2">
+                        <p className="text-[9px] font-black uppercase tracking-wider text-black/45">{label}</p>
+                        <p className="truncate text-xs font-black text-black" title={value}>{value}</p>
+                      </div>
+                    ))}
+                    {Array.from({ length: (4 - (cells.length % 4)) % 4 }, (_, i) => <div key={`pad-${i}`} className="hidden bg-white sm:block" />)}
                   </div>
                 )}
-                {stones && <p className="mt-1 text-[11px] text-black/70">Stones: {stones}</p>}
+                {stones && <p className="text-[11px] font-semibold text-black/60"><span className="font-black text-black/45 uppercase tracking-wider text-[9px] mr-1.5">Stones</span>{stones}</p>}
               </Link>
             )
           })}
