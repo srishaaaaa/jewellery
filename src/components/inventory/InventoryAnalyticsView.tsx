@@ -8,6 +8,7 @@ import {
   Download,
   RefreshCw,
   Search,
+  Calendar,
 } from 'lucide-react'
 import {
   inventoryService,
@@ -23,7 +24,10 @@ import { csvDate } from '../../lib/csv'
 const LEDGER_PAGE = 50
 
 export const InventoryAnalyticsView: React.FC = () => {
-  const [range, setRange] = useState<'all' | 'today' | 'week' | 'month'>('all')
+  const [range, setRange] = useState<'all' | 'today' | 'week' | 'month' | 'custom'>('all')
+  // Custom Range: an empty date means no limit on that side.
+  const [customFrom, setCustomFrom] = useState('')
+  const [customTo, setCustomTo] = useState('')
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState<InventoryAnalyticsSummary>({
     incomingStock: 0,
@@ -39,10 +43,15 @@ export const InventoryAnalyticsView: React.FC = () => {
 
   const computeDateRange = useCallback(() => {
     if (range === 'all') return { start: undefined, end: undefined }
+    if (range === 'custom') {
+      const start = customFrom ? new Date(`${customFrom}T00:00:00`).toISOString() : undefined
+      const end = customTo ? new Date(`${customTo}T23:59:59.999`).toISOString() : undefined
+      return { start, end }
+    }
     const { from, to } = getPresetDates(range)
     const endOfLastDay = new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999)
     return { start: from.toISOString(), end: endOfLastDay.toISOString() }
-  }, [range])
+  }, [range, customFrom, customTo])
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true)
@@ -134,53 +143,27 @@ export const InventoryAnalyticsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Controls & Date Filters */}
-      <div className="bg-white border border-[var(--accent-a40)] rounded-xl p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Date Range Selector Pills */}
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 p-1 bg-white border border-black/10 rounded-xl">
-          <button
-            type="button"
-            onClick={() => setRange('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap text-center ${
-              range === 'all'
-                ? 'bg-[var(--accent)] text-white shadow-xs'
-                : 'text-gray-600 hover:text-black'
-            }`}
-          >
-            All Time
-          </button>
-          <button
-            type="button"
-            onClick={() => setRange('today')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap text-center ${
-              range === 'today'
-                ? 'bg-[var(--accent)] text-white shadow-xs'
-                : 'text-gray-600 hover:text-black'
-            }`}
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            onClick={() => setRange('week')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap text-center ${
-              range === 'week'
-                ? 'bg-[var(--accent)] text-white shadow-xs'
-                : 'text-gray-600 hover:text-black'
-            }`}
-          >
-            This Week
-          </button>
-          <button
-            type="button"
-            onClick={() => setRange('month')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap text-center ${
-              range === 'month'
-                ? 'bg-[var(--accent)] text-white shadow-xs'
-                : 'text-gray-600 hover:text-black'
-            }`}
-          >
-            This Month
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white p-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+            {([['all', 'All Time'], ['today', 'Today'], ['week', 'This Week'], ['month', 'This Month']] as const).map(([k, label]) => (
+              <button key={k} type="button" onClick={() => setRange(k)}
+                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${range === k ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                {label}
+              </button>
+            ))}
+            <button type="button" onClick={() => setRange('custom')}
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${range === 'custom' ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+              <Calendar size={13} className={range === 'custom' ? 'text-[#A88426]' : ''} /> Custom Range
+            </button>
+          </div>
+          {range === 'custom' && (
+            <div className="flex h-9 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
+              <input type="date" aria-label="From date" value={customFrom} max={customTo || undefined} onChange={(e) => setCustomFrom(e.target.value)} className="w-[118px] cursor-pointer border-none bg-transparent text-xs font-bold text-black outline-none focus:ring-0" />
+              <span className="text-[10px] font-black uppercase text-black/40">to</span>
+              <input type="date" aria-label="To date" value={customTo} min={customFrom || undefined} onChange={(e) => setCustomTo(e.target.value)} className="w-[118px] cursor-pointer border-none bg-transparent text-xs font-bold text-black outline-none focus:ring-0" />
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}
@@ -188,7 +171,7 @@ export const InventoryAnalyticsView: React.FC = () => {
           <button
             type="button"
             onClick={loadAnalytics}
-            className="w-9 h-9 rounded-xl border border-gray-300 flex items-center justify-center text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-xl border border-black/10 flex items-center justify-center text-black hover:bg-black/5 transition-colors cursor-pointer shrink-0"
             title="Refresh"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -199,7 +182,7 @@ export const InventoryAnalyticsView: React.FC = () => {
             type="button"
             onClick={exportCsv}
             disabled={filteredMovements.length === 0}
-            className="px-3.5 py-2 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white text-xs font-black hover:bg-[var(--accent-dark)] transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 cursor-pointer disabled:opacity-40 whitespace-nowrap"
             title="Export audit movements log"
           >
             <Download size={13} />

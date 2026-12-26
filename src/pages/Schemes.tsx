@@ -838,10 +838,10 @@ export default function Schemes() {
       <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
+            <thead className="border-b border-black/10 bg-[#F9FAFB]">
               <tr>
-                {['Scheme ID / Start', 'Customer', 'Installment / Paid', 'Paid / Remaining', 'Next Due / Maturity', 'Benefit', 'Status', 'Actions'].map((h) => (
-                  <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>
+                {['Scheme', 'Customer', 'Installment', 'Paid / Balance', 'Next Due', 'Benefit', 'Status', 'Actions'].map((h, i) => (
+                  <th key={h} className={`whitespace-nowrap px-4 py-3 text-[10px] font-black uppercase tracking-wider text-black/60 ${i === 7 ? 'text-right' : 'text-left'}`}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -854,42 +854,43 @@ export default function Schemes() {
                 const status = deriveSchemeStatus(s, today)
                 const canCollect = s.status === 'active'
                 return (
-                  <tr key={s.id} className="hover:bg-emerald-50/30 transition-colors">
-                    <td className="px-4 py-3.5 align-middle">
-                      <p className="font-black text-emerald-700">{s.schemeNumber}</p>
-                      <p className="text-[11px] text-[#000000]">{FREQUENCY_LABELS[s.frequency]} • {fmtDate(s.startDate)}</p>
+                  <tr key={s.id} className="hover:bg-[#FAFAF7] transition-colors">
+                    <td className="whitespace-nowrap px-4 py-3 align-middle">
+                      <p className="font-mono text-[13px] font-black text-[#A88426]">{s.schemeNumber}</p>
+                      <p className="text-[11px] font-semibold text-black/55">{FREQUENCY_LABELS[s.frequency]} · {fmtDate(s.startDate)}</p>
                     </td>
-                    <td className="px-4 py-3.5 align-middle">
-                      <p className="font-bold text-[#000000]">{s.customerName || '—'}</p>
-                      <p className="text-xs text-[#000000]">{s.phone}</p>
+                    <td className="whitespace-nowrap px-4 py-3 align-middle">
+                      <p className="font-black text-black">{s.customerName || '—'}</p>
+                      <p className="font-mono text-[11px] font-semibold text-black/55">{s.phone}</p>
                     </td>
-                    <td className="px-4 py-3.5 align-middle text-xs">
-                      <p className="font-bold text-[#000000]">{installmentLabel(s)}</p>
-                      <p className="text-[#000000]">{s.installmentsPaid} of {s.totalInstallments} paid</p>
+                    <td className="whitespace-nowrap px-4 py-3 align-middle">
+                      <p className="font-black text-black">{installmentLabel(s)}</p>
+                      <div className="mt-1 flex items-center gap-2">
+                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/5"><div className="h-full rounded-full bg-[#A88426]" style={{ width: `${s.totalInstallments ? Math.min(100, (s.installmentsPaid / s.totalInstallments) * 100) : 0}%` }} /></div>
+                        <span className="text-[11px] font-semibold text-black/55">{s.installmentsPaid}/{s.totalInstallments} paid</span>
+                      </div>
                     </td>
-                    <td className="px-4 py-3.5 align-middle text-xs">
-                      <p className="text-emerald-700">Paid: <b>{formatCurrency(s.totalPaid)}</b></p>
-                      {s.totalGrams > 0 && <p className="text-amber-700">Gold: <b>{s.totalGrams.toFixed(3)} g</b> ({s.goldPurity})</p>}
-                      <p className="text-red-600">Remaining: <b>{formatCurrency(schemeRemaining(s))}</b></p>
+                    <td className="whitespace-nowrap px-4 py-3 align-middle">
+                      <p className="font-black text-emerald-700">{formatCurrency(s.totalPaid)}{s.totalGrams > 0 && <span className="ml-1.5 text-[11px] font-bold text-[#8A6A1E]">{s.totalGrams.toFixed(3)} g · {s.goldPurity}</span>}</p>
+                      <p className="text-[11px] font-semibold text-black/55">Balance <b className={schemeRemaining(s) > 0 ? 'text-[#DC2626]' : 'text-black/55'}>{formatCurrency(schemeRemaining(s))}</b></p>
                     </td>
-                    <td className="px-4 py-3.5 align-middle text-xs">
-                      <div className="flex items-center gap-1.5 font-semibold text-gray-700"><CalendarDays size={14} className="text-gray-400 shrink-0" /><span>{s.nextDueDate ? fmtDate(s.nextDueDate) : '—'}</span></div>
-                      <p className="text-[#000000] mt-0.5">Matures {fmtDate(s.maturityDate)}</p>
+                    <td className="whitespace-nowrap px-4 py-3 align-middle">
+                      <p className="flex items-center gap-1.5 font-black text-black"><CalendarDays size={13} className="shrink-0 text-black/35" />{s.nextDueDate ? fmtDate(s.nextDueDate) : '—'}</p>
+                      <p className="text-[11px] font-semibold text-black/55">Matures {fmtDate(s.maturityDate)}</p>
                     </td>
-                    <td className="px-4 py-3.5 align-middle text-xs">
-                      <p className="font-bold text-[#000000]">{describeSchemeBenefit(s, formatCurrency)}</p>
-                      <p className="text-[#000000]">{redemptionLabel(s)}</p>
+                    <td className="max-w-[190px] px-4 py-3 align-middle">
+                      <p className="truncate font-black text-black" title={describeSchemeBenefit(s, formatCurrency)}>{describeSchemeBenefit(s, formatCurrency)}</p>
+                      <p className="truncate text-[11px] font-semibold text-black/55">{redemptionLabel(s)}</p>
                     </td>
-                    <td className="px-4 py-3.5 align-middle">
-                      <span className={`inline-block whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-black ${STATUS_STYLES[status]}`}>{SCHEME_STATUS_LABELS[status]}</span>
+                    <td className="px-4 py-3 align-middle">
+                      <span className={`inline-block whitespace-nowrap rounded-md border px-2 py-1 text-[10px] font-black uppercase tracking-wider ${STATUS_STYLES[status]}`}>{SCHEME_STATUS_LABELS[status]}</span>
                     </td>
-                    <td className="px-4 py-3.5 align-middle">
-                      <div className="flex flex-nowrap items-center gap-1.5">
-                        {canCollect && (
-                          <button type="button" onClick={() => void openCollect(s)} className="flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 text-xs font-black shadow-xs transition-all active:scale-95 cursor-pointer whitespace-nowrap" title="Collect Installment">
-                            Collect
-                          </button>
-                        )}
+                    <td className="px-4 py-3 align-middle">
+                      <div className="flex flex-nowrap items-center justify-end gap-1.5">
+                        <button type="button" onClick={() => { if (canCollect) void openCollect(s) }} tabIndex={canCollect ? 0 : -1} aria-hidden={!canCollect}
+                          className={`h-8 w-[72px] shrink-0 rounded-lg text-[10px] font-black uppercase tracking-wider text-white transition-colors whitespace-nowrap ${canCollect ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer' : 'invisible'}`} title="Collect Installment">
+                          Collect
+                        </button>
                         <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'whatsapp')} title={s.installmentsPaid ? 'Send latest receipt on WhatsApp' : 'No payments yet'} aria-label="Send latest receipt on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`}>
                           <WhatsAppIcon className="w-4 h-4" />
                         </button>
