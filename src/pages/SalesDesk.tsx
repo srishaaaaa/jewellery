@@ -626,16 +626,27 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
       </div>
     </div>
 
-    {!embedded && visibleTabs.length > 1 && (
-      <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
-        {visibleTabs.map(({ key, label, icon: Icon }) => (
-          <button key={key} onClick={() => setTab(key)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer ${tab === key ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
-            <Icon size={14} /> {label}
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      {!embedded && visibleTabs.length > 1 && (
+        <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+          {visibleTabs.map(({ key, label, icon: Icon }) => (
+            <button key={key} onClick={() => setTab(key)}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer ${tab === key ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+              <Icon size={14} /> {label}
+            </button>
+          ))}
+        </div>
     )}
+      <PeriodBar
+        preset={period}
+        from={range.from}
+        to={range.to}
+        onPreset={setPeriod}
+        onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
+        onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
+        onExport={exportCsv}
+        />
+    </div>
 
     {/* Summary boxes for the open section */}
     {(() => {
@@ -686,17 +697,6 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
-    <div className="flex justify-end">
-      <PeriodBar
-        preset={period}
-        from={range.from}
-        to={range.to}
-        onPreset={setPeriod}
-        onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
-        onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
-        onExport={exportCsv}
-      />
-    </div>
     <FilterCard
       tabs={{
           quotations: [['all', 'All'], ['open', 'Open'], ['converted', 'Billed'], ['cancelled', 'Cancelled']],

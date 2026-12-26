@@ -6,7 +6,7 @@ import { PERIODS, type PeriodPreset } from './filterStyles'
  * Period buttons + From / To dates + Export CSV, as on Order History.
  * Picking a period fills the dates; typing a date switches the period to custom.
  */
-export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, exportDisabled, alignEnd, children }: {
+export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, exportDisabled, alignEnd, fill, children }: {
   preset: PeriodPreset
   from: string
   to: string
@@ -17,15 +17,17 @@ export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, 
   exportDisabled?: boolean
   /** Line the pieces up on the right edge when they wrap onto two lines (bar placed opposite page tabs). */
   alignEnd?: boolean
+  /** Always span the full row (bar on its own line), stretching the period buttons so no gap is left. */
+  fill?: boolean
   /** Extra buttons placed after Export CSV (e.g. New Advance Order). */
   children?: React.ReactNode
 }) {
   return (
-    <div className={`flex flex-wrap items-center gap-3 w-full lg:w-auto ${alignEnd ? 'justify-end' : ''}`}>
-      <div className="flex flex-wrap items-center bg-[#F3F4F6] rounded-xl p-1 gap-1 max-w-full">
+    <div className={`flex flex-wrap items-center gap-3 w-full ${fill ? '' : 'lg:w-auto'} ${alignEnd ? 'justify-end' : ''}`}>
+      <div className="flex flex-1 flex-wrap items-center bg-[#F3F4F6] rounded-xl p-1 gap-1 max-w-full">
         {PERIODS.map(([value, label]) => (
           <button key={value} type="button" onClick={() => onPreset(value)}
-            className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap ${preset === value ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+            className={`flex-1 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap ${preset === value ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
             {label}
           </button>
         ))}

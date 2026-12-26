@@ -175,6 +175,7 @@ export const ExpensesView: React.FC = () => {
             onTo={v => { setEndDate(v); setStartDate(range.from); setPeriod('custom') }}
             onExport={() => exportExpensesToCSV(stats.filtered)}
             exportDisabled={stats.filtered.length === 0}
+            fill
           />
         </div>
       )}

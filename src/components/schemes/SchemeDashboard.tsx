@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react'
 import { AlertTriangle, CalendarClock, Coins, Gem, PiggyBank, Trophy } from 'lucide-react'
 import { schemeService, type SchemeInstallment } from '../../services/schemeService'
 import {
@@ -17,7 +17,7 @@ const card = 'bg-white border border-black/10 rounded-2xl p-5 shadow-sm'
 const title = 'text-base font-black text-black mb-4'
 
 /** Schema panel dashboard: collections, gold saved, dues and plan mix, filtered by period. */
-export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]; today: string }) {
+export function SchemeDashboard({ schemes, today, toolbar }: { schemes: JewelleryScheme[]; today: string; toolbar?: ReactNode }) {
   const [payments, setPayments] = useState<SchemeInstallment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -126,7 +126,8 @@ export function SchemeDashboard({ schemes, today }: { schemes: JewelleryScheme[]
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {toolbar}
         <PeriodBar
           preset={preset}
           from={range.from}

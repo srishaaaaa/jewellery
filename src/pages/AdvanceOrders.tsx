@@ -297,6 +297,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
         onTo={v => { setDateFilter('custom'); setToDate(v) }}
         onExport={exportCsv}
         exportDisabled={filtered.length === 0}
+        fill
       />
     </div>
 

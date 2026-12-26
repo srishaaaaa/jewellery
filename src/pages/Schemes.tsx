@@ -775,21 +775,24 @@ export default function Schemes() {
 
   const createTarget = form ? (Number(form.monthlyAmount) || 0) * (form.frequency === 'one_time' ? 1 : (Number(form.totalInstallments) || 0)) : 0
 
+  const viewTabs = (
+    <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+      {([['dashboard', 'Dashboard'], ['schemes', 'Schemes'], ['payments', 'Payment History']] as const).map(([key, label]) => (
+        <button key={key} type="button" onClick={() => setView(key)}
+          className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${view === key ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+
   return <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0 flex-1">
         <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Schema</h2>
         <p className="mt-1 text-xs font-semibold text-black/70">Savings plans and deposits customers redeem on a jewellery bill, with a making / wastage benefit.</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
-          {([['dashboard', 'Dashboard'], ['schemes', 'Schemes'], ['payments', 'Payment History']] as const).map(([key, label]) => (
-            <button key={key} type="button" onClick={() => setView(key)}
-              className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${view === key ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
         {isAdmin && (
           <button onClick={() => { setRulesForm(rules); setModalError(''); setRulesOpen(true) }} className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-black/5 cursor-pointer" title="Scheme Rules">
             <Settings size={16} />
@@ -821,7 +824,9 @@ export default function Schemes() {
     </div>
     )}
 
-    {view === 'dashboard' ? <SchemeDashboard schemes={schemes} today={today} /> : view === 'schemes' ? <>
+    {view !== 'dashboard' && viewTabs}
+
+    {view === 'dashboard' ? <SchemeDashboard schemes={schemes} today={today} toolbar={viewTabs} /> : view === 'schemes' ? <>
       <div className="rounded-2xl border border-black/10 bg-white p-3 shadow-xs flex flex-wrap items-center gap-3">
         <label className="relative flex-1 min-w-[260px]"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" size={16} /><input className={`${filterInput} pl-9`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search scheme ID, customer, phone or scheme name" /></label>
         <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">

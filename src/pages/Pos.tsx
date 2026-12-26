@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, useCallback, type FormEvent } fro
 import { useNavigate } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import {
-  Search, Trash2, Plus, Receipt, Printer,
+  PackageSearch, Trash2, Plus, Receipt, Printer,
   ShoppingBag, MessageCircle,
   X, ChevronDown, Power, Calculator, Check, Clock, Loader2, ArrowLeft, Copy,
   SlidersHorizontal, UserRound, RotateCcw, Scale,
@@ -2113,16 +2113,18 @@ export default function Pos(props: PosProps = {}) {
           <div className="flex-1 flex min-h-[400px] flex-col overflow-visible relative rounded-2xl border border-black/10 bg-white shadow-sm">
             {/* Card Header & Barcode Scanner */}
             <div className="flex flex-col gap-3 border-b border-black/10 px-4 pb-4 pt-4 sm:px-5 sm:pt-5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h3 className="flex items-center gap-2.5 text-[15px] font-black tracking-tight text-[#000000]">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-a10)] text-[var(--accent)]"><Receipt className="h-4 w-4" /></span>
                   Order Items
                   <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-black">{items.length}</span>
+                  {items.length > 0 && <span className="ml-1 text-sm font-black text-[#000000]">{formatCurrency(subtotal)}</span>}
                 </h3>
-                <div className="flex items-center gap-2">
-                  {items.length > 0 && <span className="mr-1 text-sm font-black text-[#000000]">{formatCurrency(subtotal)}</span>}
-                  <button type="button" onClick={() => setCalculatorOpen(true)} title="Calculator" aria-label="Calculator" className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-white text-[#000000] transition-colors hover:bg-black/5 cursor-pointer"><Calculator className="h-4 w-4" /></button>
-                  <button type="button" onClick={clearAll} disabled={items.length === 0} title="Clear order" aria-label="Clear order" className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-white text-red-600 transition-colors hover:bg-red-50 disabled:text-black/25 disabled:hover:bg-white cursor-pointer disabled:cursor-not-allowed"><Trash2 className="h-4 w-4" /></button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => setCalculatorOpen(true)} title="Calculator" aria-label="Calculator" className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-[#000000] transition-colors hover:bg-black/5 cursor-pointer"><Calculator className="h-4 w-4" /></button>
+                  <button type="button" onClick={clearAll} disabled={items.length === 0} className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer border-black/10 bg-white text-[#000000] hover:bg-black/[0.03] disabled:text-black/30 disabled:cursor-not-allowed"><Trash2 className="h-3.5 w-3.5" /> Clear Order</button>
+                  <button type="button" onClick={() => setCatalogOpen(true)} className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer border-black/10 bg-white text-[#000000] hover:bg-black/[0.03]"><PackageSearch className="h-3.5 w-3.5 text-[#A88426]" /> Search Catalog</button>
+                  <button type="button" onClick={() => setAddUnregisteredOpen(true)} className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer border-[#D4AF37]/30 bg-[#FBF3DE]/60 text-[#000000] hover:bg-[#FBF3DE]"><Plus className="h-3.5 w-3.5" /> Add Custom Item</button>
                 </div>
               </div>
 
@@ -2131,28 +2133,6 @@ export default function Pos(props: PosProps = {}) {
                 <BarcodeScannerInput onItemScanned={handleScannedItem} onNotFound={setQuickAddBarcode} clearSignal={scanResetTick} />
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {/* Button 1: Search Catalog */}
-                <button
-                  type="button"
-                  onClick={() => setCatalogOpen(true)}
-                  className="flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-black/10 bg-white px-3.5 text-[10px] font-bold uppercase tracking-wider text-[#000000] transition-colors hover:border-[var(--accent)] hover:bg-black/[0.03] cursor-pointer"
-                >
-                  <Search className="w-3.5 h-3.5 text-[var(--accent)]" />
-                  <span>Search Catalog</span>
-                </button>
-
-                {/* Button 2: Add Item (Ad-Hoc Unregistered) */}
-                <button
-                  type="button"
-                  onClick={() => setAddUnregisteredOpen(true)}
-                  className="flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-black/10 bg-white px-3.5 text-[10px] font-bold uppercase tracking-wider text-[#000000] transition-colors hover:border-[var(--accent)] hover:bg-black/[0.03] cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Custom Item</span>
-                </button>
-
-              </div>
             </div>
 
             {/* Table Header */}

@@ -137,6 +137,16 @@ export function saveStoredCustomSize(size: LabelSizeConfig): LabelSizeConfig[] {
   return updated
 }
 
+export function deleteStoredCustomSize(id: string): LabelSizeConfig[] {
+  const existing = getStoredCustomSizes().filter((s) => s.id !== id)
+  try {
+    localStorage.setItem(CUSTOM_SIZES_KEY, JSON.stringify(existing))
+  } catch (e) {
+    console.error('Failed to delete custom label size:', e)
+  }
+  return existing
+}
+
 export function getAllLabelSizes(): LabelSizeConfig[] {
   return [...DEFAULT_LABEL_SIZES, ...getStoredCustomSizes()]
 }
