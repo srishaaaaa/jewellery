@@ -1,13 +1,11 @@
 import React from 'react'
 import { ExternalLink, Printer, X } from 'lucide-react'
 import { ModalPortal } from '../ModalPortal'
-import { LABEL, MONO, SHEET_FONT, inr, useShopProfile } from './invoiceStyle'
+import { DEFAULT_INVOICE_TERMS, GOLD, LABEL, MONO, SHEET_FONT, inr, useShopProfile } from './invoiceStyle'
 import { gstSplit } from '../../lib/gst'
 import { parseSplitNote, paymentModeLabel } from '../../lib/paymentModes'
 
-/** Shared pieces of the IGMOLS-style invoice / receipt sheet. */
-
-
+/** Shared pieces of the invoice / receipt sheet (Mr.Black layout). */
 
 /** The white A4 sheet. */
 export const Sheet: React.FC<{ children: React.ReactNode; id?: string }> = ({ children, id }) => (
@@ -20,33 +18,27 @@ export const Sheet: React.FC<{ children: React.ReactNode; id?: string }> = ({ ch
   </div>
 )
 
-/** Shop block on the left, document title + meta lines on the right, accent rule below. */
+/** Logo + shop name on the left, gold title badge + number + meta lines on the right. */
 export const SheetHeader: React.FC<{ title: string; number: string; meta: Array<[string, React.ReactNode]> }> = ({ title, number, meta }) => {
   const shop = useShopProfile()
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap', paddingBottom: 24, borderBottom: '2px solid var(--accent)' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, minWidth: 0 }}>
-        <div style={{ width: 60, height: 60, flexShrink: 0, border: '1px solid var(--accent-a30)', borderRadius: 2, padding: 3, background: '#fff' }}>
-          <img src={shop.logo} alt={shop.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', paddingBottom: 20, borderBottom: '1px solid #e4e4e7' }}>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          {shop.logo && <img src={shop.logo} alt={shop.name} style={{ width: 72, height: 72, flexShrink: 0, objectFit: 'contain', borderRadius: 8 }} />}
+          <div style={{ fontSize: 20, fontWeight: 900, letterSpacing: -0.3, lineHeight: 1.2, textTransform: 'uppercase', color: '#18181b' }}>{shop.name}</div>
         </div>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.2, color: 'var(--accent)' }}>{shop.name}</div>
-          {shop.address && <div style={{ fontSize: 11.5, color: '#6b7280', lineHeight: 1.7, marginTop: 4, maxWidth: 300 }}>{shop.address}</div>}
-          {(shop.phone || shop.email) && (
-            <div style={{ fontSize: 11.5, color: '#52525b', marginTop: 6, lineHeight: 1.6 }}>
-              {shop.phone && <div>Phone: {shop.phone}</div>}
-              {shop.email && <div>Email: {shop.email}</div>}
-            </div>
-          )}
-          {shop.gstin && <div style={{ fontSize: 11.5, color: '#374151', marginTop: 2, fontWeight: 500 }}>GSTIN: <span style={{ fontFamily: MONO }}>{shop.gstin}</span></div>}
-        </div>
+        {shop.address && <div style={{ fontSize: 12, color: '#52525b', lineHeight: 1.6, marginTop: 8, maxWidth: 380 }}>{shop.address}</div>}
+        {shop.phone && <div style={{ fontSize: 12, color: '#52525b', marginTop: 4, fontWeight: 500 }}>Phone: {shop.phone}</div>}
+        {shop.email && <div style={{ fontSize: 12, color: '#52525b', fontWeight: 500 }}>Email: {shop.email}</div>}
+        {shop.gstin && <div style={{ fontSize: 12, color: '#27272a', marginTop: 4, fontWeight: 600 }}>GSTIN: <span style={{ fontFamily: MONO }}>{shop.gstin}</span></div>}
       </div>
-      <div style={{ textAlign: 'right', marginLeft: 'auto' }}>
-        <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: -0.2, textTransform: 'uppercase', color: 'var(--accent)' }}>{title}</div>
-        <div style={{ fontSize: 10.5, color: '#6b7280', fontFamily: MONO, marginTop: 2 }}>#{number}</div>
-        <div style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.75 }}>
+      <div style={{ textAlign: 'right', marginLeft: 'auto', flexShrink: 0 }}>
+        <span style={{ display: 'inline-block', padding: '4px 12px', fontSize: 12, fontWeight: 900, borderRadius: 4, textTransform: 'uppercase', letterSpacing: 0.8, background: '#FAF3DC', border: '1px solid #EBCDB6', color: GOLD }}>{title}</span>
+        <div style={{ fontSize: 12, fontFamily: MONO, fontWeight: 700, color: '#3f3f46', marginTop: 8 }}>#{number}</div>
+        <div style={{ fontSize: 12, color: '#71717a', marginTop: 2, lineHeight: 1.6 }}>
           {meta.map(([label, value]) => (
-            <div key={label}><span style={{ color: '#9ca3af' }}>{label}: </span><span style={{ fontWeight: 500 }}>{value}</span></div>
+            <div key={label}>{label}: <span style={{ color: '#3f3f46', fontWeight: 500 }}>{value}</span></div>
           ))}
         </div>
       </div>
@@ -58,32 +50,40 @@ export const SheetHeader: React.FC<{ title: string; number: string; meta: Array<
 export const BilledTo: React.FC<{ name: string; phone?: string; extra?: React.ReactNode }> = ({ name, phone, extra }) => {
   const shop = useShopProfile()
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', padding: '20px 0', borderBottom: '1px solid #e5e7eb' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', padding: '16px 0', borderBottom: '1px solid #e4e4e7' }}>
       <div style={{ minWidth: 0 }}>
         <div style={LABEL}>Billed To</div>
-        <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 6, wordBreak: 'break-word' }}>{name || 'Walk-in Customer'}</div>
-        {phone && <div style={{ fontSize: 11, color: '#4b5563', fontFamily: MONO, marginTop: 4 }}>{phone}</div>}
+        <div style={{ fontSize: 14, fontWeight: 600, color: '#18181b', marginTop: 4, wordBreak: 'break-word' }}>{name || 'Walk-in Customer'}</div>
+        {phone
+          ? <div style={{ fontSize: 12, color: '#52525b', fontFamily: MONO, marginTop: 2 }}>{phone}</div>
+          : <div style={{ fontSize: 12, color: '#a1a1aa', fontStyle: 'italic', marginTop: 2 }}>Walk-in Counter Sale</div>}
         {extra}
       </div>
       <div style={{ textAlign: 'right' }}>
         <div style={LABEL}>Place of Supply</div>
-        <div style={{ fontSize: 12.5, fontWeight: 600, marginTop: 6 }}>{shop.placeOfSupply}</div>
+        <div style={{ fontSize: 12, fontWeight: 600, color: '#0f172a', marginTop: 4 }}>{shop.placeOfSupply}</div>
       </div>
     </div>
   )
 }
 
 
-/** One label / value line in the totals column. */
-/** "Paid via UPI: ₹5,000" or, for a mixed payment, one line per mode (read from the "Split: …" note). */
+/** One "label …… ₹value" payment line (Mr.Black: label left, amount right). */
+export const PayRow: React.FC<{ label: React.ReactNode; value: number | string; strong?: boolean; tone?: 'good' | 'bad' }> = ({ label, value, strong, tone }) => (
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 12, padding: '2px 0' }}>
+    <span style={{ color: '#475569', fontWeight: 500, minWidth: 0, wordBreak: 'break-word' }}>{label}</span>
+    <span style={{ fontFamily: MONO, whiteSpace: 'nowrap', fontWeight: strong ? 700 : 500, color: tone === 'good' ? '#059669' : tone === 'bad' ? '#e11d48' : '#0f172a' }}>{typeof value === 'number' ? `₹${inr(value)}` : value}</span>
+  </div>
+)
+
+/** "Paid via UPI  ₹5,000" or, for a mixed payment, one line per mode (read from the "Split: …" note). */
 export const PaymentLines: React.FC<{ method: string | null | undefined; amount: number; notes?: string | null; verb?: string }> = ({ method, amount, notes, verb = 'Paid' }) => {
   const split = parseSplitNote(notes)
-  const val = (n: number) => <span style={{ fontFamily: MONO, color: '#111111', fontWeight: 600 }}>₹{inr(n)}</span>
   return (
-    <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 16, lineHeight: 1.8 }}>
+    <div style={{ marginTop: 14, paddingTop: 8, borderTop: '1px solid #f4f4f5' }}>
       {split.length > 0
-        ? <>{split.map(([label, n]) => <div key={label}>{verb} by {label}: {val(n)}</div>)}<div>Total ({paymentModeLabel('mixed')}): {val(amount)}</div></>
-        : <div>{verb} via {paymentModeLabel(method || 'cash')}: {val(amount)}</div>}
+        ? <>{split.map(([label, n]) => <PayRow key={label} label={`${verb} by ${label}`} value={n} />)}<PayRow label={`Total (${paymentModeLabel('mixed')})`} value={amount} strong /></>
+        : <PayRow label={`${verb} via ${paymentModeLabel(method || 'cash')}`} value={amount} strong />}
     </div>
   )
 }
@@ -102,32 +102,41 @@ export const GstRows: React.FC<{ gst: number; taxable: number }> = ({ gst, taxab
 }
 
 export const TotalRow: React.FC<{ label: React.ReactNode; value: React.ReactNode; color?: string }> = ({ label, value, color }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12, color: color || '#4b5563', marginBottom: 8 }}>
+  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12, color: color || '#52525b', marginBottom: 8 }}>
     <span>{label}</span>
-    <span style={{ fontFamily: MONO, color: color || '#111111' }}>{value}</span>
+    <span style={{ fontFamily: MONO, fontWeight: 500, whiteSpace: 'nowrap', color: color || '#18181b' }}>{value}</span>
   </div>
 )
 
-/** The big TOTAL line with the black rule above it. */
-export const GrandTotal: React.FC<{ label: string; value: number; color?: string }> = ({ label, value, color = 'var(--accent)' }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderTop: `2px solid ${color}`, paddingTop: 12, marginTop: 6, color }}>
-    <span style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase' }}>{label}</span>
-    <span style={{ fontSize: 18, fontWeight: 700, fontFamily: MONO }}>₹{inr(value)}</span>
+/** The TOTAL line with the gold rule above it. */
+export const GrandTotal: React.FC<{ label: string; value: number; color?: string }> = ({ label, value, color = GOLD }) => (
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, borderTop: `2px solid ${color}`, padding: '8px 0', marginTop: 8, color }}>
+    <span style={{ fontSize: 14, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0.8 }}>{label}</span>
+    <span style={{ fontSize: 16, fontWeight: 900, fontFamily: MONO, whiteSpace: 'nowrap' }}>₹{inr(value)}</span>
   </div>
 )
 
-/** Thank-you line on the left, authorised signatory on the right. */
+/** Terms & Notes on the left, authorised signatory on the right, then the centred "© year SHOP • Powered by Cenexa Systems" line. */
 export const SheetFooter: React.FC<{ note?: string }> = ({ note }) => {
   const shop = useShopProfile()
+  const terms = [...(note ? [note] : []), `Thank you for shopping with ${shop.name}.`, ...DEFAULT_INVOICE_TERMS]
   return (
-    <div style={{ marginTop: 48, paddingTop: 24, borderTop: '1px solid var(--accent-a30)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
-      <div style={{ fontSize: 11, color: '#9ca3af' }}>{note || `Thank you for your visit! • ${shop.name} POS`}</div>
-      <div style={{ textAlign: 'right', marginLeft: 'auto' }}>
-        <div style={{ borderTop: '1px solid #6b7280', width: 150, marginLeft: 'auto', marginBottom: 6 }} />
-        <div style={{ fontSize: 11.5, fontWeight: 600 }}>Authorised Signatory</div>
-        <div style={{ fontSize: 9.5, color: '#9ca3af' }}>For {shop.name}</div>
+    <>
+      <div style={{ marginTop: 28, paddingTop: 12, borderTop: '1px solid #f4f4f5', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
+        <div style={{ fontSize: 11, color: '#64748b', lineHeight: 1.6, flex: '1 1 260px', minWidth: 0 }}>
+          <div style={{ fontWeight: 600, color: '#334155', marginBottom: 2 }}>Terms &amp; Notes:</div>
+          {terms.map(t => <div key={t}>• {t}</div>)}
+        </div>
+        <div style={{ textAlign: 'right', marginLeft: 'auto' }}>
+          <div style={{ borderTop: '1px solid #a1a1aa', width: 150, marginLeft: 'auto', marginBottom: 6 }} />
+          <div style={{ fontSize: 11.5, fontWeight: 600, color: '#18181b' }}>Authorised Signatory</div>
+          <div style={{ fontSize: 9.5, color: '#71717a' }}>For {shop.name}</div>
+        </div>
       </div>
-    </div>
+      <div style={{ marginTop: 24, paddingTop: 10, borderTop: '1px solid #d4d4d8', textAlign: 'center', fontSize: 10, color: '#71717a' }}>
+        © {new Date().getFullYear()} {shop.name} • Powered by Cenexa Systems
+      </div>
+    </>
   )
 }
 

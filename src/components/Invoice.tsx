@@ -2,7 +2,7 @@ import React from 'react'
 import { formatCurrency, formatQuantityDisplay, normalizeStructuredOrderItem, formatInvoiceNo, paymentSplitRows, schemePaidLabel } from '../lib/retail'
 import { formatPhoneDisplay } from '../lib/phone'
 import { amountInWords } from '../lib/amountInWords'
-import { BilledTo, GrandTotal, Sheet, SheetFooter, SheetHeader, TotalRow } from './invoice/InvoiceParts'
+import { BilledTo, GrandTotal, PayRow, Sheet, SheetFooter, SheetHeader, TotalRow } from './invoice/InvoiceParts'
 import { LABEL, MONO, TD, TH, inr, useShopProfile } from './invoice/invoiceStyle'
 import { formatWeight, metalLabel, type JewellerySnapshot } from '../lib/jewellery'
 import { gstSplit } from '../lib/gst'
@@ -163,7 +163,7 @@ export const Invoice: React.FC<InvoiceProps> = ({
   const meta: Array<[string, React.ReactNode]> = [
     ['Date', billDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })],
     ['Time', billDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })],
-    ['Payment', `${(paymentMode || (isCredit ? 'Credit' : 'Cash')).toUpperCase()} • ${String(status).toUpperCase()}`],
+    ['Mode', `${(paymentMode || (isCredit ? 'Credit' : 'Cash')).toUpperCase()} • ${String(status).toUpperCase()}`],
   ]
   if (channel) meta.push(['Channel', channel.toUpperCase()])
   if (isUnpaidCredit && dueDateStr) meta.push(['Due', dueDateStr])
@@ -201,7 +201,7 @@ export const Invoice: React.FC<InvoiceProps> = ({
             <th style={{ ...TH, textAlign: 'left' }}>Item Description</th>
             <th style={{ ...TH, width: 56, textAlign: 'center' }}>Qty</th>
             <th style={{ ...TH, width: 96, textAlign: 'right' }}>Rate (₹)</th>
-            <th style={{ ...TH, width: 108, textAlign: 'right' }}>Amount (₹)</th>
+            <th style={{ ...TH, width: 108, textAlign: 'right' }}>Total (₹)</th>
           </tr>
         </thead>
         <tbody>
@@ -240,24 +240,19 @@ export const Invoice: React.FC<InvoiceProps> = ({
       </table>
 
       {/* Words + payment on the left, totals on the right */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 32, flexWrap: 'wrap', marginTop: 12, paddingTop: 16, borderTop: '1px solid #e5e7eb' }}>
-        <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 32, flexWrap: 'wrap', marginTop: 8, paddingTop: 16, borderTop: '1px solid #e4e4e7' }}>
+        <div style={{ flex: '1 1 240px', minWidth: 0, maxWidth: 384 }}>
           <div style={LABEL}>Amount in Words</div>
-          <div style={{ fontSize: 12, fontWeight: 600, fontStyle: 'italic', marginTop: 4 }}>{amountInWords(isUnpaidCredit ? total : amountPaid)}</div>
-          <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 16, lineHeight: 1.8 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, fontStyle: 'italic', color: '#0f172a', marginTop: 4, lineHeight: 1.6 }}>{amountInWords(isUnpaidCredit ? total : amountPaid)}</div>
+          <div style={{ marginTop: 14, paddingTop: 8, borderTop: '1px solid #f4f4f5' }}>
             {splitRows.length > 0
-              ? splitRows.map(([label, amount]) => (
-                <div key={label}>Paid by {label}: <span style={{ fontFamily: MONO, color: '#111111', fontWeight: 600 }}>₹{inr(amount)}</span></div>
-              ))
+              ? splitRows.map(([label, amount]) => <PayRow key={label} label={`Paid by ${label}`} value={amount} />)
               : !isUnpaidCredit && (
-                <div>{paymentMode && !/cash/i.test(paymentMode) ? `Paid via ${paymentMode}` : 'Cash Received'}: <span style={{ fontFamily: MONO, color: '#111111', fontWeight: 600 }}>₹{inr(amountReceived > 0 ? amountReceived : amountPaid)}</span></div>
+                <PayRow label={paymentMode && !/cash/i.test(paymentMode) ? `Paid via ${paymentMode}` : 'Cash Received'} value={amountReceived > 0 ? amountReceived : amountPaid} strong />
               )}
-            {changeReturned > 0 && (
-              <div>Change Returned: <span style={{ fontFamily: MONO, color: '#111111', fontWeight: 600 }}>₹{inr(changeReturned)}</span></div>
-            )}
-            {schemeNumber && schemeBalanceAfter != null && (
-              <div>Scheme {schemeNumber} balance: <span style={{ fontFamily: MONO, color: '#111111', fontWeight: 600 }}>₹{inr(schemeBalanceAfter)}</span></div>
-            )}
+            {changeReturned > 0 && <PayRow label="Change Returned" value={changeReturned} />}
+            {isUnpaidCredit && <PayRow label={`Balance Due${dueDateStr ? ` by ${dueDateStr}` : ''}`} value={total} strong tone="bad" />}
+            {schemeNumber && schemeBalanceAfter != null && <PayRow label={`Scheme ${schemeNumber} balance`} value={schemeBalanceAfter} />}
           </div>
         </div>
 

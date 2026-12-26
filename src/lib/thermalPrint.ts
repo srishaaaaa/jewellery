@@ -119,9 +119,9 @@ export function printThermalReceipt(data: ThermalReceiptData) {
             size: ${rollWidth}mm auto;
           }
           body {
-            font-family: 'Poppins', system-ui, sans-serif;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
             font-size: ${rollWidth === 58 ? 10.5 : 12}px;
-            font-weight: 600;
+            font-weight: 500;
             color: #000;
             margin: 0;
             padding: ${rollWidth === 58 ? 2 : 4}mm;
@@ -147,14 +147,16 @@ export function printThermalReceipt(data: ThermalReceiptData) {
       </head>
       <body>
         <div class="text-center mb-2">
-          <div class="font-bold" style="font-size: 16px; letter-spacing: 2px;">${storeName}</div>
+          <div style="font-size: 17px; font-weight: 900; text-transform: uppercase; line-height: 1.2;">${storeName}</div>
           <div style="font-size: 10px; margin-top: 2px;">${storeAddress}</div>
           <div class="mt-1" style="font-size: 10px;">Ph: ${storePhone}</div>
           ${liveSettings?.gstin ? `<div style="font-size: 10px;">GSTIN: ${liveSettings.gstin}${liveSettings.stateCode ? ` | State Code: ${liveSettings.stateCode}` : ''}</div>` : ''}
           ${storeEmail || storeInstagram ? `<div style="font-size: 9px; color: #000;">${[storeEmail, storeInstagram ? `Insta: @${storeInstagram}` : ''].filter(Boolean).join(' | ')}</div>` : ''}
         </div>
 
-        <div class="border-bottom border-top" style="font-size: 11px;">
+        <div class="text-center border-top border-bottom" style="font-weight: 900; letter-spacing: 0.2em; font-size: 13px;">${(data.totalGst || 0) > 0 ? 'TAX INVOICE' : data.isCredit ? 'CREDIT INVOICE' : 'INVOICE'}</div>
+
+        <div class="border-bottom" style="font-size: 11px;">
           <div>Inv: #${formatInvoiceNo(data.invoiceNo)}</div>
           <div>Date: ${dateStr}</div>
           ${data.paymentMode ? `<div>Payment: ${data.paymentMode}</div>` : ''}
@@ -252,9 +254,9 @@ export function printThermalReceipt(data: ThermalReceiptData) {
                 <td class="text-right">${formatCurrency(data.shipping)}</td>
               </tr>
             ` : ''}
-            <tr class="font-bold" style="font-size: 14px;">
-              <td class="text-left">${isUnpaidCredit ? 'Amount Due' : 'Total'}</td>
-              <td class="text-right">${formatCurrency(data.total)}</td>
+            <tr style="font-size: 15px; font-weight: 900;">
+              <td class="text-left" style="border-top: 3px double #000; border-bottom: 3px double #000; padding: 4px 0;">${isUnpaidCredit ? 'AMOUNT DUE' : (data.totalGst || 0) > 0 ? 'TOTAL (incl. GST)' : 'TOTAL'}</td>
+              <td class="text-right" style="border-top: 3px double #000; border-bottom: 3px double #000; padding: 4px 0;">${formatCurrency(data.total)}</td>
             </tr>
             ${(data.schemeAmountUsed || 0) > 0 ? `
               <tr>
@@ -301,6 +303,7 @@ export function printThermalReceipt(data: ThermalReceiptData) {
               ? `<div class="font-bold">Credit bill — paid in full${paidDateStr ? ` on ${paidDateStr}` : ''}. Thank you!</div>`
               : `<div class="font-bold">Thank you for shopping at ${storeName}!</div>`}
           ${storeInstagram ? `<div>Follow us on Instagram: @${storeInstagram}</div>` : ''}
+          <div class="mt-1">* * *</div>
         </div>
       </body>
     </html>

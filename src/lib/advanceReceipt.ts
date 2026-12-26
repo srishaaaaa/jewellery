@@ -37,7 +37,7 @@ export function printAdvanceReceipt(order: AdvanceOrder, paperWidth: 58 | 80 = 8
   @media print { @page { size: ${paperWidth}mm auto; margin: 0; } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Poppins', system-ui, sans-serif;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     font-size: ${paperWidth === 58 ? 10.5 : 12}px;
     font-weight: 600;
     width: ${paperWidth - 8}mm;

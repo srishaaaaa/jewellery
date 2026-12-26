@@ -44,7 +44,7 @@ export function printDeskReceipt(r: DeskReceipt, paperWidth: 58 | 80 = 80) {
 <style>
   @page { size: ${paperWidth}mm auto; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Poppins', system-ui, sans-serif; font-size: ${paperWidth === 58 ? 10.5 : 12}px; font-weight: 600; width: ${paperWidth - 8}mm; padding: ${paperWidth === 58 ? 2 : 4}mm; color: #000; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; font-size: ${paperWidth === 58 ? 10.5 : 12}px; font-weight: 500; width: ${paperWidth - 8}mm; padding: ${paperWidth === 58 ? 2 : 4}mm; color: #000; }
   .c { text-align: center; }
   .r { display: flex; justify-content: space-between; gap: 4px; margin: 5px 0; word-break: break-word; }
   .r span:first-child { flex-shrink: 0; max-width: 50%; }

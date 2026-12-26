@@ -47,7 +47,7 @@ export const PurchaseBillSheet: React.FC<{ purchase: Purchase; supplier?: Suppli
             <th style={{ ...TH, textAlign: 'left' }}>Item Description</th>
             <th style={{ ...TH, width: 50, textAlign: 'center' }}>Pcs</th>
             <th style={{ ...TH, width: 96, textAlign: 'right' }}>Rate (₹/g)</th>
-            <th style={{ ...TH, width: 108, textAlign: 'right' }}>Amount (₹)</th>
+            <th style={{ ...TH, width: 108, textAlign: 'right' }}>Total (₹)</th>
           </tr>
         </thead>
         <tbody>

@@ -18,7 +18,7 @@ export const DeskDocSheet: React.FC<{ doc: DeskReceipt }> = ({ doc }) => (
             <th style={{ ...TH, textAlign: 'left' }}>Item Description</th>
             <th style={{ ...TH, textAlign: 'center', width: 50 }}>Qty</th>
             <th style={{ ...TH, textAlign: 'right', width: 110 }}>Rate (₹)</th>
-            <th style={{ ...TH, textAlign: 'right', width: 120 }}>Amount (₹)</th>
+            <th style={{ ...TH, textAlign: 'right', width: 120 }}>Total (₹)</th>
           </tr>
         </thead>
         <tbody>

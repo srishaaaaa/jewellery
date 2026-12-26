@@ -62,7 +62,7 @@ export const AdvanceReceiptSheet: React.FC<{ order: AdvanceOrder }> = ({ order }
             <th style={{ ...TH, textAlign: 'left' }}>Item Description</th>
             <th style={{ ...TH, width: 56, textAlign: 'center' }}>Qty</th>
             <th style={{ ...TH, width: 96, textAlign: 'right' }}>Rate (₹)</th>
-            <th style={{ ...TH, width: 108, textAlign: 'right' }}>Amount (₹)</th>
+            <th style={{ ...TH, width: 108, textAlign: 'right' }}>Total (₹)</th>
           </tr>
         </thead>
         <tbody>

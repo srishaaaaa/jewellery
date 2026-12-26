@@ -33,7 +33,7 @@ export const SchemeReceiptSheet: React.FC<{ scheme: JewelleryScheme; installment
           <tr>
             <th style={{ ...TH, textAlign: 'left' }}>Description</th>
             <th style={{ ...TH, width: 110, textAlign: 'center' }}>Installment</th>
-            <th style={{ ...TH, width: 120, textAlign: 'right' }}>Amount (₹)</th>
+            <th style={{ ...TH, width: 120, textAlign: 'right' }}>Total (₹)</th>
           </tr>
         </thead>
         <tbody>
