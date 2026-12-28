@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, ArrowRight, Bell, BellRing, CalendarClock, CheckCheck, CheckCircle2, Clock, Coins, CreditCard, Download, FileText, Gem, Lock, Mail, MapPin, Phone, PiggyBank, Printer, QrCode, ShieldCheck, ShoppingBag, Sparkles, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Bell, BellRing, CalendarClock, CheckCheck, CheckCircle2, Clock, Coins, CreditCard, Download, FileText, Gem, Lock, Mail, MapPin, Phone, PiggyBank, Printer, QrCode, Search, ShieldCheck, ShoppingBag, Sparkles, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { Invoice } from '../../components/Invoice'
+import { PeriodBar } from '../../components/filters/PageFilters'
+import { filterInput, inRange, periodRange, type PeriodPreset } from '../../components/filters/filterStyles'
 import { SchemeReceiptSheet } from '../../components/invoice/SchemeReceiptSheet'
 import { orderToInvoiceProps } from '../../lib/orderInvoiceProps'
 import { sheetPdfFile } from '../../lib/sheetPdf'
 import { printSheet } from '../../lib/printPrefs'
 import { downloadFile } from '../../lib/advanceReceipt'
 import { normalizeStructuredOrderItem, formatInvoiceNo } from '../../lib/retail'
-import { describeStones, mapSchemeRow, metalLabel, normalizeStoneDetails } from '../../lib/jewellery'
+import { mapSchemeRow } from '../../lib/jewellery'
 import { totalsAfterInstallment } from '../../lib/schemeReceipt'
 import { mapInstallmentRow } from '../../services/schemeService'
 import {
@@ -26,13 +28,14 @@ const STATUS_TONE: Record<string, string> = {
   completed: 'bg-blue-50 text-blue-700', matured: 'bg-amber-50 text-amber-800', redeemed: 'bg-black/5 text-black/60',
 }
 const Chip = ({ s, label }: { s: string; label?: string }) => <span className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${STATUS_TONE[s] || 'bg-black/5'}`}>{label || s.replace(/_/g, ' ')}</span>
-const Title = ({ children, back, sub }: { children: ReactNode; back?: string; sub?: ReactNode }) => (
-  <div className="mb-4 flex items-center gap-3">
+const Title = ({ children, back, sub, actions }: { children: ReactNode; back?: string; sub?: ReactNode; actions?: ReactNode }) => (
+  <div className="mb-4 flex flex-wrap items-center gap-3">
     {back && <Link to={back} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-white"><ArrowLeft className="h-4 w-4" /></Link>}
     <div className="min-w-0">
       <h1 className="text-2xl font-black tracking-tight">{children}</h1>
-      {sub && <p className="text-xs font-semibold text-black/55">{sub}</p>}
+      {sub && <div className="text-xs font-semibold text-black/55">{sub}</div>}
     </div>
+    {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
   </div>
 )
 type TileItem = { icon: LucideIcon; label: string; value: ReactNode; hint?: ReactNode; tone?: 'red' | 'green' | 'blue' }
@@ -126,7 +129,7 @@ export function PortalHome() {
       {/* Quick look */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {([
-          [ShoppingBag, 'Purchases', inr(purchases.reduce((a, b) => a + Number(b.total || 0), 0)), `${purchases.length} bill${purchases.length === 1 ? '' : 's'}`, '/customer/purchases'],
+          [ShoppingBag, 'Purchases', inr(purchases.reduce((a, b) => a + Number(b.total || 0), 0)), `${purchases.length} bill${purchases.length === 1 ? '' : 's'}`, '/customer/bills'],
           [Coins, 'Saved in schemes', inr(saved), `${active.length} active scheme${active.length === 1 ? '' : 's'}`, '/customer/schemes'],
           [Gem, 'Gold saved', `${grams.toFixed(3)} g`, grams > 0 ? 'Across your schemes' : 'Start a scheme at the shop', '/customer/schemes'],
           [CalendarClock, 'Next installment', nextDue ? shortDate(nextDue) : '—', nextDue ? active.find((s) => s.next_due_date === nextDue)?.scheme_name || '' : 'Nothing due', '/customer/schemes'],
@@ -363,124 +366,82 @@ export function PortalSchemeDetail() {
   )
 }
 
-// ── Purchases (items on the bills, as billed) ──
-const filterBox = 'h-10 w-full rounded-xl border border-black/15 bg-white px-3 text-sm font-semibold outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15'
+// ── Bills (the items bought are shown on each bill) ──
+const billItems = (b: PortalBill) => (b.items || []).map((raw) => normalizeStructuredOrderItem(raw)).filter((it) => it.name)
+const actionBtn = 'flex h-10 items-center gap-2 rounded-xl px-4 text-[11px] font-black uppercase tracking-wider disabled:opacity-50 cursor-pointer'
 
-export function PortalPurchases() {
-  const { data } = usePortal()
-  const [q, setQ] = useState('')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-  const [status, setStatus] = useState('')
-  const rows = useMemo(() => (data?.bills || []).flatMap((b) => (b.items || []).map((raw, k) => ({ b, k, it: normalizeStructuredOrderItem(raw) }))), [data])
-  const visible = rows.filter(({ b, it }) => {
-    const day = b.created_at.slice(0, 10)
-    return (!from || day >= from) && (!to || day <= to) && (!status || b.pay_status === status)
-      && (!q || `${b.invoice_no} ${it.name} ${it.category || ''}`.toLowerCase().includes(q.toLowerCase()))
-  })
-  const live = rows.filter(({ b }) => b.pay_status !== 'cancelled' && b.pay_status !== 'refunded')
-  const goldGrams = live.reduce((a, { it }) => a + (it.jewellery && /gold/i.test(it.jewellery.metal_type) ? Number(it.jewellery.net_weight || 0) * Number(it.quantity || 1) : 0), 0)
-  const silverGrams = live.reduce((a, { it }) => a + (it.jewellery && /silver/i.test(it.jewellery.metal_type) ? Number(it.jewellery.net_weight || 0) * Number(it.quantity || 1) : 0), 0)
-  const lastBill = (data?.bills || [])[0]
-  return (
-    <div>
-      <Title sub="Every piece you have bought from us, as billed.">My Purchases</Title>
-      <Tiles items={[
-        { icon: ShoppingBag, label: 'Pieces bought', value: live.reduce((a, { it }) => a + Number(it.quantity || 1), 0), hint: plural((data?.bills || []).filter((b) => b.pay_status !== 'cancelled').length, 'bill') },
-        { icon: Wallet, label: 'Total spent', value: inr(live.reduce((a, { it }) => a + Number(it.line_total || 0), 0)), hint: 'Not counting refunds' },
-        { icon: Gem, label: 'Gold bought', value: `${goldGrams.toFixed(3)} g`, hint: silverGrams > 0 ? `Silver ${silverGrams.toFixed(3)} g` : 'Net weight' },
-        { icon: CalendarClock, label: 'Last purchase', value: lastBill ? shortDate(lastBill.created_at) : '—', hint: lastBill ? formatInvoiceNo(lastBill.invoice_no) : 'No bills yet' },
-      ]} />
-      <div className={`${card} mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4`}>
-        <input className={filterBox} placeholder="Invoice / item / category" value={q} onChange={(e) => setQ(e.target.value)} />
-        <input type="date" aria-label="From date" className={filterBox} value={from} onChange={(e) => setFrom(e.target.value)} />
-        <input type="date" aria-label="To date" className={filterBox} value={to} onChange={(e) => setTo(e.target.value)} />
-        <select className={filterBox} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All payment statuses</option>{Object.entries(PAY_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      </div>
-      {visible.length === 0 ? <div className={card}><p className="text-sm text-black/60">No purchases match.</p></div> : (
-        <div className="grid gap-3 xl:grid-cols-2">
-          {visible.map(({ b, k, it }) => {
-            const j = it.jewellery
-            const stones = j ? describeStones(normalizeStoneDetails(j.stones)) || j.stone_summary : ''
-            const cells: Array<[string, string]> = j ? [
-              ['Metal', metalLabel(j.metal_type, j.purity, j.metal_name)],
-              ['Gross', `${j.gross_weight.toFixed(3)} g`],
-              ['Net', `${j.net_weight.toFixed(3)} g`],
-              ['Rate', j.rate_per_gram > 0 ? `${inr(j.rate_per_gram)}/g` : '—'],
-              ['Qty', String(it.quantity)],
-              ...(j.making_amount > 0 ? [['Making', inr(j.making_amount)] as [string, string]] : []),
-              ...(j.wastage_amount > 0 ? [['Wastage', inr(j.wastage_amount)] as [string, string]] : []),
-              ...((j.diamond_value || 0) > 0 ? [['Diamonds', inr(j.diamond_value || 0)] as [string, string]] : []),
-              ...((j.pearl_value || 0) > 0 ? [['Pearls', inr(j.pearl_value || 0)] as [string, string]] : []),
-            ] : []
-            return (
-              <Link key={`${b.id}-${k}`} to={`/customer/bills/${b.id}`} className={`${card} flex flex-col gap-3 hover:border-[#D4AF37]/60`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-base font-black">{it.name}</p>
-                    <p className="text-[11px] font-semibold text-black/55">{shortDate(b.created_at)} · {formatInvoiceNo(b.invoice_no)}{it.category ? ` · ${it.category}` : ''}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <p className="whitespace-nowrap text-base font-black">{inr(it.line_total)}</p>
-                    <Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} />
-                  </div>
-                </div>
-                {cells.length > 0 && (
-                  <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10 sm:grid-cols-4">
-                    {cells.map(([label, value]) => (
-                      <div key={label} className="min-w-0 bg-white px-3 py-2">
-                        <p className="text-[9px] font-black uppercase tracking-wider text-black/45">{label}</p>
-                        <p className="truncate text-xs font-black text-black" title={value}>{value}</p>
-                      </div>
-                    ))}
-                    {Array.from({ length: (4 - (cells.length % 4)) % 4 }, (_, i) => <div key={`pad-${i}`} className="hidden bg-white sm:block" />)}
-                  </div>
-                )}
-                {stones && <p className="text-[11px] font-semibold text-black/60"><span className="font-black text-black/45 uppercase tracking-wider text-[9px] mr-1.5">Stones</span>{stones}</p>}
-              </Link>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ── Bills ──
 export function PortalBills() {
   const { data } = usePortal()
+  const [q, setQ] = useState('')
+  const [status, setStatus] = useState('')
+  const [period, setPeriod] = useState<PeriodPreset>('all')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   if (!data) return null
   const billed = data.bills.filter((b) => b.pay_status !== 'cancelled')
   const due = billed.filter((b) => b.balance > 0)
+  const needle = q.trim().toLowerCase()
+  const visible = data.bills.filter((b) => inRange(b.created_at.slice(0, 10), from, to) && (!status || b.pay_status === status)
+    && (!needle || `${b.invoice_no} ${formatInvoiceNo(b.invoice_no)} ${billItems(b).map((it) => `${it.name} ${it.category || ''}`).join(' ')}`.toLowerCase().includes(needle)))
+  const filtered = Boolean(needle || status || from || to)
   return (
     <div>
-      <Title sub="Open any bill to see it, download the PDF or pay the balance by UPI.">My Bills</Title>
+      <Title sub="Every bill with the pieces on it. Open one to see the invoice, download the PDF or pay the balance by UPI.">My Bills</Title>
       <Tiles items={[
         { icon: FileText, label: 'Bills', value: billed.length, hint: data.bills.length > billed.length ? `${data.bills.length - billed.length} cancelled` : 'All your bills' },
-        { icon: Wallet, label: 'Total billed', value: inr(billed.reduce((a, b) => a + Number(b.total || 0), 0)) },
+        { icon: Wallet, label: 'Total billed', value: inr(billed.reduce((a, b) => a + Number(b.total || 0), 0)), hint: `${billed.reduce((a, b) => a + billItems(b).reduce((n, it) => n + Number(it.quantity || 1), 0), 0)} pieces` },
         { icon: CheckCircle2, label: 'Paid', value: inr(billed.reduce((a, b) => a + Number(b.paid || 0), 0)), tone: 'green' },
         { icon: AlertTriangle, label: 'Balance due', value: inr(due.reduce((a, b) => a + Number(b.balance || 0), 0)), hint: due.length ? `On ${plural(due.length, 'bill')}` : 'Nothing due', tone: due.length ? 'red' : 'green' },
       ]} />
-      {data.bills.length === 0 ? <div className={card}><p className="text-sm text-black/60">No bills yet.</p></div> : (
-        <div className={`${card} overflow-x-auto p-0 sm:p-0`}>
-          <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/60"><tr>{['Invoice', 'Date', 'Total', 'Paid', 'Advance / scheme', 'Balance', 'Status', 'Method', ''].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-black/5">
-              {data.bills.map((b) => (
-                <tr key={b.id}>
-                  <td className="p-3 font-black">{formatInvoiceNo(b.invoice_no)}</td><td className="p-3">{shortDate(b.created_at)}</td>
-                  <td className="p-3 font-bold">{inr(b.total)}</td><td className="p-3">{inr(b.paid)}</td>
-                  <td className="p-3">{inr(Number(b.advance_amount_used) + Number(b.scheme_amount_used))}</td>
-                  <td className={`p-3 font-black ${b.balance > 0 ? 'text-red-600' : ''}`}>{inr(b.balance)}</td>
-                  <td className="p-3"><Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} /></td>
-                  <td className="p-3">{(b.payment_mode || '—').toUpperCase()}</td>
-                  <td className="p-3"><Link to={`/customer/bills/${b.id}`} className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[10px] font-black uppercase text-white">{b.balance > 0 ? 'View / Pay' : 'View'}</Link></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className={`${card} mb-4 space-y-3`}>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+            <input className={`${filterInput} pl-9`} placeholder="Search invoice no., item or category" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <select aria-label="Payment status" className={`${filterInput} sm:w-56`} value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All payment statuses</option>
+            {Object.entries(PAY_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          {filtered && <button type="button" onClick={() => { setQ(''); setStatus(''); setPeriod('all'); setFrom(''); setTo('') }} className="h-9 shrink-0 rounded-xl border border-black/10 bg-white px-4 text-[11px] font-black uppercase tracking-wider text-black/60 hover:text-black cursor-pointer">Clear</button>}
         </div>
-      )}
+        <PeriodBar fill preset={period} from={from} to={to}
+          onPreset={(p) => { const r = periodRange(p); setPeriod(p); setFrom(r.from); setTo(r.to) }}
+          onFrom={(v) => { setFrom(v); setPeriod('custom') }} onTo={(v) => { setTo(v); setPeriod('custom') }} />
+      </div>
+      <div className={`${card} overflow-hidden p-0 sm:p-0`}>
+        <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3">
+          <h2 className="text-[13px] font-black uppercase tracking-wider">Bills</h2>
+          <span className="rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[10px] font-black text-[#8A6A1E]">{visible.length} of {data.bills.length}</span>
+        </div>
+        {visible.length === 0 ? <p className="p-6 text-center text-sm font-semibold text-black/55">{data.bills.length ? 'No bills match these filters.' : 'No bills yet.'}</p> : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px] text-left text-xs">
+              <thead className="bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/60"><tr>{['Invoice', 'Items', 'Total', 'Paid', 'Advance / scheme', 'Balance', 'Status', ''].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr></thead>
+              <tbody className="divide-y divide-black/5">
+                {visible.map((b) => {
+                  const items = billItems(b)
+                  return (
+                    <tr key={b.id} className="align-middle hover:bg-[#FBF3DE]/40">
+                      <td className="px-4 py-3"><p className="font-black">{formatInvoiceNo(b.invoice_no)}</p><p className="text-[11px] font-semibold text-black/50">{shortDate(b.created_at)}{b.payment_mode ? ` · ${b.payment_mode.toUpperCase()}` : ''}</p></td>
+                      <td className="max-w-[260px] px-4 py-3">
+                        <p className="truncate font-bold" title={items.map((it) => it.name).join(', ')}>{items[0]?.name || '—'}</p>
+                        {items.length > 1 && <p className="text-[11px] font-semibold text-black/50">+ {plural(items.length - 1, 'more item')}</p>}
+                      </td>
+                      <td className="px-4 py-3 font-black">{inr(b.total)}</td>
+                      <td className="px-4 py-3 font-semibold text-emerald-700">{inr(b.paid)}</td>
+                      <td className="px-4 py-3">{inr(Number(b.advance_amount_used) + Number(b.scheme_amount_used))}</td>
+                      <td className={`px-4 py-3 font-black ${b.balance > 0 ? 'text-red-600' : 'text-black/40'}`}>{inr(b.balance)}</td>
+                      <td className="px-4 py-3"><Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} /></td>
+                      <td className="px-4 py-3 text-right"><Link to={`/customer/bills/${b.id}`} className={`inline-flex whitespace-nowrap rounded-lg px-3 py-1.5 text-[10px] font-black uppercase ${b.balance > 0 && b.pay_status !== 'cancelled' ? 'bg-[var(--accent)] text-white' : 'border border-[#A88426] text-[#8A6A1E] hover:bg-[#A88426] hover:text-white'}`}>{b.balance > 0 && b.pay_status !== 'cancelled' ? 'View / Pay' : 'View'}</Link></td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -497,7 +458,7 @@ export function PortalBillDetail() {
     portalRpc<BillDetail>('customer_bill', { p_order_id: id }).then((r) => { if (live) setD(r) }).catch((e) => { if (live) setError(e.message) })
     return () => { live = false }
   }, [id])
-  if (error) return <p className="text-sm font-bold text-red-700">{error}</p>
+  if (error && !d) return <p className="text-sm font-bold text-red-700">{error}</p>
   if (!d) return <p className="text-sm text-black/60">Loading…</p>
   const props = orderToInvoiceProps(d.order)
   const pay = async () => {
@@ -507,27 +468,56 @@ export function PortalBillDetail() {
   }
   const pdf = async () => { setBusy(true); try { downloadFile(await sheetPdfFile(<Invoice {...props} />, `Invoice-${props.invoiceNo}`)) } finally { setBusy(false) } }
   const s = d.summary
+  const used = Number(s.advance_amount_used || 0) + Number(s.scheme_amount_used || 0)
+  const canPay = s.balance > 0 && s.pay_status !== 'cancelled'
   return (
     <div className="space-y-4">
-      <div className="print:hidden"><Title back="/customer/bills">{props.invoiceNo}</Title></div>
-      <div className={`${card} print:hidden flex flex-wrap items-center justify-between gap-3`}>
-        <div className="flex flex-wrap gap-5 text-xs">
-          <span>Total <b className="block text-base">{inr(s.total)}</b></span><span>Paid <b className="block text-base">{inr(s.paid)}</b></span>
-          <span>Balance <b className={`block text-base ${s.balance > 0 ? 'text-red-600' : ''}`}>{inr(s.balance)}</b></span>
-          <span>Status <span className="block"><Chip s={s.pay_status} label={PAY_STATUS_LABELS[s.pay_status]} /></span></span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {s.balance > 0 && s.pay_status !== 'cancelled' && <button type="button" disabled={busy} onClick={() => void pay()} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase text-white disabled:opacity-50 cursor-pointer"><QrCode className="h-4 w-4" /> Pay Now</button>}
-          <button type="button" disabled={busy} onClick={() => void pdf()} className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-xs font-black uppercase cursor-pointer"><Download className="h-4 w-4" /> PDF</button>
-          <button type="button" onClick={() => printSheet('a4')} className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-xs font-black uppercase cursor-pointer"><Printer className="h-4 w-4" /> Print</button>
-        </div>
+      <div className="print:hidden">
+        <Title back="/customer/bills"
+          sub={<span className="flex flex-wrap items-center gap-2">Billed on {shortDate(s.created_at)}{s.payment_mode ? ` · ${s.payment_mode.toUpperCase()}` : ''} <Chip s={s.pay_status} label={PAY_STATUS_LABELS[s.pay_status]} /></span>}
+          actions={<>
+            {canPay && <button type="button" disabled={busy} onClick={() => void pay()} className={`${actionBtn} bg-[var(--accent)] text-white hover:brightness-110`}><QrCode className="h-4 w-4" /> Pay {inr(s.balance)}</button>}
+            <button type="button" disabled={busy} onClick={() => void pdf()} className={`${actionBtn} border border-[#A88426] bg-white text-[#8A6A1E] hover:bg-[#A88426] hover:text-white`}><Download className="h-4 w-4" /> PDF</button>
+            <button type="button" onClick={() => printSheet('a4')} className={`${actionBtn} border border-[#A88426] bg-white text-[#8A6A1E] hover:bg-[#A88426] hover:text-white`}><Printer className="h-4 w-4" /> Print</button>
+          </>}>
+          {props.invoiceNo}
+        </Title>
+        {error && <p className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}
+        <Tiles items={[
+          { icon: Wallet, label: 'Bill total', value: inr(s.total), hint: plural(billItems(s).length, 'item') },
+          { icon: CheckCircle2, label: 'Paid', value: inr(s.paid), hint: d.payments.length ? plural(d.payments.length, 'payment') : 'No payments yet', tone: 'green' },
+          { icon: Coins, label: 'Advance / scheme', value: inr(used), hint: used > 0 ? 'Adjusted on this bill' : 'Not used' },
+          { icon: AlertTriangle, label: 'Balance', value: inr(s.balance), hint: s.balance > 0 ? (s.due_date ? `Due ${shortDate(s.due_date)}` : 'To pay') : 'Fully paid', tone: s.balance > 0 ? 'red' : 'green' },
+        ]} />
       </div>
-      {d.payments.length > 0 && (
-        <div className={`${card} print:hidden`}><h2 className="mb-2 text-sm font-black uppercase tracking-wider">Payments on this bill</h2>
-          {d.payments.map((p, k) => <p key={k} className="text-xs">{shortDate(p.at)} · {inr(p.amount)} · {p.method.toUpperCase()}{p.utr ? ` · UTR ${p.utr}` : ''}</p>)}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex justify-center overflow-x-auto rounded-2xl border border-black/10 bg-[#F3F4F6] p-3 sm:p-5 print:block print:overflow-visible print:rounded-none print:border-0 print:bg-white print:p-0">
+          <div className="bg-white shadow-sm print:shadow-none"><Invoice {...props} /></div>
         </div>
-      )}
-      <div className="overflow-x-auto rounded-2xl border border-black/10 bg-white print:overflow-visible print:rounded-none print:border-0"><Invoice {...props} /></div>
+        <aside className={`${card} p-0 sm:p-0 overflow-hidden print:hidden`}>
+          <div className="flex items-center justify-between gap-2 border-b border-black/10 px-4 py-3">
+            <h2 className="text-[13px] font-black uppercase tracking-wider">Payments</h2>
+            <span className="rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[10px] font-black text-[#8A6A1E]">{d.payments.length}</span>
+          </div>
+          {d.payments.length === 0 ? <p className="p-5 text-center text-xs font-semibold text-black/50">No payments on this bill yet.</p> : (
+            <ul className="divide-y divide-black/5">
+              {d.payments.map((p, k) => (
+                <li key={k} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black">{shortDate(p.at)} <span className="ml-1 rounded-md bg-[#F3F4F6] px-1.5 py-0.5 text-[9px] font-black uppercase text-black/60">{p.method}</span></p>
+                    {p.utr && <p className="truncate text-[11px] font-semibold text-black/50">UTR {p.utr}</p>}
+                  </div>
+                  <p className="shrink-0 text-sm font-black text-emerald-700">{inr(p.amount)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex items-center justify-between border-t border-black/10 bg-[#F9FAFB] px-4 py-3 text-xs">
+            <span className="font-black uppercase tracking-wider text-black/55">Balance</span>
+            <span className={`text-base font-black ${s.balance > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{inr(s.balance)}</span>
+          </div>
+        </aside>
+      </div>
     </div>
   )
 }

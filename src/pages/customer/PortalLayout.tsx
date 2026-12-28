@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, BellOff, CreditCard, FileText, Gem, Home, LayoutGrid, LogOut, PiggyBank, QrCode, ShoppingBag, User, Volume2, VolumeX, X } from 'lucide-react'
+import { Bell, BellOff, CreditCard, FileText, Gem, Home, LayoutGrid, LogOut, PiggyBank, QrCode, User, Volume2, VolumeX, X } from 'lucide-react'
 import { useSettingsStore } from '../../store/store'
 import { BRAND_EN, BRAND_LOGO } from '../../lib/brand'
 import { PortalSessionExpired, portalLogout, portalRpc, readPortalSession, type PortalData, type PortalNotification } from '../../lib/customerPortal'
@@ -14,7 +14,7 @@ const SOUND_KEY = 'jewellery_portal_sound'
 const SEEN_KEY = 'jewellery_portal_seen'
 
 const NAV = [
-  ['/customer/dashboard', 'Home', Home], ['/customer/schemes', 'My Schemes', PiggyBank], ['/customer/purchases', 'My Purchases', ShoppingBag],
+  ['/customer/dashboard', 'Home', Home], ['/customer/schemes', 'My Schemes', PiggyBank],
   ['/customer/bills', 'My Bills', FileText], ['/customer/pay-upi', 'Pay by UPI', QrCode], ['/customer/payments', 'Payments', CreditCard], ['/customer/notifications', 'Notifications', Bell],
   ['/customer/profile', 'Profile', User],
 ] as const

@@ -27,7 +27,6 @@ const PayPage = lazy(() => import('./pages/customer/PayPage'))
 const PortalHome = lazy(() => import('./pages/customer/PortalPages').then((m) => ({ default: m.PortalHome })))
 const PortalSchemes = lazy(() => import('./pages/customer/PortalPages').then((m) => ({ default: m.PortalSchemes })))
 const PortalSchemeDetail = lazy(() => import('./pages/customer/PortalPages').then((m) => ({ default: m.PortalSchemeDetail })))
-const PortalPurchases = lazy(() => import('./pages/customer/PortalPages').then((m) => ({ default: m.PortalPurchases })))
 const PortalBills = lazy(() => import('./pages/customer/PortalPages').then((m) => ({ default: m.PortalBills })))
 const PortalBillDetail = lazy(() => import('./pages/customer/PortalPages').then((m) => ({ default: m.PortalBillDetail })))
 const PortalPayments = lazy(() => import('./pages/customer/PortalPages').then((m) => ({ default: m.PortalPayments })))
@@ -250,7 +249,7 @@ function AppShell() {
             <Route path="/customer/dashboard" element={<Suspense fallback={<LoadingSpinner />}><PortalHome /></Suspense>} />
             <Route path="/customer/schemes" element={<Suspense fallback={<LoadingSpinner />}><PortalSchemes /></Suspense>} />
             <Route path="/customer/schemes/:id" element={<Suspense fallback={<LoadingSpinner />}><PortalSchemeDetail /></Suspense>} />
-            <Route path="/customer/purchases" element={<Suspense fallback={<LoadingSpinner />}><PortalPurchases /></Suspense>} />
+            <Route path="/customer/purchases" element={<Navigate to="/customer/bills" replace />} />
             <Route path="/customer/bills" element={<Suspense fallback={<LoadingSpinner />}><PortalBills /></Suspense>} />
             <Route path="/customer/bills/:id" element={<Suspense fallback={<LoadingSpinner />}><PortalBillDetail /></Suspense>} />
             <Route path="/customer/payments" element={<Suspense fallback={<LoadingSpinner />}><PortalPayments /></Suspense>} />
