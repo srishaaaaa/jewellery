@@ -215,7 +215,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
   ]
 
   const exportButton = (onClick: () => void, disabled: boolean) => (
-    <button onClick={onClick} disabled={disabled} className="flex items-center gap-1.5 self-start rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-200 disabled:opacity-40 cursor-pointer">
+    <button onClick={onClick} disabled={disabled} className="flex h-8 shrink-0 items-center gap-1.5 self-start rounded-lg border border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white transition-colors disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#8A6A1E] cursor-pointer">
       <Download size={13} /> Export CSV
     </button>
   )
@@ -223,39 +223,56 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
   const th = 'px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap'
   const td = 'px-3 py-2.5 text-[12px] text-[#000000] whitespace-nowrap'
 
-  const bucketTable = (title: string, subtitle: string, keyHeader: string, countHeader: string, list: Bucket[], onExport: () => void) => (
-    <div className="bg-white rounded-xl border border-black/10 p-5 shadow-sm min-w-0">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <h3 className="text-sm font-bold text-[#000000]">{title}</h3>
-          <p className="text-xs text-[#000000]">{subtitle}</p>
+  /** A card with one breakdown table; each row carries a share bar and the table ends in a total. */
+  const bucketTable = (title: string, subtitle: string, keyHeader: string, countHeader: string, list: Bucket[], onExport: () => void, tall = false) => {
+    const total = list.reduce((a, b) => a + b.amount, 0)
+    const count = list.reduce((a, b) => a + b.count, 0)
+    return (
+      <div className="flex h-full min-w-0 flex-col rounded-xl border border-black/10 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-[11px] font-black uppercase tracking-wider text-[#A88426]">{title}</h3>
+            <p className="text-xs text-black/55">{subtitle}</p>
+          </div>
+          {exportButton(onExport, !list.length)}
         </div>
-        {exportButton(onExport, !list.length)}
+        <div className={`flex-1 overflow-auto rounded-xl border border-black/10 ${tall ? 'max-h-[560px]' : 'max-h-[300px]'}`}>
+          <table className="w-full text-left text-xs">
+            <thead className="sticky top-0 z-10 bg-[#F9FAFB]"><tr>{[keyHeader, countHeader, 'Amount'].map((h, k) => <th key={h} className={`${th} ${k ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
+            <tbody className="divide-y divide-black/5">
+              {list.length === 0 ? (
+                <tr><td colSpan={3} className="px-4 py-8 text-center text-xs text-black/50">No sales in this period.</td></tr>
+              ) : list.map((b) => (
+                <tr key={b.key} className="hover:bg-[#FBF3DE]/40">
+                  <td className={`${td} font-bold`}>
+                    {b.label}
+                    <div className="mt-1 h-1 w-full max-w-[160px] overflow-hidden rounded-full bg-black/5"><div className="h-full rounded-full bg-[#D4AF37]" style={{ width: `${total > 0 ? Math.max(3, (b.amount / total) * 100) : 0}%` }} /></div>
+                  </td>
+                  <td className={`${td} text-right`}>{Math.round(b.count)}</td>
+                  <td className={`${td} text-right font-black text-emerald-700`}>{formatCurrency(b.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+            {list.length > 0 && (
+              <tfoot className="sticky bottom-0 bg-[#FBF3DE]">
+                <tr className="border-t border-[#EBCDB6]">
+                  <td className={`${td} font-black uppercase text-[10px] tracking-wider`}>Total</td>
+                  <td className={`${td} text-right font-black`}>{Math.round(count)}</td>
+                  <td className={`${td} text-right font-black text-[#8A6A1E]`}>{formatCurrency(total)}</td>
+                </tr>
+              </tfoot>
+            )}
+          </table>
+        </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-black/10 max-h-[340px] overflow-y-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 bg-[#F9FAFB]"><tr>{[keyHeader, countHeader, 'Amount'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-black/5">
-            {list.length === 0 ? (
-              <tr><td colSpan={3} className="px-4 py-8 text-center text-xs text-[#000000]">No sales in this period.</td></tr>
-            ) : list.map((b) => (
-              <tr key={b.key}>
-                <td className={`${td} font-bold`}>{b.label}</td>
-                <td className={td}>{Math.round(b.count)}</td>
-                <td className={`${td} font-black text-emerald-700`}>{formatCurrency(b.amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
+    )
+  }
 
   return (
     <div className="space-y-6">
       {error && <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">{error}</div>}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card) => (
           <div key={card.label} className={`relative overflow-hidden rounded-2xl p-5 shadow-lg border border-white/20 bg-gradient-to-br ${card.from}`}>
             <div className="absolute inset-0 bg-gradient-to-tl from-white/30 via-white/10 to-transparent" />
@@ -264,29 +281,32 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                 <p className="text-[10px] uppercase font-bold text-white/80 tracking-wider">{card.label}</p>
                 <div className="w-9 h-9 rounded-xl bg-white/25 backdrop-blur-sm flex items-center justify-center text-white shadow-sm">{card.icon}</div>
               </div>
-              <p className="text-sm sm:text-[22px] font-extrabold text-white drop-shadow-sm break-words">{card.value}</p>
+              <p className="truncate text-lg sm:text-[22px] font-extrabold text-white drop-shadow-sm">{card.value}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {bucketTable('Daily Sales', 'Bill totals by day', 'Date', 'Bills', sales.daily, () => exportBuckets('daily_sales', 'Date', sales.daily))}
-        {bucketTable('Monthly Sales', 'Bill totals by month', 'Month', 'Bills', sales.monthly, () => exportBuckets('monthly_sales', 'Month', sales.monthly))}
-        {bucketTable('Category-wise Sales', 'Every line billed, by category', 'Category', 'Qty', sales.byCategory, () => exportBuckets('category_sales', 'Category', sales.byCategory))}
-        {bucketTable('Payment Methods', 'How bills were settled', 'Method', 'Bills', sales.payments, () => exportBuckets('payment_methods', 'Method', sales.payments))}
+      {/* Daily on the left; the short month and payment lists stacked on the right so both columns end level. */}
+      <div className="grid items-stretch gap-6 lg:grid-cols-2">
+        {bucketTable('Daily Sales', 'Bill totals by day', 'Date', 'Bills', sales.daily, () => exportBuckets('daily_sales', 'Date', sales.daily), true)}
+        <div className="flex min-w-0 flex-col gap-6">
+          {bucketTable('Monthly Sales', 'Bill totals by month', 'Month', 'Bills', sales.monthly, () => exportBuckets('monthly_sales', 'Month', sales.monthly))}
+          {bucketTable('Payment Methods', 'How bills were settled', 'Method', 'Bills', sales.payments, () => exportBuckets('payment_methods', 'Method', sales.payments))}
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="bg-white rounded-xl border border-black/10 p-5 shadow-sm min-w-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-sm font-bold text-[#000000]">Metal-wise Sales & Weight</h3>
-              <p className="text-xs text-[#000000]">Gold, silver and platinum sold in the period</p>
+      <div className="grid items-stretch gap-6 lg:grid-cols-2">
+        {bucketTable('Category-wise Sales', 'Every line billed, by category', 'Category', 'Qty', sales.byCategory, () => exportBuckets('category_sales', 'Category', sales.byCategory))}
+        <div className="flex h-full flex-col bg-white rounded-xl border border-black/10 p-5 shadow-sm min-w-0">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-[11px] font-black uppercase tracking-wider text-[#A88426]">Metal-wise Sales & Weight</h3>
+              <p className="text-xs text-black/55">Gold, silver and platinum sold in the period</p>
             </div>
             {exportButton(() => exportBuckets('metal_sales', 'Metal', sales.byMetal, true), !sales.byMetal.length)}
           </div>
-          <div className="overflow-x-auto rounded-xl border border-black/10">
+          <div className="flex-1 overflow-x-auto rounded-xl border border-black/10">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F9FAFB]"><tr>{['Metal', 'Pieces', 'Gross Wt', 'Net Wt', 'Amount'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-black/5">
@@ -306,12 +326,14 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-black/10 p-5 shadow-sm min-w-0">
+      </div>
+
+      <div className="bg-white rounded-xl border border-black/10 p-5 shadow-sm min-w-0">
           <div className="mb-4">
-            <h3 className="text-sm font-bold text-[#000000]">Charges & Discounts</h3>
-            <p className="text-xs text-[#000000]">Making, wastage and stone charges billed, and discounts given</p>
+            <h3 className="text-[11px] font-black uppercase tracking-wider text-[#A88426]">Charges & Discounts</h3>
+            <p className="text-xs text-black/55">Making, wastage and stone charges billed, and discounts given</p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {([
               ['Making Charges', sales.charges.making],
               ['Wastage', sales.charges.wastage],
@@ -324,7 +346,6 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
               </div>
             ))}
           </div>
-        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-black/10 p-5 shadow-sm">
