@@ -15,16 +15,24 @@ const PANELS: Array<[string, string]> = [
 type StaffRow = { id?: string; name: string; login_id: string; passcode: string; panels: string[]; active: boolean; has_passcode?: boolean }
 
 const label = 'block text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]/60 mb-2'
-const input = 'w-full rounded-xl border border-black/10 bg-white py-3 pl-10 pr-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
-const plainInput = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
+const input = 'w-full h-11 rounded-xl border border-black/10 bg-white pl-10 pr-11 text-sm font-semibold text-[#000000] outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25'
+const plainInput = 'w-full h-11 rounded-xl border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25'
 const blackBtn = 'inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-50 cursor-pointer'
 
-const KeyField = ({ value, onChange, show, placeholder }: { value: string; onChange: (v: string) => void; show: boolean; placeholder?: string }) => (
-  <div className="relative">
-    <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-    <input type={show ? 'text' : 'password'} autoComplete="new-password" className={input} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-  </div>
-)
+/** Passcode box with its own show / hide eye button, as in Mr.Black. */
+function KeyField({ value, onChange, placeholder, plain }: { value: string; onChange: (v: string) => void; placeholder?: string; plain?: boolean }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="relative">
+      {!plain && <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />}
+      <input type={show ? 'text' : 'password'} autoComplete="new-password" className={plain ? `${plainInput} pr-11` : input} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide passcode' : 'Show passcode'} title={show ? 'Hide passcode' : 'Show passcode'}
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg text-black/50 transition-colors hover:bg-black/5 hover:text-black cursor-pointer">
+        {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
+  )
+}
 
 function PanelChips({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   return (
@@ -44,7 +52,6 @@ function PanelChips({ value, onChange }: { value: string[]; onChange: (v: string
 
 /** Settings: Login Passcodes and Staff Access (admin only). */
 export function LoginAccessSettings() {
-  const [show, setShow] = useState(false)
   const [current, setCurrent] = useState('')
   const [adminNew, setAdminNew] = useState(''); const [adminConfirm, setAdminConfirm] = useState('')
   const [staffNew, setStaffNew] = useState(''); const [staffConfirm, setStaffConfirm] = useState('')
@@ -124,35 +131,29 @@ export function LoginAccessSettings() {
     <div className="space-y-5">
       {/* ── Login passcodes ── */}
       <div className="rounded-2xl border border-black/10 bg-white p-5 sm:p-6 shadow-sm">
-        <div className="flex items-start justify-between gap-3">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[var(--accent)]"><Lock className="w-4 h-4" /> Login Passcodes</h3>
             <p className="mt-1 text-[11px] text-[#000000]/70">Change the passcodes used to sign in to the POS. Every change needs the current admin passcode. People already signed in stay signed in.</p>
           </div>
-          <button type="button" onClick={() => setShow((v) => !v)} className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#000000]/60 cursor-pointer">
-            {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} {show ? 'Hide' : 'Show'}
-          </button>
-        </div>
-        <div className="mt-5"><label className={label}>Current Admin Passcode</label><KeyField value={current} onChange={setCurrent} show={show} /></div>
-
-        <div className="mt-5 border-t border-black/10 pt-5">
-          <p className="text-xs font-black uppercase tracking-wider text-[#000000]">New Admin Passcode</p>
-          <p className="text-[11px] text-[#000000]/60">Full access, including Settings and reports.</p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <div><label className={label}>New Passcode</label><KeyField value={adminNew} onChange={setAdminNew} show={show} /></div>
-            <div><label className={label}>Confirm New Passcode</label><KeyField value={adminConfirm} onChange={setAdminConfirm} show={show} /></div>
-          </div>
-          <button type="button" disabled={busy} onClick={() => void changePasscode('admin')} className={`${blackBtn} mt-4`}><Save className="w-4 h-4" /> Change Admin Passcode</button>
+          <div><label className={label}>Current Admin Passcode</label><KeyField value={current} onChange={setCurrent} /></div>
         </div>
 
-        <div className="mt-5 border-t border-black/10 pt-5">
-          <p className="text-xs font-black uppercase tracking-wider text-[#000000]">New Shared Staff Passcode</p>
-          <p className="text-[11px] text-[#000000]/60">For staff without their own passcode. Their panels are set in Staff Access.</p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <div><label className={label}>New Passcode</label><KeyField value={staffNew} onChange={setStaffNew} show={show} /></div>
-            <div><label className={label}>Confirm New Passcode</label><KeyField value={staffConfirm} onChange={setStaffConfirm} show={show} /></div>
-          </div>
-          <button type="button" disabled={busy} onClick={() => void changePasscode('staff')} className={`${blackBtn} mt-4`}><Save className="w-4 h-4" /> Change Staff Passcode</button>
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          {([
+            ['admin', 'New Admin Passcode', 'Full access, including Settings and reports.', adminNew, setAdminNew, adminConfirm, setAdminConfirm, 'Change Admin Passcode'],
+            ['staff', 'New Shared Staff Passcode', 'For staff without their own passcode. Their panels are set in Staff Access.', staffNew, setStaffNew, staffConfirm, setStaffConfirm, 'Change Staff Passcode'],
+          ] as const).map(([kind, title, hint, nv, setNv, cv, setCv, btn]) => (
+            <div key={kind} className="flex flex-col rounded-xl border border-black/10 bg-[#FAFAF7] p-4">
+              <p className="text-xs font-black uppercase tracking-wider text-[#000000]">{title}</p>
+              <p className="text-[11px] text-[#000000]/60">{hint}</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div><label className={label}>New Passcode</label><KeyField value={nv} onChange={setNv} /></div>
+                <div><label className={label}>Confirm New Passcode</label><KeyField value={cv} onChange={setCv} /></div>
+              </div>
+              <button type="button" disabled={busy} onClick={() => void changePasscode(kind)} className={`${blackBtn} mt-4 justify-center`}><Save className="w-4 h-4" /> {btn}</button>
+            </div>
+          ))}
         </div>
         {pcMsg && <div className="mt-4">{msg(pcMsg)}</div>}
       </div>
@@ -162,12 +163,13 @@ export function LoginAccessSettings() {
         <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[var(--accent)]"><Users className="w-4 h-4" /> Staff Access</h3>
         <p className="mt-1 text-[11px] text-[#000000]/70">Switch on POS access for each staff member, give them their own passcode, and choose the panels they see. Staff without their own login use the shared staff passcode and its panels. Remember to press Save Access. Settings always stays admin-only.</p>
 
-        <div className="mt-5 max-w-md"><label className={label}>Admin Passcode (needed to save staff access)</label><KeyField value={accessPass} onChange={setAccessPass} show={show} /></div>
-
-        <div className="mt-5 border-t border-black/10 pt-5">
-          <p className="text-xs font-black uppercase tracking-wider text-[#000000]">Shared Staff Passcode</p>
-          <p className="mb-3 text-[11px] text-[#000000]/60">Anyone signing in with the shared staff passcode. Also the starting panels for new staff.</p>
-          <PanelChips value={sharedPanels} onChange={setSharedPanels} />
+        <div className="mt-5 grid gap-5 border-t border-black/10 pt-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <div><label className={label}>Admin Passcode (needed to save)</label><KeyField value={accessPass} onChange={setAccessPass} /></div>
+          <div>
+            <p className="text-xs font-black uppercase tracking-wider text-[#000000]">Shared Staff Passcode</p>
+            <p className="mb-3 text-[11px] text-[#000000]/60">Anyone signing in with the shared staff passcode. Also the starting panels for new staff.</p>
+            <PanelChips value={sharedPanels} onChange={setSharedPanels} />
+          </div>
         </div>
 
         <div className="mt-5 border-t border-black/10 pt-5 space-y-4">
@@ -177,12 +179,12 @@ export function LoginAccessSettings() {
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
                 <div><label className={label}>Name</label><input className={plainInput} value={r.name} onChange={(e) => setRow(i, { name: e.target.value })} placeholder="e.g. Priya" /></div>
                 <div><label className={label}>Login ID</label><input className={plainInput} value={r.login_id} onChange={(e) => setRow(i, { login_id: e.target.value })} placeholder="e.g. priya" /></div>
-                <div><label className={label}>{r.has_passcode ? 'New passcode (blank = keep)' : 'Passcode'}</label><input type={show ? 'text' : 'password'} autoComplete="new-password" className={plainInput} value={r.passcode} onChange={(e) => setRow(i, { passcode: e.target.value })} /></div>
+                <div><label className={label}>{r.has_passcode ? 'New passcode (blank = keep)' : 'Passcode'}</label><KeyField plain value={r.passcode} onChange={(v) => setRow(i, { passcode: v })} /></div>
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={() => setRow(i, { active: !r.active })}
-                    className={`rounded-lg px-3 py-2.5 text-[10px] font-black uppercase tracking-wider cursor-pointer ${r.active ? 'bg-emerald-600 text-white' : 'bg-black/10 text-[#000000]'}`}>{r.active ? 'POS On' : 'POS Off'}</button>
+                    className={`h-11 rounded-xl px-3 text-[10px] font-black uppercase tracking-wider cursor-pointer ${r.active ? 'bg-emerald-600 text-white' : 'bg-black/10 text-[#000000]'}`}>{r.active ? 'POS On' : 'POS Off'}</button>
                   <button type="button" title="Remove staff login" onClick={() => setStaff((rows) => rows.filter((_, k) => k !== i))}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>
               <div className="mt-3"><PanelChips value={r.panels} onChange={(panels) => setRow(i, { panels })} /></div>
