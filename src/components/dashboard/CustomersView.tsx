@@ -95,12 +95,13 @@ export default function CustomersView() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/10 bg-white p-2 shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 border-b border-black/10 p-3">
         <label className="relative min-w-[220px] flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" size={14} />
           <input className={`${filterInput} pl-9`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, mobile, email, address or PAN..." />
         </label>
-        <span className="px-2 text-[11px] font-bold text-black/55 whitespace-nowrap">{matches.length} of {customers.length}</span>
+        <span className="inline-flex h-9 items-center rounded-xl bg-[#FBF3DE] px-3 text-[11px] font-black text-[#8A6A1E] whitespace-nowrap">{matches.length} of {customers.length}</span>
         <button type="button" disabled={matches.length === 0}
           className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 disabled:opacity-40 cursor-pointer"
           onClick={() => downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}`, [
@@ -112,14 +113,14 @@ export default function CustomersView() {
       </div>
 
       {!loading && matches.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-black/10 bg-white px-5 py-14 text-center shadow-sm">
+        <div className="flex flex-col items-center px-5 py-14 text-center">
           <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D4AF37]/10 text-[#A88426]"><Users size={24} /></span>
           <p className="text-sm font-black text-black">{customers.length === 0 ? 'No customers saved yet' : 'No customers match your search'}</p>
           {customers.length === 0 && <p className="mt-1 text-[11px] font-medium text-black/50">They are added automatically when you bill them, or use Add Customer.</p>}
         </div>
       ) : <>
         {/* Phones: one card per customer */}
-        <div className="divide-y divide-black/5 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm md:hidden">
+        <div className="divide-y divide-black/5 md:hidden">
           {matches.map((c) => (
             <button key={c.id} type="button" onClick={() => setSelected(c)}
               className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#FAFAF7] cursor-pointer">
@@ -134,7 +135,7 @@ export default function CustomersView() {
         </div>
 
         {/* Larger screens: full table */}
-        <div className="hidden overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm md:block">
+        <div className="hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-black/10 bg-[#F9FAFB]">
@@ -178,6 +179,7 @@ export default function CustomersView() {
           </div>
         </div>
       </>}
+      </div>
       {passwordFor && <CustomerPasswordModal customer={passwordFor} onClose={() => setPasswordFor(null)} />}
     </div>
   )

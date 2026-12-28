@@ -160,9 +160,15 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
       </button>
           <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="text-xl font-black text-[#000000] break-words">{selected.name || 'Customer'}</h3>
-                <p className="text-sm font-semibold text-[#000000]">{formatPhoneDisplay(selected.phone) || selected.phone}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#A88426] text-sm font-black text-white">{(selected.name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?'}</span>
+                <div className="min-w-0">
+                  <h3 className="text-xl font-black leading-tight text-[#000000] break-words">{selected.name || 'Customer'}</h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-xs font-bold text-black/60">{formatPhoneDisplay(selected.phone) || selected.phone}</span>
+                    {profile.preferences.length > 0 && <span className="rounded-full bg-[#FBF3DE] px-2 py-0.5 text-[10px] font-black text-[#8A6A1E]">Prefers {profile.preferences.join(' • ')}</span>}
+                  </div>
+                </div>
               </div>
               <div className="flex gap-1.5">
                 <button type="button" onClick={() => setFormCustomer(selected)} title="Edit customer"
@@ -177,9 +183,8 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                 )}
               </div>
             </div>
-            <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+            <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10 lg:grid-cols-4">
               {([
-                ['Mobile', formatPhoneDisplay(selected.phone) || selected.phone],
                 ['Email', selected.email],
                 ['Address', selected.address],
                 ['Birthday', selected.birthday ? fmtDate(selected.birthday) : ''],
@@ -189,29 +194,26 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                 ['Reminders & Offers', selected.allowOffers === false ? 'Not wanted' : 'Yes'],
                 ['Notes', selected.notes],
               ] as const).map(([label, value]) => (
-                <div key={label} className="min-w-0">
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</dt>
+                <div key={label} className={`min-w-0 bg-white px-3.5 py-2.5 ${label === 'Notes' ? 'col-span-2 lg:col-span-4' : ''}`}>
+                  <dt className="text-[9px] font-black uppercase tracking-wider text-black/45">{label}</dt>
                   <dd className="mt-0.5 text-sm font-semibold text-[#000000] break-words">{value || '—'}</dd>
                 </div>
               ))}
             </dl>
-            {profile.preferences.length > 0 && (
-              <p className="mt-3 text-xs font-bold text-[var(--accent-dark)]">Prefers: {profile.preferences.join(' • ')}</p>
-            )}
           </div>
           {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
           {loading ? (
             <div className="rounded-xl border border-black/10 bg-white p-10 text-center text-sm text-[#000000] shadow-sm">Loading profile…</div>
           ) : <>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
               {cards.map(([label, value, Icon, color]) => (
                 <div key={label} className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
-                      <p className="mt-2 text-base font-black text-[#000000] break-words">{value}</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
+                      <p className="mt-1.5 text-base font-black text-[#000000] break-words">{value}</p>
                     </div>
-                    <div className={`rounded-xl p-3 shrink-0 ${color}`}><Icon size={20} /></div>
+                    <div className={`flex h-10 w-10 items-center justify-center rounded-xl shrink-0 ${color}`}><Icon size={18} /></div>
                   </div>
                 </div>
               ))}

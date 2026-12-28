@@ -28,10 +28,10 @@ export function PaymentModePicker({ mode, onMode, split, onSplit, total, label =
       </div>
       {mode === 'mixed' && (
         <div className="mt-3 rounded-xl border border-black/10 bg-white p-3">
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-2">
-            {SPLIT_MODES.map(m => (
-              <label key={m} className="flex h-10 items-center overflow-hidden rounded-lg border border-black/10 bg-white focus-within:border-[#D4AF37]">
-                <span className="flex h-full w-[68px] shrink-0 items-center bg-[#F7F7F7] px-2.5 text-[10px] font-black uppercase tracking-wider text-[#000000] border-r border-black/10">{paymentModeLabel(m)}</span>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {SPLIT_MODES.map((m, i) => (
+              <label key={m} className={`${SPLIT_MODES.length % 2 === 1 && i === SPLIT_MODES.length - 1 ? 'sm:col-span-2 ' : ''}flex h-10 items-center overflow-hidden rounded-lg border border-black/10 bg-white focus-within:border-[#D4AF37]`}>
+                <span className="flex h-full w-[76px] shrink-0 items-center bg-[#F7F7F7] px-2.5 text-[10px] font-black uppercase tracking-wider text-[#000000] border-r border-black/10">{paymentModeLabel(m)}</span>
                 <span className="pl-2.5 text-xs font-bold text-black/40">₹</span>
                 <input type="number" min="0" step="0.01" inputMode="decimal" value={split[m] ?? ''} placeholder="0"
                   onChange={e => onSplit({ ...split, [m]: e.target.value })}

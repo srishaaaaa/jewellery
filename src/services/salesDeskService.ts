@@ -313,6 +313,14 @@ export const quotationService = {
     if (error) throw fail(error, 'Unable to save the quotation')
     return mapQuotation(data as Record<string, unknown>)
   },
+  /** Full edit: customer, items, amounts, validity and notes. */
+  async update(id: string, input: { customerName: string; phone: string; items: Array<Record<string, unknown>>; subtotal: number; discount: number; gst: number; total: number; validUntil: string | null; notes: string }): Promise<void> {
+    const { error } = await supabase.from('quotations').update({
+      customer_name: input.customerName, phone: input.phone, items: input.items, subtotal: input.subtotal, discount: input.discount,
+      gst: input.gst, total: input.total, valid_until: input.validUntil, notes: input.notes,
+    }).eq('id', id)
+    if (error) throw fail(error, 'Unable to save the quotation')
+  },
   async setStatus(id: string, status: Quotation['status']) {
     const { error } = await supabase.from('quotations').update({ status }).eq('id', id)
     if (error) throw fail(error, 'Unable to update the quotation')

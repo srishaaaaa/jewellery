@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { filterInput } from '../components/filters/filterStyles'
+import { filterInput, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
+import { PeriodBar } from '../components/filters/PageFilters'
 import {
   AlertTriangle, CalendarDays, CheckCircle2, Clock3, Download, Edit2, Gem, MessageCircle, PiggyBank, Trash2,
   Plus, Printer, RefreshCw, Search, Settings, Trophy, Wallet, X,
@@ -183,6 +184,8 @@ export default function Schemes() {
   const [paymentsLoading, setPaymentsLoading] = useState(false)
   const [paymentsFrom, setPaymentsFrom] = useState('')
   const [paymentsTo, setPaymentsTo] = useState('')
+  const [paymentsPeriod, setPaymentsPeriod] = useState<PeriodPreset>('all')
+  const paymentsRange = periodRange(paymentsPeriod, paymentsFrom, paymentsTo)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -201,13 +204,13 @@ export default function Schemes() {
   const loadPayments = useCallback(async () => {
     setPaymentsLoading(true)
     try {
-      setPayments(await schemeService.fetchPayments({ from: paymentsFrom, to: paymentsTo }))
+      setPayments(await schemeService.fetchPayments({ from: paymentsRange.from, to: paymentsRange.to }))
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load payment history'))
     } finally {
       setPaymentsLoading(false)
     }
-  }, [paymentsFrom, paymentsTo])
+  }, [paymentsRange.from, paymentsRange.to])
 
   useEffect(() => { void load() }, [load])
   useEffect(() => { if (view === 'payments') void loadPayments() }, [view, loadPayments])
@@ -374,8 +377,10 @@ export default function Schemes() {
     setCollectCount(1)
     setCollectAmountText('')
     setCollectNotes('')
-    setCollectPurity(scheme.goldPurity || '22K')
-    setCollectRate('')
+    const startPurity = scheme.goldPurity || '22K'
+    setCollectPurity(startPurity)
+    const startRate = rates[rateKey('gold', startPurity)]?.ratePerGram
+    setCollectRate(startRate ? String(startRate) : '')
     setModalError('')
     setCollectInstallments([])
     try {
@@ -824,7 +829,22 @@ export default function Schemes() {
     </div>
     )}
 
-    {view !== 'dashboard' && viewTabs}
+    {view === 'schemes' && viewTabs}
+    {view === 'payments' && (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {viewTabs}
+        <PeriodBar
+          preset={paymentsPeriod}
+          from={paymentsRange.from}
+          to={paymentsRange.to}
+          onPreset={setPaymentsPeriod}
+          onFrom={(v) => { setPaymentsFrom(v); setPaymentsTo(paymentsRange.to); setPaymentsPeriod('custom') }}
+          onTo={(v) => { setPaymentsTo(v); setPaymentsFrom(paymentsRange.from); setPaymentsPeriod('custom') }}
+          onExport={exportPayments}
+          exportDisabled={!payments.length}
+        />
+      </div>
+    )}
 
     {view === 'dashboard' ? <SchemeDashboard schemes={schemes} today={today} toolbar={viewTabs} /> : view === 'schemes' ? <>
       <div className="rounded-2xl border border-black/10 bg-white p-3 shadow-xs flex flex-wrap items-center gap-3">
@@ -925,15 +945,6 @@ export default function Schemes() {
         </div>
       </div>
     </> : <>
-      <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-        <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-          <input type="date" className={inputClass} value={paymentsFrom} onChange={(e) => setPaymentsFrom(e.target.value)} aria-label="From date" />
-          <input type="date" className={inputClass} value={paymentsTo} onChange={(e) => setPaymentsTo(e.target.value)} aria-label="To date" />
-          <button onClick={exportPayments} disabled={!payments.length} className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-200 disabled:opacity-40 cursor-pointer">
-            <Download size={13} /> Export CSV
-          </button>
-        </div>
-      </div>
       <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs whitespace-nowrap">
@@ -1043,8 +1054,8 @@ export default function Schemes() {
           </div>
           <div className="rounded-2xl border border-black/10 bg-white p-4">
           <p className="mb-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#A88426]"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A88426] text-[10px] text-white">3</span>Benefit on Redemption</p>
-          <fieldset disabled={termsLocked} className="contents">
           <div className="grid gap-4 md:grid-cols-3">
+          <fieldset disabled={termsLocked} className="contents">
             <Field label="Benefit Type">
               <select className={inputClass} value={form.benefitType} onChange={(e) => updateForm({ benefitType: e.target.value as SchemeBenefitType })}>
                 {(Object.keys(BENEFIT_TYPE_LABELS) as SchemeBenefitType[]).map((t) => <option key={t} value={t}>{BENEFIT_TYPE_LABELS[t]}</option>)}
@@ -1053,7 +1064,7 @@ export default function Schemes() {
             {form.benefitType !== 'wastage' && (
               <Field label="Making Charge Discount">
                 <div className="flex gap-2">
-                  <select className="h-10 rounded-xl border border-black/10 bg-white px-3 text-sm font-black text-black outline-none focus:border-[#D4AF37]" value={form.makingBenefitUnit} onChange={(e) => updateForm({ makingBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
+                  <select className="h-10 w-20 shrink-0 rounded-xl border border-black/10 bg-white px-3 text-sm font-black text-black outline-none focus:border-[#D4AF37]" value={form.makingBenefitUnit} onChange={(e) => updateForm({ makingBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
                   <input type="number" min="0" step="0.01" className={`${inputClass} flex-1`} value={form.makingBenefitValue} onChange={(e) => updateForm({ makingBenefitValue: e.target.value })} />
                 </div>
               </Field>
@@ -1061,14 +1072,16 @@ export default function Schemes() {
             {form.benefitType !== 'making' && (
               <Field label="Wastage Discount">
                 <div className="flex gap-2">
-                  <select className="h-10 rounded-xl border border-black/10 bg-white px-3 text-sm font-black text-black outline-none focus:border-[#D4AF37]" value={form.wastageBenefitUnit} onChange={(e) => updateForm({ wastageBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
+                  <select className="h-10 w-20 shrink-0 rounded-xl border border-black/10 bg-white px-3 text-sm font-black text-black outline-none focus:border-[#D4AF37]" value={form.wastageBenefitUnit} onChange={(e) => updateForm({ wastageBenefitUnit: e.target.value as BenefitUnit })}><option value="percent">%</option><option value="fixed">₹</option></select>
                   <input type="number" min="0" step="0.01" className={`${inputClass} flex-1`} value={form.wastageBenefitValue} onChange={(e) => updateForm({ wastageBenefitValue: e.target.value })} />
                 </div>
               </Field>
             )}
-          </div>
           </fieldset>
-          <div className="mt-4"><Field label="Notes"><input className={inputClass} value={form.notes} onChange={(e) => updateForm({ notes: e.target.value })} placeholder="Optional" /></Field></div>
+            <div className={form.benefitType === 'making' || form.benefitType === 'wastage' ? '' : 'md:col-span-3'}>
+              <Field label="Notes"><input className={inputClass} value={form.notes} onChange={(e) => updateForm({ notes: e.target.value })} placeholder="Optional" /></Field>
+            </div>
+          </div>
           </div>
           <p className="rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] p-3 text-[11px] font-semibold text-[#8A6A1E]">
             The benefit only reduces making charges / wastage when the scheme is redeemed on a jewellery bill — never the metal value. These terms are saved with the customer's scheme; later changes to scheme types do not affect it.
@@ -1135,17 +1148,20 @@ export default function Schemes() {
             <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <Field label="Gold purity">
-                  {collectScheme.installmentsPaid === 0
-                    ? <select className={inputClass} value={collectPurity} onChange={(e) => setCollectPurity(e.target.value)}>{GOLD_PURITIES.map((pu) => <option key={pu} value={pu}>{pu}</option>)}</select>
-                    : <div className={`${inputClass} bg-gray-50 font-bold`} title="Fixed by the first payment">{collectPurity}</div>}
+                  <select className={inputClass} value={collectPurity} onChange={(e) => {
+                    const pu = e.target.value
+                    setCollectPurity(pu)
+                    const r = rates[rateKey('gold', pu)]?.ratePerGram
+                    setCollectRate(r ? String(r) : '')
+                  }}>{GOLD_PURITIES.map((pu) => <option key={pu} value={pu}>Gold {pu}</option>)}</select>
                 </Field>
                 <Field label="Gold rate (₹/g)">
-                  <input type="number" min="0" step="0.01" className={inputClass} value={collectRate} onChange={(e) => setCollectRate(e.target.value)} placeholder={collectTodayRate ? String(collectTodayRate) : 'Enter rate'} />
+                  <input type="number" min="0" step="0.01" inputMode="decimal" className={inputClass} value={collectRate} onChange={(e) => setCollectRate(e.target.value)} onWheel={(e) => e.currentTarget.blur()} placeholder="Enter today's rate" />
                 </Field>
               </div>
               <p className="text-xs font-bold text-amber-900">
                 {collectGrams > 0
-                  ? <>{formatCurrency(collectTotal)} buys <span className="font-black">{collectGrams.toFixed(3)} g</span> at {formatCurrency(collectGoldRate)}/g{collectRate.trim() === '' ? " (today's rate)" : ''}</>
+                  ? <>{formatCurrency(collectTotal)} buys <span className="font-black">{collectGrams.toFixed(3)} g</span> at {formatCurrency(collectGoldRate)}/g ({collectPurity}){collectTodayRate > 0 && collectGoldRate === collectTodayRate ? " · today's rate" : ''}</>
                   : `No ${collectPurity} rate is set for today. Enter the rate to record the grams.`}
               </p>
               <p className="text-[11px] font-semibold text-amber-800">Gold saved: {collectScheme.totalGrams.toFixed(3)} g{collectGrams > 0 ? ` → ${(collectScheme.totalGrams + collectGrams).toFixed(3)} g after this payment` : ''}</p>
@@ -1224,27 +1240,49 @@ export default function Schemes() {
 
     {/* ── Receipt after payment ── */}
     {receipt && <ModalPortal><div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/55 p-4">
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 text-center shadow-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl">✓</div>
-        <p className="mt-4 text-[11px] font-black uppercase tracking-[.16em] text-emerald-600">Installment received</p>
-        <h3 className="mt-1 text-2xl font-black text-[#000000]">{receipt.installments && receipt.installments.length > 1 ? `${receipt.installments[0].receiptNumber} – ${receipt.installment.receiptNumber}` : receipt.installment.receiptNumber}</h3>
-        <p className="mt-2 text-sm text-[#000000]">
-          {receipt.installments && receipt.installments.length > 1
-            ? `${receipt.scheme.schemeNumber} · Installments ${receipt.installments[0].installmentNumber}–${receipt.installment.installmentNumber} of ${receipt.scheme.totalInstallments} · ${formatCurrency(receipt.installments.reduce((sum, i) => sum + i.amountPaid, 0))}`
-            : `${receipt.scheme.schemeNumber} · Installment ${receipt.installment.installmentNumber} of ${receipt.scheme.totalInstallments} · ${formatCurrency(receipt.installment.amountPaid)}`}
-        </p>
-        {receipt.installment.goldGrams != null && receipt.installment.goldRate && <p className="mt-1 text-sm font-bold text-amber-700">{receipt.installment.goldGrams.toFixed(3)} g gold at {formatCurrency(receipt.installment.goldRate)}/g · Total saved {receipt.scheme.totalGrams.toFixed(3)} g</p>}
-        <p className="mt-1 text-xs font-semibold text-[#000000]">Total paid {formatCurrency(receipt.scheme.totalPaid)} · {receipt.scheme.nextDueDate ? `Next due ${fmtDate(receipt.scheme.nextDueDate)}` : `Scheme ${SCHEME_STATUS_LABELS[deriveSchemeStatus(receipt.scheme, today)].toLowerCase()}`}</p>
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <button onClick={() => printSchemeReceipt(receipt.scheme, receipt.installment)} className="rounded-xl border border-emerald-200 py-3 text-sm font-black text-emerald-700"><Printer size={16} className="mr-1 inline" />Print Receipt</button>
-          <button onClick={() => whatsappReceipt(receipt.scheme, receipt.installment)} className="rounded-xl bg-[#25D366] py-3 text-sm font-black text-white"><MessageCircle size={16} className="mr-1 inline -mt-0.5" />WhatsApp</button>
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+        <div className="flex flex-col items-center gap-1 rounded-t-2xl border-b border-emerald-100 bg-emerald-50 px-6 pb-5 pt-6 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-emerald-600 shadow-sm ring-4 ring-emerald-100"><CheckCircle2 size={26} /></span>
+          <p className="mt-2 text-[10px] font-black uppercase tracking-[.18em] text-emerald-700">Installment received</p>
+          <h3 className="text-2xl font-black tracking-tight text-[#000000]">{receipt.installments && receipt.installments.length > 1 ? `${receipt.installments[0].receiptNumber} – ${receipt.installment.receiptNumber}` : receipt.installment.receiptNumber}</h3>
+        </div>
+        <div className="p-5">
+        {(() => {
+          const multi = receipt.installments && receipt.installments.length > 1
+          const cells: Array<[string, string, string?]> = [
+            ['Scheme', receipt.scheme.schemeNumber],
+            ['Installment', multi ? `${receipt.installments![0].installmentNumber}–${receipt.installment.installmentNumber} of ${receipt.scheme.totalInstallments}` : `${receipt.installment.installmentNumber} of ${receipt.scheme.totalInstallments}`],
+            ['Amount', formatCurrency(multi ? receipt.installments!.reduce((sum, i) => sum + i.amountPaid, 0) : receipt.installment.amountPaid)],
+            ['Total Paid', formatCurrency(receipt.scheme.totalPaid)],
+          ]
+          if (receipt.installment.goldGrams != null && receipt.installment.goldRate) {
+            cells.push(['Gold Bought', `${receipt.installment.goldGrams.toFixed(3)} g`, 'text-[#8A6A1E]'])
+            cells.push(['Rate', `${formatCurrency(receipt.installment.goldRate)}/g${receipt.installment.goldPurity ? ` · ${receipt.installment.goldPurity}` : ''}`, 'text-[#8A6A1E]'])
+            cells.push(['Total Gold Saved', `${receipt.scheme.totalGrams.toFixed(3)} g`, 'text-[#8A6A1E]'])
+          }
+          cells.push([receipt.scheme.nextDueDate ? 'Next Due' : 'Status', receipt.scheme.nextDueDate ? fmtDate(receipt.scheme.nextDueDate) : SCHEME_STATUS_LABELS[deriveSchemeStatus(receipt.scheme, today)]])
+          if (cells.length % 2) cells.push(['', ''])
+          return (
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10">
+              {cells.map(([k, v, tone], i) => (
+                <div key={k || `pad${i}`} className="bg-white px-3.5 py-2.5">
+                  {k && <><p className="text-[9px] font-black uppercase tracking-wider text-black/45">{k}</p><p className={`mt-0.5 text-sm font-black break-words ${tone || 'text-[#000000]'}`}>{v}</p></>}
+                </div>
+              ))}
+            </div>
+          )
+        })()}
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button onClick={() => printSchemeReceipt(receipt.scheme, receipt.installment)} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-[#A88426] text-sm font-black text-[#A88426] hover:bg-[#A88426]/10 cursor-pointer"><Printer size={16} />Print Receipt</button>
+          <button onClick={() => whatsappReceipt(receipt.scheme, receipt.installment)} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] text-sm font-black text-white hover:brightness-95 cursor-pointer"><MessageCircle size={16} />WhatsApp</button>
         </div>
         {receipt.scheme.frequency === 'one_time' && (
           <button onClick={() => void printCertificate(receipt.scheme, true)} className="mt-2 w-full rounded-xl border border-amber-300 bg-amber-50 py-3 text-sm font-black text-amber-900">
             <Printer size={16} className="mr-1 inline -mt-0.5" />Deposit Certificate + {rules.oneTimeVoucherPercent}% Gift Voucher (Letterhead)
           </button>
         )}
-        <button onClick={() => setReceipt(null)} className="mt-3 w-full rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white">Done</button>
+        <button onClick={() => setReceipt(null)} className="mt-2 h-11 w-full rounded-xl bg-[#A88426] text-sm font-black text-white hover:bg-[#8A6A1E] cursor-pointer">Done</button>
+        </div>
       </div>
     </div></ModalPortal>}
 

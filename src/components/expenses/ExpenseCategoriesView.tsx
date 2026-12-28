@@ -1,195 +1,130 @@
 import React, { useState } from 'react'
 import { Plus, Trash2, Tag, AlertCircle, CheckCircle2 } from 'lucide-react'
-import { expenseService, type ExpenseCategory } from '../../services/expenseService'
+import { expenseService, type ExpenseCategory, type ExpenseRecord } from '../../services/expenseService'
 import { getErrorMessage } from '../../lib/errorMessage'
+import { formatCurrency } from '../../lib/retail'
 
 interface ExpenseCategoriesViewProps {
   categories: ExpenseCategory[]
+  /** Expenses loaded on the page, used to show how much each category holds. */
+  expenses?: ExpenseRecord[]
   onCategoriesUpdated: () => void
 }
 
+/** Colour strip per category (Mr.Black category manager). */
+const PALETTE = ['#A88426', '#10B981', '#3E6F8E', '#F59E0B', '#8B5CF6', '#EF4444', '#06B6D4', '#84CC16', '#EC4899', '#64748B']
+
+/** Expense categories in the Mr.Black layout: add row on top, one card per category with its usage. */
 export const ExpenseCategoriesView: React.FC<ExpenseCategoriesViewProps> = ({
   categories,
+  expenses = [],
   onCategoriesUpdated,
 }) => {
   const [newCatName, setNewCatName] = useState('')
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
+  const usage = (cat: ExpenseCategory) => {
+    const rows = expenses.filter((e) => e.category_id === cat.id || (e.category_id == null && e.category_name.toLowerCase() === cat.name.toLowerCase()))
+    return { count: rows.length, total: rows.reduce((sum, e) => sum + (Number(e.amount) || 0), 0) }
+  }
+
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault()
     const trimmed = newCatName.trim()
     if (!trimmed) return
-
     setLoading(true)
     setNotice(null)
     try {
       await expenseService.createCategory(trimmed)
       setNewCatName('')
-      setNotice({ type: 'success', text: `Category "${trimmed}" created successfully!` })
+      setNotice({ type: 'success', text: `Category "${trimmed}" added.` })
       onCategoriesUpdated()
     } catch (err: unknown) {
-      console.error('Failed to create category:', err)
-      const msg = getErrorMessage(err, 'Could not create category')
-      setNotice({ type: 'error', text: msg })
+      setNotice({ type: 'error', text: getErrorMessage(err, 'Could not create category') })
     } finally {
       setLoading(false)
     }
   }
 
   const handleDeleteCategory = async (cat: ExpenseCategory) => {
-    if (!window.confirm(`Delete expense category "${cat.name}"? Historical expenses will remain intact.`)) {
-      return
-    }
-
+    if (!window.confirm(`Delete expense category "${cat.name}"? Past expenses keep their category name.`)) return
     try {
       await expenseService.deleteCategory(cat.id)
       setNotice({ type: 'success', text: `Category "${cat.name}" deleted.` })
       onCategoriesUpdated()
     } catch (err: unknown) {
-      console.error('Failed to delete category:', err)
-      const msg = getErrorMessage(err, 'Could not delete category')
-      setNotice({ type: 'error', text: msg })
+      setNotice({ type: 'error', text: getErrorMessage(err, 'Could not delete category') })
     }
   }
 
   return (
-    <div className="space-y-6">
-      {notice && (
-        <div
-          className={`flex items-center gap-2.5 p-4 rounded-2xl border text-xs font-bold ${
-            notice.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
-          }`}
+    <div className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
+      {/* Header */}
+      <div className="flex items-center gap-3 border-b border-black/10 px-5 py-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/10 text-[#A88426]"><Tag size={19} /></span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg font-black leading-tight tracking-tight text-black">Manage Categories</h3>
+          <p className="mt-0.5 text-[11px] font-semibold text-black/55">Add or remove expense categories</p>
+        </div>
+        <span className="rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[11px] font-black text-[#8A6A1E]">{categories.length}</span>
+      </div>
+
+      {/* Add new */}
+      <form onSubmit={handleAddCategory} className="flex gap-2 px-5 pt-4">
+        <input
+          type="text"
+          required
+          value={newCatName}
+          onChange={(e) => setNewCatName(e.target.value)}
+          placeholder="New category name, e.g. Utility bills, Packaging"
+          aria-label="New category name"
+          className="h-11 flex-1 rounded-xl border border-black/10 bg-[#FAFAFA] px-3.5 text-sm font-semibold text-black outline-none focus:border-[#D4AF37] focus:bg-white"
+        />
+        <button
+          type="submit"
+          disabled={loading || !newCatName.trim()}
+          className="flex h-11 items-center gap-1.5 rounded-xl bg-[#A88426] px-5 text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] disabled:opacity-40 cursor-pointer"
         >
-          {notice.type === 'success' ? (
-            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle size={16} className="text-rose-600 shrink-0" />
-          )}
+          <Plus size={15} /> {loading ? 'Adding…' : 'Add'}
+        </button>
+      </form>
+
+      {notice && (
+        <div className={`mx-5 mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] font-bold ${notice.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>
+          {notice.type === 'success' ? <CheckCircle2 size={14} className="shrink-0" /> : <AlertCircle size={14} className="shrink-0" />}
           <span>{notice.text}</span>
         </div>
       )}
 
-      {/* 2-Column Grid matching reference UI */}
-      <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6 items-start">
-        {/* LEFT COLUMN: Add Category Card */}
-        <div className="bg-white border border-black/10 rounded-xl p-6 shadow-xs space-y-4">
-          <div className="flex items-center gap-2 border-b border-black/10 pb-3">
-            <Tag size={16} className="text-[var(--accent)]" />
-            <h4 className="text-xs font-bold text-gray-800">
-              Add Category
-            </h4>
-          </div>
-
-          <form onSubmit={handleAddCategory} className="space-y-4">
-            <div>
-              <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                Category Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Utility Bills, Packaging"
-                value={newCatName}
-                onChange={(e) => setNewCatName(e.target.value)}
-                className="w-full h-11 px-3 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white transition-all"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading || !newCatName.trim()}
-              className="w-full h-11 rounded-xl bg-[var(--accent)] border border-[var(--accent)] text-white text-xs font-bold hover:bg-[var(--accent-dark)] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <Plus size={14} /> {loading ? 'Adding...' : 'Add Category'}
-            </button>
-          </form>
-        </div>
-
-        {/* RIGHT COLUMN: Categories Table Card */}
-        <div className="bg-white border border-black/10 rounded-xl overflow-hidden shadow-xs">
-          <div className="p-5 border-b border-black/10 bg-white flex items-center justify-between">
-            <h4 className="text-xs font-bold text-gray-800">
-              Expense Categories ({categories.length})
-            </h4>
-          </div>
-
-          <div className="md:hidden divide-y divide-gray-100">
-            {categories.length === 0 ? (
-              <div className="px-5 py-8 text-center text-gray-400 font-bold text-xs">
-                No expense categories configured.
+      {/* List */}
+      <div className="space-y-2 px-5 py-4">
+        {categories.length === 0 && (
+          <div className="py-8 text-center text-sm font-semibold text-black/50">No categories yet. Add one above.</div>
+        )}
+        {categories.map((cat, i) => {
+          const u = usage(cat)
+          return (
+            <div key={cat.id} className="flex items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2.5">
+              <span className="h-9 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: PALETTE[i % PALETTE.length] }} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-black capitalize text-black">{cat.name}</p>
+                <p className="truncate text-[11px] font-semibold text-black/50">
+                  {u.count > 0 ? `${u.count} expense${u.count === 1 ? '' : 's'} · ${formatCurrency(u.total)}` : 'No expenses yet'}
+                </p>
               </div>
-            ) : (
-              categories.map((cat) => (
-                <div key={cat.id} className="px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-bold text-gray-900 text-xs break-words">{cat.name}</p>
-                    <p className="text-[11px] text-gray-500 mt-0.5">Active</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteCategory(cat)}
-                    title={`Delete ${cat.name}`}
-                    className="shrink-0 w-9 h-9 rounded-lg bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-gray-500 inline-flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-black/10 bg-white">
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">
-                    Category Name
-                  </th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">
-                    Status
-                  </th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 text-xs">
-                {categories.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-gray-400 font-bold">
-                      No expense categories configured.
-                    </td>
-                  </tr>
-                ) : (
-                  categories.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="px-4 py-3.5 font-bold text-gray-900">
-                        {cat.name}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                          Active
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteCategory(cat)}
-                          title={`Delete ${cat.name}`}
-                          className="w-8 h-8 rounded-lg bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-gray-500 inline-flex items-center justify-center transition-colors cursor-pointer"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={() => void handleDeleteCategory(cat)}
+                title={`Delete ${cat.name}`}
+                aria-label={`Delete ${cat.name}`}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

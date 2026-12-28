@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Download, Gem, History, RefreshCw, Trash2, X } from 'lucide-react'
+import { Gem, History, RefreshCw, Trash2, X } from 'lucide-react'
 import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency } from '../lib/retail'
 import { csvDate, downloadCsv } from '../lib/csv'
@@ -22,6 +22,8 @@ import {
   type RateMetal,
 } from '../lib/jewellery'
 import { useRatedMetals } from '../lib/customMetals'
+import { PeriodBar } from '../components/filters/PageFilters'
+import { filterInput, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[#D4AF37] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
@@ -52,6 +54,8 @@ function MetalRatesPanel() {
   const [filterPurity, setFilterPurity] = useState('')
   const [filterFrom, setFilterFrom] = useState('')
   const [filterTo, setFilterTo] = useState('')
+  const [period, setPeriod] = useState<PeriodPreset>('all')
+  const range = periodRange(period, filterFrom, filterTo)
 
   const [updateOpen, setUpdateOpen] = useState(false)
   const [form, setForm] = useState<Record<string, string>>({})
@@ -68,14 +72,14 @@ function MetalRatesPanel() {
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true)
     try {
-      setHistory(await metalRateService.fetchHistory({ metal: filterMetal, purity: filterPurity, from: filterFrom, to: filterTo }))
+      setHistory(await metalRateService.fetchHistory({ metal: filterMetal, purity: filterPurity, from: range.from, to: range.to }))
       setError('')
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load rate history'))
     } finally {
       setHistoryLoading(false)
     }
-  }, [filterMetal, filterPurity, filterFrom, filterTo])
+  }, [filterMetal, filterPurity, range.from, range.to])
 
   useEffect(() => { void loadHistory() }, [loadHistory])
   useEffect(() => { void fetchRates() }, [fetchRates])
@@ -249,46 +253,42 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
     <div className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
         <h3 className="flex items-center gap-2 text-sm font-black text-[#000000]"><History size={16} className="text-[#A88426]" /> Rate History</h3>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <select className={`${inputClass} sm:w-48`} value={filterMetal} onChange={(e) => { setFilterMetal(e.target.value as RateMetal | ''); setFilterPurity('') }} aria-label="Metal">
-          <option value="">All Metals</option>
-          {(['gold', 'silver', 'platinum'] as const).map((m) => <option key={m} value={m}>{METAL_LABELS[m]}</option>)}
-          {ratedCustom.length > 0 && <option value="other">Your Metals</option>}
-        </select>
-        <select
-          className={`${inputClass} sm:w-56`}
-          value={filterPurity}
-          onChange={(e) => {
-            const purity = e.target.value
-            setFilterPurity(purity)
-            // A gold purity implies gold; "Standard" keeps silver/platinum (or all metals).
-            if ((GOLD_PURITIES as readonly string[]).includes(purity)) setFilterMetal('gold')
-            else if (purity === STANDARD_PURITY && filterMetal === 'gold') setFilterMetal('')
-          }}
-          aria-label="Purity"
-        >
-          <option value="">All Purities</option>
-          {(filterMetal === '' || filterMetal === 'gold') && GOLD_PURITIES.map((p) => <option key={p} value={p}>Gold {p}</option>)}
-          {filterMetal !== 'gold' && filterMetal !== 'other' && <option value={STANDARD_PURITY}>Standard (Silver / Platinum)</option>}
-          {(filterMetal === '' || filterMetal === 'other') && ratedCustom.map((n) => <option key={n} value={customRateKey(n)}>{n}</option>)}
-        </select>
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2 shadow-sm">
-          <label className="flex items-center gap-1.5">
-            <span className="text-[9px] font-black uppercase tracking-wider text-[#000000]">From:</span>
-            <input type="date" value={filterFrom} onChange={(e) => setFilterFrom(e.target.value)} aria-label="From date"
-              className="w-[130px] bg-transparent text-xs font-bold text-[#000000] outline-none cursor-pointer" />
-          </label>
-          <label className="flex items-center gap-1.5">
-            <span className="text-[9px] font-black uppercase tracking-wider text-[#000000]">To:</span>
-            <input type="date" value={filterTo} onChange={(e) => setFilterTo(e.target.value)} aria-label="To date"
-              className="w-[130px] bg-transparent text-xs font-bold text-[#000000] outline-none cursor-pointer" />
-          </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <select className={`${filterInput} sm:w-44`} value={filterMetal} onChange={(e) => { setFilterMetal(e.target.value as RateMetal | ''); setFilterPurity('') }} aria-label="Metal">
+            <option value="">All Metals</option>
+            {(['gold', 'silver', 'platinum'] as const).map((m) => <option key={m} value={m}>{METAL_LABELS[m]}</option>)}
+            {ratedCustom.length > 0 && <option value="other">Your Metals</option>}
+          </select>
+          <select
+            className={`${filterInput} sm:w-56`}
+            value={filterPurity}
+            onChange={(e) => {
+              const purity = e.target.value
+              setFilterPurity(purity)
+              // A gold purity implies gold; "Standard" keeps silver/platinum (or all metals).
+              if ((GOLD_PURITIES as readonly string[]).includes(purity)) setFilterMetal('gold')
+              else if (purity === STANDARD_PURITY && filterMetal === 'gold') setFilterMetal('')
+            }}
+            aria-label="Purity"
+          >
+            <option value="">All Purities</option>
+            {(filterMetal === '' || filterMetal === 'gold') && GOLD_PURITIES.map((p) => <option key={p} value={p}>Gold {p}</option>)}
+            {filterMetal !== 'gold' && filterMetal !== 'other' && <option value={STANDARD_PURITY}>Standard (Silver / Platinum)</option>}
+            {(filterMetal === '' || filterMetal === 'other') && ratedCustom.map((n) => <option key={n} value={customRateKey(n)}>{n}</option>)}
+          </select>
         </div>
-        <button onClick={exportHistory} disabled={!history.length} className="ml-auto flex items-center gap-1.5 rounded-xl border-2 border-[#A88426] px-4 py-2 text-xs font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426] hover:text-white disabled:opacity-40 transition-colors cursor-pointer">
-          <Download size={13} /> Export CSV
-        </button>
       </div>
+      <PeriodBar
+        preset={period}
+        from={range.from}
+        to={range.to}
+        onPreset={setPeriod}
+        onFrom={(v) => { setFilterFrom(v); setFilterTo(range.to); setPeriod('custom') }}
+        onTo={(v) => { setFilterTo(v); setFilterFrom(range.from); setPeriod('custom') }}
+        onExport={exportHistory}
+        exportDisabled={!history.length}
+        fill
+      />
     </div>
 
     <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">

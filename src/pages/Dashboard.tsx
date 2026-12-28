@@ -3870,21 +3870,29 @@ export default function Dashboard() {
                     const isExhausted = coupon.usage_limit !== null && coupon.usage_count >= coupon.usage_limit
                     const isEditing = editingCouponId === coupon.id
                     const isLive = coupon.is_active && !isExpired && !isExhausted
+                    // Ticket colours: gold when live, rose when expired, orange when used up, blue when switched off.
+                    const tone = isLive
+                      ? { bg: 'bg-gradient-to-br from-[#FFFBF0] via-[#FBF3DE] to-[#F6E7BF]', ring: 'ring-[#D4AF37]/60 hover:ring-[#A88426]', accent: 'text-[#A88426]', big: 'text-[#8A6A1E]', chip: 'border border-[#A88426] bg-white text-[#8A6A1E]', line: 'sm:border-[#A88426]/50' }
+                      : isExpired
+                        ? { bg: 'bg-gradient-to-br from-[#FFF5F5] via-[#FFE8EA] to-[#FFD9DE]', ring: 'ring-rose-200 hover:ring-rose-300', accent: 'text-rose-400', big: 'text-rose-600', chip: 'border border-rose-300 bg-white text-rose-700', line: 'sm:border-rose-300' }
+                        : isExhausted
+                          ? { bg: 'bg-gradient-to-br from-[#FFF8F0] via-[#FFEEDD] to-[#FFE0C2]', ring: 'ring-orange-200 hover:ring-orange-300', accent: 'text-orange-400', big: 'text-orange-600', chip: 'border border-orange-300 bg-white text-orange-700', line: 'sm:border-orange-300' }
+                          : { bg: 'bg-gradient-to-br from-[#F5F9FF] via-[#E8F1FF] to-[#D9E8FF]', ring: 'ring-blue-200 hover:ring-blue-300', accent: 'text-blue-400', big: 'text-blue-600', chip: 'border border-blue-300 bg-white text-blue-700', line: 'sm:border-blue-300' }
                     return (
                       <div key={coupon.id}
-                        className={`relative overflow-hidden rounded-xl text-black shadow-sm transition-all ring-1 ${isLive ? 'bg-gradient-to-br from-[#FFFBF0] via-[#FBF3DE] to-[#F6E7BF]' : 'bg-[#F7F7F5]'} ${isEditing ? 'ring-2 ring-[#A88426]' : isLive ? 'ring-[#D4AF37]/60 hover:ring-[#A88426]' : 'ring-black/10'}`}>
+                        className={`relative overflow-hidden rounded-xl text-black shadow-sm transition-all ring-1 ${tone.bg} ${isEditing ? 'ring-2 ring-[#A88426]' : tone.ring}`}>
                         <div className="pointer-events-none absolute inset-0 opacity-[0.08] bg-[repeating-linear-gradient(45deg,#A88426_0_1px,transparent_1px_12px),repeating-linear-gradient(-45deg,#A88426_0_1px,transparent_1px_12px)]" />
                         <div className="relative flex flex-col sm:flex-row">
                           {/* Offer */}
-                          <div className="flex shrink-0 flex-col items-center justify-center px-5 py-4 sm:w-32 sm:border-r sm:border-dashed sm:border-[#A88426]/50">
-                            <Gem className={`mb-1.5 h-4 w-4 ${isLive ? 'text-[#A88426]' : 'text-black/35'}`} strokeWidth={1.5} />
-                            <p className={`font-serif text-4xl font-bold leading-none ${isLive ? 'text-[#8A6A1E]' : 'text-black/40'}`}>{coupon.percentage}%</p>
-                            <p className={`mt-1 font-serif text-sm font-bold tracking-[0.3em] ${isLive ? 'text-[#0B0B0B]' : 'text-black/40'}`}>OFF</p>
+                          <div className={`flex shrink-0 flex-col items-center justify-center px-5 py-4 sm:w-32 sm:border-r sm:border-dashed ${tone.line}`}>
+                            <Gem className={`mb-1.5 h-4 w-4 ${tone.accent}`} strokeWidth={1.5} />
+                            <p className={`font-serif text-4xl font-bold leading-none ${tone.big}`}>{coupon.percentage}%</p>
+                            <p className={`mt-1 font-serif text-sm font-bold tracking-[0.3em] ${isLive ? 'text-[#0B0B0B]' : tone.big}`}>OFF</p>
                           </div>
                           {/* Code and terms */}
                           <div className="min-w-0 flex-1 px-4 py-3.5 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className={`rounded-md px-2.5 py-1 font-mono text-sm font-black tracking-[0.2em] ${isLive ? 'border border-[#A88426] bg-white text-[#8A6A1E]' : 'border border-black/10 bg-black/5 text-black/55'}`}>{coupon.code}</span>
+                              <span className={`rounded-md px-2.5 py-1 font-mono text-sm font-black tracking-[0.2em] ${tone.chip}`}>{coupon.code}</span>
                               <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${coupon.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-black/5 text-black/50'}`}>
                                 {coupon.is_active ? l('Active', 'செயலில்') : l('Inactive', 'செயலற்ற')}
                               </span>

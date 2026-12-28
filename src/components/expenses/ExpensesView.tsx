@@ -181,7 +181,7 @@ export const ExpensesView: React.FC = () => {
       )}
 
       {view === 'categories' ? (
-        <ExpenseCategoriesView categories={categories} onCategoriesUpdated={() => { void loadCategories(); void loadExpenses() }} />
+        <ExpenseCategoriesView categories={categories} expenses={expenses} onCategoriesUpdated={() => { void loadCategories(); void loadExpenses() }} />
       ) : (
         <>
           <FilterCard
