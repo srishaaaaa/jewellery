@@ -14,7 +14,6 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
   // Form State for Add / Edit
   const [nameEn, setNameEn] = useState('')
   const [sortOrder, setSortOrder] = useState<number>(0)
-  const [isActive, setIsActive] = useState<boolean>(true)
   const [saving, setSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
@@ -39,8 +38,6 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
   const resetForm = () => {
     setEditingId(null)
     setNameEn('')
-    setSortOrder(categories.length)
-    setIsActive(true)
     setErrorMessage('')
   }
 
@@ -48,7 +45,6 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
     setEditingId(cat.id)
     setNameEn(cat.name_en)
     setSortOrder(cat.sort_order ?? 0)
-    setIsActive(cat.is_active !== false)
     setErrorMessage('')
     setSuccessMessage('')
   }
@@ -71,7 +67,7 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
         await inventoryService.updateCategory(editingId, {
           name_en: trimmedEn,
           sort_order: sortOrder,
-          is_active: isActive,
+          is_active: true,
         })
         play('success')
         setSuccessMessage(`Category "${trimmedEn}" updated successfully!`)
@@ -79,8 +75,8 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
         // Create
         await inventoryService.createCategory({
           name_en: trimmedEn,
-          sort_order: sortOrder,
-          is_active: isActive,
+          sort_order: categories.length,
+          is_active: true,
         })
         play('success')
         setSuccessMessage(`Category "${trimmedEn}" created successfully!`)
@@ -208,24 +204,6 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
               className={inputCls}
             />
           </div>
-          <div className="w-24">
-            <label className={labelCls}>Order</label>
-            <input
-              type="number"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(parseInt(e.target.value) || 0)}
-              className={`${inputCls} font-bold`}
-            />
-          </div>
-          <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 cursor-pointer shadow-xs">
-            <input
-              type="checkbox"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="accent-[#A88426] w-4 h-4 rounded cursor-pointer"
-            />
-            <span className="text-sm font-semibold text-black">Active</span>
-          </label>
           <button
             type="submit"
             disabled={saving}
@@ -263,24 +241,12 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
                 key={cat.id}
                 className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 ${editingId === cat.id ? 'bg-[#FBF3DE]' : ''}`}
               >
-                <span className="w-8 shrink-0 text-center text-[11px] font-black text-black/40" title="Order">
-                  {cat.sort_order ?? 0}
-                </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-black truncate">{cat.name_en}</p>
                   <p className="text-[10px] font-semibold text-black/50 truncate">
                     {cat.name_ta ? `${cat.name_ta} · ` : ''}{cat.product_count ?? 0} {(cat.product_count ?? 0) === 1 ? 'product' : 'products'}
                   </p>
                 </div>
-                <span
-                  className={`shrink-0 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                    cat.is_active !== false
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-black/5 text-black/50 border border-black/10'
-                  }`}
-                >
-                  {cat.is_active !== false ? 'Active' : 'Inactive'}
-                </span>
                 <button
                   type="button"
                   onClick={() => startEdit(cat)}
