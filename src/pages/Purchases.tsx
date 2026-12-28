@@ -1,6 +1,6 @@
 import { looseStoneService, type MaterialCategory } from '../services/stoneRateService'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Check, Edit2, IndianRupee, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
+import { Check, Edit2, FileText, Hash, IndianRupee, MapPin, PackagePlus, Phone, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
 import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency, formatPaymentMode } from '../lib/retail'
 import { csvDate, csvPhone, downloadCsv } from '../lib/csv'
@@ -51,6 +51,23 @@ const lineAmount = (l: LineForm) => (lineNet(l) > 0 && n(l.rate) > 0
   : Math.round(n(l.amount) * 100) / 100)
 
 const emptySupplier: SupplierInput = { name: '', phone: '', gstin: '', address: '', notes: '' }
+
+/** A numbered section of the purchase form. */
+function Step({ num, title, hint, children }: { num: number; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-xs sm:p-5">
+      <div className="mb-4 flex items-start gap-3">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#A88426]/15 text-xs font-black text-[#8A6A1E]">{num}</span>
+        <div className="min-w-0">
+          <h4 className="text-[15px] font-black text-[#000000]">{title}</h4>
+          {hint && <p className="mt-0.5 text-xs text-black/55">{hint}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  )
+}
+const sumRow = (k: string, v: string, tone = 'text-[#000000]') => <div className="flex items-baseline justify-between gap-3"><dt className="text-black/60">{k}</dt><dd className={`font-black tabular-nums ${tone}`}>{v}</dd></div>
 
 export default function Purchases() {
   const products = useProductStore((s) => s.products)
@@ -299,10 +316,10 @@ export default function Purchases() {
         <p className="mt-1 text-xs font-semibold text-[#000000]">Supplier bills with metal, purity, weight and rate. Linked catalogue items get the stock and cost price.</p>
       </div>
       <div className="flex gap-2">
-        <button onClick={() => (tab !== 'suppliers' ? openPurchase() : (setModalError(''), setSupplierEdit({ form: { ...emptySupplier } })))}
+        {tab !== 'suppliers' && <button onClick={() => openPurchase()}
           className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:opacity-90 cursor-pointer">
-          <Plus size={16} /> {tab !== 'suppliers' ? 'New Purchase' : 'New Supplier'}
-        </button>
+          <Plus size={16} /> New Purchase
+        </button>}
         <button onClick={() => void load()} className="rounded-xl border bg-white p-3 text-[#000000] cursor-pointer" title="Refresh"><RefreshCw size={18} className={loading ? 'animate-spin' : ''} /></button>
       </div>
     </div>
@@ -319,7 +336,7 @@ export default function Purchases() {
     <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
     <div className="inline-flex self-start xl:self-auto items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
       {([['purchases', 'Purchases', Truck], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => (
-        <button key={key} onClick={() => { setTab(key); setSearch(''); setSearchDraft(''); setNotice('') }}
+        <button key={key} onClick={() => { setTab(key); setSearch(''); setSearchDraft(''); setNotice(''); setModalError(''); setSupplierEdit(null) }}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
           <Icon size={15} /> {label}
         </button>
@@ -342,7 +359,7 @@ export default function Purchases() {
     {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
-    {tab === 'purchases' ? (
+    {tab === 'purchases' && <>
       <FilterCard
         tabs={[{ id: 'all' as const, label: 'All Purchases' }, { id: 'owed' as const, label: 'Balance Owed' }, { id: 'paid' as const, label: 'Paid' }]}
         activeTab={payFilter}
@@ -359,23 +376,12 @@ export default function Purchases() {
           </select>
         </FilterField>
       </FilterCard>
-    ) : (
-      <FilterCard
-        tabs={[{ id: 'all' as const, label: 'All Suppliers' }, { id: 'active' as const, label: 'Active' }, { id: 'inactive' as const, label: 'Inactive' }]}
-        activeTab={activeFilter}
-        onTab={setActiveFilter}
-        onSearch={() => setSearch(searchDraft)}
-      >
-        <FilterField label="Search Supplier / Phone / GSTIN" search>
-          <input className={`${filterInput} pl-9`} placeholder="Search supplier…" value={searchDraft} onChange={(e) => setSearchDraft(e.target.value)} />
-        </FilterField>
-      </FilterCard>
-    )}
+
 
     <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          {tab === 'purchases' ? <>
+          <>
             {thead(['Purchase', 'Supplier', 'Items', 'Net Wt', 'Total', 'Status', 'Actions'])}
             <tbody className="divide-y divide-black/5">
               {loading ? emptyRow(7, 'Loading…') : visiblePurchases.length === 0 ? emptyRow(7, purchases.length ? 'No purchases match.' : 'No purchases yet. Add a supplier, then click "New Purchase".')
@@ -398,67 +404,112 @@ export default function Purchases() {
                   </tr>
                 ))}
             </tbody>
-          </> : <>
-            {thead(['Supplier', 'Contact', 'GSTIN', 'Purchases', 'Owed', 'Actions'])}
-            <tbody className="divide-y divide-black/5">
-              {loading ? emptyRow(6, 'Loading…') : visibleSuppliers.length === 0 ? emptyRow(6, suppliers.length ? 'No suppliers match.' : 'No suppliers yet. Click "New Supplier".')
-                : visibleSuppliers.map((s) => {
-                  const o = owedBySupplier.get(s.id)
-                  return (
-                    <tr key={s.id} className={`hover:bg-[var(--accent-a5)] transition-colors ${s.isActive ? '' : 'opacity-50'}`}>
-                      <td className="px-4 py-3.5"><p className="font-black text-[#000000]">{s.name}</p>{!s.isActive && <p className="text-[11px] text-[#000000]">Inactive</p>}</td>
-                      <td className="px-4 py-3.5 text-xs"><p>{s.phone || '—'}</p><p className="text-[#000000] whitespace-normal max-w-[220px]">{s.address}</p></td>
-                      <td className="px-4 py-3.5 text-xs">{s.gstin || '—'}</td>
-                      <td className="px-4 py-3.5 text-xs">{o?.count || 0} • {formatCurrency(o?.total || 0)}</td>
-                      <td className={`px-4 py-3.5 font-black ${(o?.due || 0) > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatCurrency(o?.due || 0)}</td>
-                      <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                        <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!s.phone} title={s.phone ? 'Chat on WhatsApp' : 'No phone number'} onClick={() => window.open(toWhatsAppUrl(s.phone, `Hello ${s.name},`), '_blank', 'noopener,noreferrer')}><WhatsAppIcon className="w-4 h-4" /></button>
-                        <button className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`} title="Supplier statement (CSV)" onClick={() => downloadCsv(`supplier-${s.name.replace(/\W+/g, '-')}-${today()}`, [['Purchase', 'Date', 'Supplier bill', 'Total', 'Paid', 'Owed'], ...purchases.filter((pu) => pu.supplierId === s.id).map((pu) => [pu.purchaseNumber, pu.purchaseDate, pu.supplierInvoiceNo, pu.totalAmount, pu.amountPaid, pu.due])])}><DocIcon className="w-4 h-4" /></button>
-                        <button className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`} title="View this supplier's purchases" onClick={() => { setSupplierFilter(s.id); setTab('purchases') }}><EyeIcon className="w-4 h-4" /></button>
-                        <button className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Edit supplier" onClick={() => { setModalError(''); setSupplierEdit({ id: s.id, form: { name: s.name, phone: s.phone, gstin: s.gstin, address: s.address, notes: s.notes } }) }}><Edit2 className="w-4 h-4" /></button>
-                        <button className={`${actionBtn} ${s.isActive ? 'bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 text-[#D97706]' : 'bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]'}`} title={s.isActive ? 'Deactivate supplier' : 'Activate supplier'} onClick={() => void toggleSupplier(s)}>{s.isActive ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}</button>
-                        <button className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete supplier' : 'Only the admin can delete'} onClick={() => void deleteSupplier(s)}><Trash2 className="w-4 h-4" /></button>
-                      </div></td>
-                    </tr>
-                  )
-                })}
-            </tbody>
-          </>}
+          </>
         </table>
       </div>
     </div>
+    </>}
 
-    {/* ── Supplier form ── */}
-    {supplierEdit && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
-      <form onSubmit={submitSupplier} className="flex w-full max-w-lg max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
-          <h3 className="text-xl font-black text-[#000000]">{supplierEdit.id ? 'Edit Supplier' : 'New Supplier'}</h3>
-          <button type="button" onClick={() => setSupplierEdit(null)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 grid gap-4 sm:grid-cols-2 content-start">
-          {modalError && <div className="sm:col-span-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
-          {([['name', 'Supplier Name *'], ['phone', 'Phone'], ['gstin', 'GSTIN'], ['address', 'Address'], ['notes', 'Notes']] as const).map(([key, label]) => (
-            <div key={key} className={key === 'notes' ? 'sm:col-span-2' : ''}>
-              <Field label={label}><input className={inputClass} value={supplierEdit.form[key]} onChange={(e) => setSupplierEdit((cur) => cur && { ...cur, form: { ...cur.form, [key]: e.target.value } })} /></Field>
+    {tab === 'suppliers' && (() => {
+      const sForm = supplierEdit ?? { form: emptySupplier }
+      const setSField = (key: keyof SupplierInput, v: string) => setSupplierEdit((cur) => ({ ...(cur ?? {}), form: { ...(cur?.form ?? emptySupplier), [key]: v } }))
+      const sField = 'w-full h-10 rounded-xl border border-black/10 bg-[#FAFAF7] px-3 text-sm font-semibold text-[#000000] outline-none transition-colors focus:border-[#D4AF37] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/20 placeholder:font-normal placeholder:text-black/35'
+      const sLabel = 'mb-1.5 block text-[10px] font-black uppercase tracking-[0.15em] text-black/55'
+      return (
+        <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+          {/* Add / edit supplier */}
+          <form onSubmit={submitSupplier} className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm lg:sticky lg:top-4">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#A88426]">{sForm.id ? <Edit2 className="h-4 w-4" /> : <Plus className="h-4 w-4" />} {sForm.id ? 'Edit Supplier' : 'Add Supplier'}</h3>
+              {sForm.id && <button type="button" onClick={() => { setSupplierEdit(null); setModalError('') }} className="text-[10px] font-black uppercase tracking-wider text-black/50 hover:text-black cursor-pointer">Cancel edit</button>}
             </div>
-          ))}
+            {modalError && <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
+            <div className="space-y-3.5">
+              <div><label className={sLabel}>Supplier Name *</label><input className={sField} value={sForm.form.name} onChange={(e) => setSField('name', e.target.value)} placeholder="e.g. Sri Lakshmi Bullion" /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className={sLabel}>Phone</label><input className={sField} inputMode="numeric" value={sForm.form.phone} onChange={(e) => setSField('phone', e.target.value)} /></div>
+                <div><label className={sLabel}>GSTIN</label><input className={`${sField} font-mono uppercase`} value={sForm.form.gstin} onChange={(e) => setSField('gstin', e.target.value.toUpperCase())} /></div>
+              </div>
+              <div><label className={sLabel}>Address / Location</label><textarea rows={2} className={`${sField} h-auto resize-none py-2`} value={sForm.form.address} onChange={(e) => setSField('address', e.target.value)} /></div>
+              <div><label className={sLabel}>Notes</label><input className={sField} value={sForm.form.notes} onChange={(e) => setSField('notes', e.target.value)} placeholder="Optional" /></div>
+              <button disabled={saving} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#A88426] text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] disabled:opacity-50 cursor-pointer">
+                {saving ? 'Saving…' : sForm.id ? 'Save Changes' : 'Add Supplier'}
+              </button>
+            </div>
+          </form>
+
+          {/* Supplier list */}
+          <section className="min-w-0 space-y-3">
+            <div className="flex flex-col gap-3 rounded-2xl border border-black/10 bg-white p-3 shadow-sm sm:flex-row sm:items-center">
+              <input className={`${filterInput} flex-1`} placeholder="Search supplier, phone or GSTIN…" value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} />
+              <div className="flex shrink-0 items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+                {([['all', 'All'], ['active', 'Active'], ['inactive', 'Inactive']] as const).map(([id, l]) => (
+                  <button key={id} type="button" onClick={() => setActiveFilter(id)} className={`flex-1 rounded-lg px-3 py-1.5 text-xs whitespace-nowrap cursor-pointer ${activeFilter === id ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>{l}</button>
+                ))}
+              </div>
+            </div>
+            {loading ? <p className="rounded-2xl border border-black/10 bg-white py-12 text-center text-sm text-black/50">Loading…</p>
+              : visibleSuppliers.length === 0 ? <p className="rounded-2xl border border-dashed border-black/15 bg-white py-12 text-center text-sm text-black/50">{suppliers.length ? 'No suppliers match.' : 'No suppliers yet. Add your first supplier.'}</p> : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {visibleSuppliers.map((s) => {
+                  const o = owedBySupplier.get(s.id)
+                  const due = o?.due || 0
+                  return (
+                    <div key={s.id} className={`flex flex-col rounded-2xl border bg-white p-4 shadow-xs transition-colors ${sForm.id === s.id ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/20' : 'border-black/10 hover:border-[#D4AF37]/60'} ${s.isActive ? '' : 'opacity-60'}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]"><Truck className="h-4 w-4" /></span>
+                          <p className="truncate font-black text-[#000000]">{s.name}</p>
+                        </div>
+                        {s.isActive ? <span className="flex shrink-0 items-center gap-1 rounded-md bg-black/5 px-1.5 py-0.5 text-[10px] font-black text-black/55"><Hash className="h-2.5 w-2.5" />{o?.count || 0} bills</span>
+                          : <span className="shrink-0 rounded-md bg-black/10 px-1.5 py-0.5 text-[10px] font-black uppercase text-black/60">Inactive</span>}
+                      </div>
+                      <div className="mt-3 flex-1 space-y-1 text-xs text-black/60">
+                        {s.phone && <p className="flex items-center gap-1.5"><Phone className="h-3 w-3 shrink-0" />{s.phone}</p>}
+                        {s.address && <p className="flex items-start gap-1.5"><MapPin className="mt-0.5 h-3 w-3 shrink-0" />{s.address}</p>}
+                        {s.gstin && <p className="font-mono text-[11px] text-black/45">{s.gstin}</p>}
+                        {!s.phone && !s.address && !s.gstin && <p className="text-black/35">No contact details</p>}
+                      </div>
+                      <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10 text-xs">
+                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">Purchased</p><p className="font-black">{formatCurrency(o?.total || 0)}</p></div>
+                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">You owe</p><p className={`font-black ${due > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{due > 0 ? formatCurrency(due) : 'Nothing'}</p></div>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/5 pt-3">
+                        <button type="button" onClick={() => { setSupplierFilter(s.id); setTab('purchases'); setSupplierEdit(null) }} className="inline-flex items-center gap-1 text-[11px] font-black text-[#A88426] hover:text-[#8A6A1E] cursor-pointer"><FileText className="h-3.5 w-3.5" /> View bills</button>
+                        <div className="flex items-center gap-1.5">
+                          <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!s.phone} title={s.phone ? 'Chat on WhatsApp' : 'No phone number'} onClick={() => window.open(toWhatsAppUrl(s.phone, `Hello ${s.name},`), '_blank', 'noopener,noreferrer')}><WhatsAppIcon className="w-4 h-4" /></button>
+                          <button className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`} title="Supplier statement (CSV)" onClick={() => downloadCsv(`supplier-${s.name.replace(/\W+/g, '-')}-${today()}`, [['Purchase', 'Date', 'Supplier bill', 'Total', 'Paid', 'Owed'], ...purchases.filter((pu) => pu.supplierId === s.id).map((pu) => [pu.purchaseNumber, pu.purchaseDate, pu.supplierInvoiceNo, pu.totalAmount, pu.amountPaid, pu.due])])}><DocIcon className="w-4 h-4" /></button>
+                          <button className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Edit supplier" onClick={() => { setModalError(''); setSupplierEdit({ id: s.id, form: { name: s.name, phone: s.phone, gstin: s.gstin, address: s.address, notes: s.notes } }) }}><Edit2 className="w-4 h-4" /></button>
+                          <button className={`${actionBtn} ${s.isActive ? 'bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 text-[#D97706]' : 'bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]'}`} title={s.isActive ? 'Deactivate supplier' : 'Activate supplier'} onClick={() => void toggleSupplier(s)}>{s.isActive ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}</button>
+                          <button className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete supplier' : 'Only the admin can delete'} onClick={() => void deleteSupplier(s)}><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
         </div>
-        <div className="shrink-0 flex gap-3 border-t border-black/10 bg-white px-4 py-3 sm:px-6">
-          <button type="button" onClick={() => setSupplierEdit(null)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button>
-          <button disabled={saving} className="flex-[1.5] rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer">{saving ? 'Saving…' : 'Save Supplier'}</button>
-        </div>
-      </form>
-    </div></ModalPortal>}
+      )
+    })()}
+
 
     {/* ── New purchase ── */}
     {purchaseOpen && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4">
-      <form onSubmit={submitPurchase} className="flex w-full max-w-5xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
-        <div className="shrink-0 flex items-start justify-between mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
-          <div><h3 className="text-xl font-black text-[#000000]">New Purchase</h3><p className="text-xs text-[#000000]">Weighed metal is costed as net weight × rate + making + other. Linked catalogue items get the stock.</p></div>
+      <form onSubmit={submitPurchase} className="flex w-full max-w-6xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-xl sm:rounded-xl bg-white shadow-2xl">
+        <div className="shrink-0 flex items-center justify-between gap-3 mb-modal-head px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]"><PackagePlus className="h-5 w-5" /></span>
+            <div className="min-w-0"><h3 className="text-xl font-black text-[#000000]">New Purchase</h3><p className="text-xs text-black/60">Record a supplier bill: the goods, the GST and anything paid now. Linked catalogue items get the stock.</p></div>
+          </div>
           <button type="button" onClick={() => setPurchaseOpen(false)} className="shrink-0 text-[#000000] hover:text-black"><X size={20} /></button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
-          {modalError && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#FAFAF7] px-4 py-4 sm:px-6 sm:py-5">
+          {modalError && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-5">
+          <Step num={1} title="Bill details" hint="Who sent the goods, their bill number and when the balance is due.">
           <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
             <Field label="Supplier *">
               <select className={inputClass} value={pForm.supplierId} onChange={(e) => setPForm((f) => ({ ...f, supplierId: e.target.value }))}>
@@ -470,10 +521,12 @@ export default function Purchases() {
             <Field label="Purchase Date"><input type="date" className={inputClass} value={pForm.date} onChange={(e) => setPForm((f) => ({ ...f, date: e.target.value }))} /></Field>
             <Field label="Balance Due Date"><input type="date" className={inputClass} value={pForm.dueDate} min={pForm.date} onChange={(e) => setPForm((f) => ({ ...f, dueDate: e.target.value }))} /></Field>
           </div>
+          </Step>
 
+          <Step num={2} title="Items" hint="Weighed metal is costed as net weight × rate + making + other.">
           <div className="space-y-3">
             {lines.map((l, idx) => (
-              <div key={idx} className="rounded-xl border border-black/10 bg-[#FAFAFA] p-4 space-y-3">
+              <div key={idx} className="rounded-xl border border-black/10 bg-[#FAFAF7] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">Item {idx + 1}</p>
                   {lines.length > 1 && <button type="button" onClick={() => setLines((cur) => cur.filter((_, i) => i !== idx))} className="text-xs font-black text-red-600">Remove</button>}
@@ -512,6 +565,9 @@ export default function Purchases() {
             ))}
             <button type="button" onClick={() => setLines((cur) => [...cur, emptyLine()])} className="rounded-lg border border-dashed border-[#A88426]/60 px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] cursor-pointer">+ Add another item</button>
           </div>
+          </Step>
+
+          <Step num={3} title="GST & payment" hint="GST on the supplier bill and anything you paid now.">
 
           <div className="grid gap-4 sm:grid-cols-3 items-start">
             <Field label="GST on bill %">
@@ -520,22 +576,47 @@ export default function Purchases() {
                 {['3', '5', '12', '18'].map((r) => <option key={r} value={r}>{r}% (CGST {Number(r) / 2}% + SGST {Number(r) / 2}%)</option>)}
               </select>
             </Field>
-            <div className="sm:col-span-2 sm:row-span-2 flex flex-col justify-center rounded-xl border border-[#A88426]/30 bg-[#FBF3DE]/60 p-4 text-xs font-semibold text-[#000000]">
-              <div className="flex flex-wrap gap-x-5 gap-y-1">
-                <span>Items <b>{formatCurrency(purchaseTaxable)}</b></span>
-                {purchaseGst > 0 && <><span>CGST {purchaseGstRate / 2}% <b>{formatCurrency(purchaseGst / 2)}</b></span><span>SGST {purchaseGstRate / 2}% <b>{formatCurrency(purchaseGst - Math.round(purchaseGst * 50) / 100)}</b></span><span>Total GST {purchaseGstRate}% <b>{formatCurrency(purchaseGst)}</b></span></>}
-              </div>
-              <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#A88426]">Purchase total</p><p className="text-2xl font-black">{formatCurrency(purchaseTotal)}</p>
-            </div>
             <Field label="Paid now ₹"><input type="number" min="0" step="0.01" className={inputClass} value={pForm.paid} onChange={(e) => setPForm((f) => ({ ...f, paid: e.target.value }))} placeholder="0" /></Field>
-            <div className="sm:col-span-3"><Field label="Reference"><input className={inputClass} value={pForm.reference} onChange={(e) => setPForm((f) => ({ ...f, reference: e.target.value }))} placeholder="UTR / cheque no." /></Field></div>
+            <div><Field label="Reference"><input className={inputClass} value={pForm.reference} onChange={(e) => setPForm((f) => ({ ...f, reference: e.target.value }))} placeholder="UTR / cheque no." /></Field></div>
             <div className="sm:col-span-3"><PaymentModePicker label="Paid by" mode={pForm.method as PaymentMode} onMode={(m) => setPForm((f) => ({ ...f, method: m }))} split={pSplit} onSplit={setPSplit} total={n(pForm.paid)} /></div>
           </div>
-          <Field label="Notes"><input className={inputClass} value={pForm.notes} onChange={(e) => setPForm((f) => ({ ...f, notes: e.target.value }))} /></Field>
-        </div>
-        <div className="shrink-0 flex gap-3 border-t border-black/10 bg-white px-4 py-3 sm:px-6">
-          <button type="button" onClick={() => setPurchaseOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button>
-          <button disabled={saving} className="flex-[1.5] rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] py-3 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer">{saving ? 'Saving…' : `Record Purchase (${formatCurrency(purchaseTotal)})`}</button>
+          </Step>
+          </div>
+
+          {/* Summary */}
+          <aside className="xl:sticky xl:top-0">
+            <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-xs">
+              <div className="h-1 bg-gradient-to-r from-[#A88426] to-[#F3E5AB]" />
+              <div className="p-5">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A88426]">Summary</p>
+                <p className="mt-1 truncate text-sm font-black text-[#000000]">{supplierById.get(pForm.supplierId)?.name || <span className="font-semibold text-black/40">No supplier chosen</span>}</p>
+                <dl className="mt-4 space-y-2 text-sm">
+                  {sumRow(`Items (${lines.length})`, formatCurrency(purchaseTaxable))}
+                  {purchaseGst > 0 && <>
+                    {sumRow(`CGST ${purchaseGstRate / 2}%`, formatCurrency(purchaseGst / 2))}
+                    {sumRow(`SGST ${purchaseGstRate / 2}%`, formatCurrency(purchaseGst - Math.round(purchaseGst * 50) / 100))}
+                  </>}
+                  <div className="flex items-baseline justify-between border-t border-black/10 pt-3">
+                    <dt className="font-black text-[#000000]">Grand total</dt>
+                    <dd className="text-2xl font-black tabular-nums text-[#000000]">{formatCurrency(purchaseTotal)}</dd>
+                  </div>
+                  {sumRow('Paid now', formatCurrency(n(pForm.paid)), 'text-emerald-700')}
+                  <div className={`flex items-baseline justify-between rounded-lg px-3 py-2 ${purchaseTotal - n(pForm.paid) > 0 ? 'bg-red-50' : 'bg-emerald-50'}`}>
+                    <dt className="text-xs font-black uppercase tracking-wider text-black/60">Balance</dt>
+                    <dd className={`text-lg font-black tabular-nums ${purchaseTotal - n(pForm.paid) > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatCurrency(Math.max(0, purchaseTotal - n(pForm.paid)))}</dd>
+                  </div>
+                </dl>
+                <label className="mt-5 block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Notes</span>
+                  <textarea rows={2} className={`${inputClass} resize-none`} value={pForm.notes} onChange={(e) => setPForm((f) => ({ ...f, notes: e.target.value }))} placeholder="Any remarks…" />
+                </label>
+                <button disabled={saving} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#A88426] text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] disabled:opacity-50 cursor-pointer">
+                  <PackagePlus className="h-4 w-4" /> {saving ? 'Saving…' : 'Record Purchase'}
+                </button>
+                <button type="button" onClick={() => setPurchaseOpen(false)} className="mt-2 h-10 w-full rounded-xl border border-black/10 text-xs font-black uppercase tracking-wider text-black/60 hover:text-black cursor-pointer">Cancel</button>
+              </div>
+            </div>
+          </aside>
+          </div>
         </div>
       </form>
     </div></ModalPortal>}
