@@ -1586,6 +1586,8 @@ CREATE TABLE IF NOT EXISTS public.suppliers (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE public.suppliers ADD COLUMN IF NOT EXISTS code TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS suppliers_code_key ON public.suppliers (UPPER(code)) WHERE code <> '';
 
 CREATE SEQUENCE IF NOT EXISTS public.purchase_number_seq START WITH 1;
 CREATE TABLE IF NOT EXISTS public.supplier_purchases (

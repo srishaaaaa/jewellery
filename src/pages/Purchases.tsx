@@ -43,7 +43,7 @@ const lineAmount = (l: LineForm) => (lineNet(l) > 0 && n(l.rate) > 0
   ? Math.round((lineNet(l) * n(l.rate) + n(l.making) + n(l.other)) * 100) / 100
   : Math.round(n(l.amount) * 100) / 100)
 
-const emptySupplier: SupplierInput = { name: '', phone: '', gstin: '', address: '', notes: '' }
+const emptySupplier: SupplierInput = { code: '', name: '', phone: '', gstin: '', address: '', notes: '' }
 
 /** A numbered section of the purchase form. */
 function Step({ num, title, hint, children }: { num: number; title: string; hint?: string; children: React.ReactNode }) {
@@ -60,12 +60,20 @@ function Step({ num, title, hint, children }: { num: number; title: string; hint
     </section>
   )
 }
+/** Next free code in the V-001, V-002 … series */
+const nextSupplierCode = (list: Supplier[]) => {
+  const n = Math.max(0, ...list.map((s) => Number(/^V-(\d+)$/i.exec(s.code)?.[1])).filter(Number.isFinite))
+  return `V-${String(n + 1).padStart(3, '0')}`
+}
 const sumRow = (k: string, v: string, tone = 'text-[#000000]') => <div className="flex items-baseline justify-between gap-3"><dt className="text-black/60">{k}</dt><dd className={`font-black tabular-nums ${tone}`}>{v}</dd></div>
 
 export default function Purchases() {
   const customMetals = useCustomMetals()
   const products = useProductStore((s) => s.products)
   const [tab, setTab] = useState<'purchases' | 'suppliers'>('purchases')
+  const [billView, setBillView] = useState<'bills' | 'vendors'>('bills')
+  const [vendorQ, setVendorQ] = useState('')
+  const [owedOnly, setOwedOnly] = useState(false)
   const [period, setPeriod] = useState<PeriodPreset>('all')
   const [periodFrom, setPeriodFrom] = useState('')
   const [periodTo, setPeriodTo] = useState('')
@@ -117,7 +125,7 @@ export default function Purchases() {
     && inRange(p.purchaseDate, range.from, range.to)
     && (payFilter === 'all' || (payFilter === 'owed' ? p.due > 0 : p.due <= 0))
     && (!supplierFilter || p.supplierId === supplierFilter))
-  const visibleSuppliers = suppliers.filter((s) => matches(s.name, s.phone, s.gstin) && (activeFilter === 'all' || (activeFilter === 'active') === s.isActive))
+  const visibleSuppliers = suppliers.filter((s) => matches(s.name, s.code, s.phone, s.gstin) && (activeFilter === 'all' || (activeFilter === 'active') === s.isActive))
 
   // ── Supplier form ──────────────────────────────────────────────────────────
   const [supplierEdit, setSupplierEdit] = useState<{ id?: string; form: SupplierInput } | null>(null)
@@ -129,7 +137,7 @@ export default function Purchases() {
     setSaving(true)
     setModalError('')
     try {
-      const saved = await supplierService.save(supplierEdit.form, supplierEdit.id)
+      const saved = await supplierService.save({ ...supplierEdit.form, code: supplierEdit.form.code.trim() || nextSupplierCode(suppliers) }, supplierEdit.id)
       setSuppliers((rows) => (supplierEdit.id ? rows.map((r) => (r.id === saved.id ? saved : r)) : [...rows, saved]).sort((a, b) => a.name.localeCompare(b.name)))
       void auditService.log({ action: supplierEdit.id ? 'supplier_updated' : 'supplier_created', entityType: 'supplier', entityId: saved.name })
       setSupplierEdit(null)
@@ -300,8 +308,8 @@ export default function Purchases() {
     if (tab === 'purchases') downloadCsv(`purchases_${d}.csv`, [['No', 'Date', 'Supplier', 'Supplier Invoice', 'Items', 'Net Weight (g)', 'Total (INR)', 'Paid (INR)', 'Owed (INR)', 'By'],
       ...visiblePurchases.map((p) => [p.purchaseNumber, csvDate(p.purchaseDate), supplierById.get(p.supplierId)?.name || '', p.supplierInvoiceNo, p.items.map((i) => i.description).join('; '),
         p.items.reduce((s, i) => s + i.net_weight * i.quantity, 0).toFixed(3), p.totalAmount.toFixed(2), p.amountPaid.toFixed(2), p.due.toFixed(2), p.createdBy])])
-    else downloadCsv(`suppliers_${d}.csv`, [['Supplier', 'Phone', 'GSTIN', 'Address', 'Purchases', 'Total (INR)', 'Owed (INR)', 'Active'],
-      ...visibleSuppliers.map((s) => { const o = owedBySupplier.get(s.id); return [s.name, csvPhone(s.phone), s.gstin, s.address, o?.count || 0, (o?.total || 0).toFixed(2), (o?.due || 0).toFixed(2), s.isActive ? 'Yes' : 'No'] })])
+    else downloadCsv(`suppliers_${d}.csv`, [['Code', 'Supplier', 'Phone', 'GSTIN', 'Address', 'Purchases', 'Total (INR)', 'Owed (INR)', 'Active'],
+      ...visibleSuppliers.map((s) => { const o = owedBySupplier.get(s.id); return [s.code, s.name, csvPhone(s.phone), s.gstin, s.address, o?.count || 0, (o?.total || 0).toFixed(2), (o?.due || 0).toFixed(2), s.isActive ? 'Yes' : 'No'] })])
   }
 
   const hasFilter = Boolean(search || supplierFilter || payFilter !== 'all' || range.from || range.to)
@@ -339,7 +347,7 @@ export default function Purchases() {
       <div className="flex min-w-0 items-center gap-3">
         <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{tab === 'purchases' ? 'Purchase Bills' : 'Suppliers'}</h2>
-          <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'purchases' ? 'Every supplier bill is one line: open it to see the gold, silver and stones bought, and the payments.' : 'Bullion dealers, manufacturers and stone suppliers you buy from.'}</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'suppliers' ? 'Bullion dealers, manufacturers and stone suppliers you buy from.' : billView === 'vendors' ? 'What you bought from each supplier, and what you still owe.' : 'Every supplier bill is one line: open it to see the gold, silver and stones bought, and the payments.'}</p>
         </div>
       </div>
       <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
@@ -351,16 +359,94 @@ export default function Purchases() {
     </div>
 
     <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
-      {([['purchases', 'Bills', FileText], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => (
-        <button key={key} type="button" onClick={() => { setTab(key); setSearch(''); setSearchDraft(''); setNotice(''); setModalError(''); setSupplierEdit(null) }}
-          className={`${seg(tab === key)} flex items-center gap-1.5 px-4`}><Icon size={14} /> {label}</button>
-      ))}
+      {([['bills', 'Bills', FileText], ['vendors', 'By vendor', Truck], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => {
+        const active = key === 'suppliers' ? tab === 'suppliers' : tab === 'purchases' && billView === key
+        return (
+          <button key={key} type="button" onClick={() => { if (key === 'suppliers') { setTab('suppliers'); setSearch(''); setSearchDraft('') } else { if (tab !== 'purchases') { setTab('purchases'); setSearch(''); setSearchDraft('') } setBillView(key) } setNotice(''); setModalError(''); setSupplierEdit(null) }}
+            className={`${seg(active)} flex items-center gap-1.5 px-4`}><Icon size={14} /> {label}</button>
+        )
+      })}
     </div>
 
     {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
-    {tab === 'purchases' && <>
+    {tab === 'purchases' && billView === 'vendors' && (() => {
+      const vq = vendorQ.trim().toLowerCase()
+      const all = suppliers.map((s) => {
+        const ps = purchases.filter((p) => p.supplierId === s.id)
+        const unpaid = ps.filter((p) => p.due > 0).sort((a, b) => a.purchaseDate.localeCompare(b.purchaseDate))
+        return {
+          s, bills: ps.length, unpaid,
+          bought: ps.reduce((a, p) => a + p.totalAmount, 0),
+          paid: ps.reduce((a, p) => a + p.amountPaid, 0),
+          left: ps.reduce((a, p) => a + p.due, 0),
+          last: ps.reduce((a, p) => (p.purchaseDate > a ? p.purchaseDate : a), ''),
+        }
+      }).filter((r) => r.bills > 0)
+      const rows = all.filter((r) => (!vq || [r.s.name, r.s.code, r.s.phone].some((v) => v.toLowerCase().includes(vq))) && (!owedOnly || r.left > 0))
+        .sort((a, b) => b.left - a.left || a.s.name.localeCompare(b.s.name))
+      const tot = rows.reduce((a, r) => ({ bought: a.bought + r.bought, paid: a.paid + r.paid, left: a.left + r.left }), { bought: 0, paid: 0, left: 0 })
+      return <>
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+          {statCard('Suppliers', String(rows.length), vq || owedOnly ? 'Matching the filters' : 'With at least one bill', Truck, 'bg-black/5 text-[#000000]')}
+          {statCard('Bought', formatCurrency(tot.bought), 'Bill totals incl. GST', Package, 'bg-[#FBF3DE] text-[#A88426]')}
+          {statCard('Paid', formatCurrency(tot.paid), 'At purchase + later payments', BadgeCheck, 'bg-emerald-50 text-emerald-700')}
+          {statCard('You owe', formatCurrency(tot.left), tot.left > 0 ? `To ${rows.filter((r) => r.left > 0).length} supplier${rows.filter((r) => r.left > 0).length === 1 ? '' : 's'}` : 'Nothing owed', AlertCircle, tot.left > 0 ? 'bg-red-50 text-red-600' : 'bg-black/5 text-[#000000]')}
+        </div>
+
+        <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <label className="block min-w-0 flex-1">
+              <span className={filterLabel}>Search</span>
+              <span className="relative block">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+                <input value={vendorQ} onChange={(e) => setVendorQ(e.target.value)} placeholder="Supplier name, code or phone…" className={`${filterInput} pl-9`} />
+              </span>
+            </label>
+            <label className="flex h-[42px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-black">
+              <input type="checkbox" checked={owedOnly} onChange={(e) => setOwedOnly(e.target.checked)} className="h-3.5 w-3.5 accent-[#A88426]" /> Only suppliers I owe
+            </label>
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          {loading && purchases.length === 0 ? <p className="rounded-2xl border border-black/10 bg-white py-14 text-center text-sm font-semibold text-black/50">Loading suppliers…</p>
+            : rows.length === 0 ? (
+              <div className="grid place-items-center rounded-2xl border border-dashed border-black/15 bg-white px-4 py-14 text-center">
+                <Truck className="h-6 w-6 text-black/25" />
+                <p className="mt-2 text-sm font-bold text-black/60">{vq || owedOnly ? 'No suppliers match.' : 'No supplier bills yet.'}</p>
+              </div>
+            ) : rows.map((r) => (
+              <div key={r.s.id} className="rounded-2xl border border-black/10 bg-white px-4 py-3.5 transition-shadow hover:border-black/20 hover:shadow-sm">
+                <div className="grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_19rem_auto] md:gap-5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]"><Truck className="h-4 w-4" /></span>
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate text-[15px] font-black text-[#000000]">{r.s.name}</span>
+                        {r.s.code && <span className="flex shrink-0 items-center gap-1 rounded-md bg-black/5 px-1.5 py-0.5 text-[10px] font-black text-black/55"><Hash className="h-2.5 w-2.5" />{r.s.code}</span>}
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-black/55">{r.bills} bill{r.bills === 1 ? '' : 's'}{r.last ? ` · last ${fmtDate(r.last)}` : ''}{r.unpaid.length ? ` · ${r.unpaid.length} to pay` : ''}</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 pl-11 text-right md:pl-0">
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Bought</p><p className="truncate text-sm font-black tabular-nums text-[#000000]">{formatCurrency(r.bought)}</p></div>
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Paid</p><p className="truncate text-sm font-black tabular-nums text-emerald-700">{formatCurrency(r.paid)}</p></div>
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Owed</p><p className={`truncate text-sm font-black tabular-nums ${r.left > 0 ? 'text-red-600' : 'text-black/30'}`}>{r.left > 0 ? formatCurrency(r.left) : '—'}</p></div>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pl-11 md:pl-0">
+                    <button type="button" onClick={() => { setSupplierFilter(r.s.id); setBillView('bills') }} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white cursor-pointer"><FileText className="h-3.5 w-3.5" /> View bills</button>
+                    {r.unpaid[0] && <button type="button" onClick={() => void openDetail(r.unpaid[0])} title={`Pay the oldest unpaid bill (${r.unpaid[0].purchaseNumber})`} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer"><IndianRupee className="h-3.5 w-3.5" /> Pay</button>}
+                  </div>
+                </div>
+              </div>
+            ))}
+        </div>
+      </>
+    })()}
+
+    {tab === 'purchases' && billView === 'bills' && <>
       {/* Totals for everything the filters match */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         {statCard('Bills', String(bills.length), hasFilter ? 'Matching the filters' : 'All supplier bills', FileText, 'bg-black/5 text-[#000000]')}
@@ -520,9 +606,10 @@ export default function Purchases() {
             <div className="space-y-3.5">
               <div><label className={sLabel}>Supplier Name *</label><input className={sField} value={sForm.form.name} onChange={(e) => setSField('name', e.target.value)} placeholder="e.g. Sri Lakshmi Bullion" /></div>
               <div className="grid grid-cols-2 gap-3">
+                <div><label className={sLabel}>Supplier Code</label><input className={`${sField} uppercase`} value={sForm.form.code} onChange={(e) => setSField('code', e.target.value.toUpperCase())} placeholder={sForm.id ? 'auto' : `auto (${nextSupplierCode(suppliers)})`} /></div>
                 <div><label className={sLabel}>Phone</label><input className={sField} inputMode="numeric" value={sForm.form.phone} onChange={(e) => setSField('phone', e.target.value)} /></div>
-                <div><label className={sLabel}>GSTIN</label><input className={`${sField} font-mono uppercase`} value={sForm.form.gstin} onChange={(e) => setSField('gstin', e.target.value.toUpperCase())} /></div>
               </div>
+              <div><label className={sLabel}>GSTIN (optional)</label><input className={`${sField} font-mono uppercase`} value={sForm.form.gstin} onChange={(e) => setSField('gstin', e.target.value.toUpperCase())} /></div>
               <div><label className={sLabel}>Address / Location</label><textarea rows={2} className={`${sField} h-auto resize-none py-2`} value={sForm.form.address} onChange={(e) => setSField('address', e.target.value)} /></div>
               <div><label className={sLabel}>Notes</label><input className={sField} value={sForm.form.notes} onChange={(e) => setSField('notes', e.target.value)} placeholder="Optional" /></div>
               <button disabled={saving} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#A88426] text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] disabled:opacity-50 cursor-pointer">
@@ -534,7 +621,7 @@ export default function Purchases() {
           {/* Supplier list */}
           <section className="min-w-0 space-y-3">
             <div className="flex flex-col gap-3 rounded-2xl border border-black/10 bg-white p-3 shadow-sm sm:flex-row sm:items-center">
-              <input className={`${filterInput} flex-1`} placeholder="Search supplier, phone or GSTIN…" value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} />
+              <input className={`${filterInput} flex-1`} placeholder="Search supplier, code, phone or GSTIN…" value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} />
               <div className="flex shrink-0 items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
                 {([['all', 'All'], ['active', 'Active'], ['inactive', 'Inactive']] as const).map(([id, l]) => (
                   <button key={id} type="button" onClick={() => setActiveFilter(id)} className={`flex-1 rounded-lg px-3 py-1.5 text-xs whitespace-nowrap cursor-pointer ${activeFilter === id ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>{l}</button>
@@ -554,7 +641,7 @@ export default function Purchases() {
                           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]"><Truck className="h-4 w-4" /></span>
                           <p className="truncate font-black text-[#000000]">{s.name}</p>
                         </div>
-                        {s.isActive ? <span className="flex shrink-0 items-center gap-1 rounded-md bg-black/5 px-1.5 py-0.5 text-[10px] font-black text-black/55"><Hash className="h-2.5 w-2.5" />{o?.count || 0} bills</span>
+                        {s.isActive ? (s.code ? <span className="flex shrink-0 items-center gap-1 rounded-md bg-black/5 px-1.5 py-0.5 text-[10px] font-black text-black/55"><Hash className="h-2.5 w-2.5" />{s.code}</span> : null)
                           : <span className="shrink-0 rounded-md bg-black/10 px-1.5 py-0.5 text-[10px] font-black uppercase text-black/60">Inactive</span>}
                       </div>
                       <div className="mt-3 flex-1 space-y-1 text-xs text-black/60">
@@ -564,15 +651,15 @@ export default function Purchases() {
                         {!s.phone && !s.address && !s.gstin && <p className="text-black/35">No contact details</p>}
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10 text-xs">
-                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">Purchased</p><p className="font-black">{formatCurrency(o?.total || 0)}</p></div>
+                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">Purchased · {o?.count || 0} bill{(o?.count || 0) === 1 ? '' : 's'}</p><p className="font-black">{formatCurrency(o?.total || 0)}</p></div>
                         <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">You owe</p><p className={`font-black ${due > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{due > 0 ? formatCurrency(due) : 'Nothing'}</p></div>
                       </div>
                       <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/5 pt-3">
-                        <button type="button" onClick={() => { setSupplierFilter(s.id); setTab('purchases'); setSupplierEdit(null) }} className="inline-flex items-center gap-1 text-[11px] font-black text-[#A88426] hover:text-[#8A6A1E] cursor-pointer"><FileText className="h-3.5 w-3.5" /> View bills</button>
+                        <button type="button" onClick={() => { setSupplierFilter(s.id); setTab('purchases'); setBillView('bills'); setSupplierEdit(null) }} className="inline-flex items-center gap-1 text-[11px] font-black text-[#A88426] hover:text-[#8A6A1E] cursor-pointer"><FileText className="h-3.5 w-3.5" /> View bills</button>
                         <div className="flex items-center gap-1.5">
                           <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!s.phone} title={s.phone ? 'Chat on WhatsApp' : 'No phone number'} onClick={() => window.open(toWhatsAppUrl(s.phone, `Hello ${s.name},`), '_blank', 'noopener,noreferrer')}><WhatsAppIcon className="w-4 h-4" /></button>
                           <button className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`} title="Supplier statement (CSV)" onClick={() => downloadCsv(`supplier-${s.name.replace(/\W+/g, '-')}-${today()}`, [['Purchase', 'Date', 'Supplier bill', 'Total', 'Paid', 'Owed'], ...purchases.filter((pu) => pu.supplierId === s.id).map((pu) => [pu.purchaseNumber, pu.purchaseDate, pu.supplierInvoiceNo, pu.totalAmount, pu.amountPaid, pu.due])])}><DocIcon className="w-4 h-4" /></button>
-                          <button className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Edit supplier" onClick={() => { setModalError(''); setSupplierEdit({ id: s.id, form: { name: s.name, phone: s.phone, gstin: s.gstin, address: s.address, notes: s.notes } }) }}><Edit2 className="w-4 h-4" /></button>
+                          <button className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Edit supplier" onClick={() => { setModalError(''); setSupplierEdit({ id: s.id, form: { code: s.code, name: s.name, phone: s.phone, gstin: s.gstin, address: s.address, notes: s.notes } }) }}><Edit2 className="w-4 h-4" /></button>
                           <button className={`${actionBtn} ${s.isActive ? 'bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 text-[#D97706]' : 'bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]'}`} title={s.isActive ? 'Deactivate supplier' : 'Activate supplier'} onClick={() => void toggleSupplier(s)}>{s.isActive ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}</button>
                           <button className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete supplier' : 'Only the admin can delete'} onClick={() => void deleteSupplier(s)}><Trash2 className="w-4 h-4" /></button>
                         </div>

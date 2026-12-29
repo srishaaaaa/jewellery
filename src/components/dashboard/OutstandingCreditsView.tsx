@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, AlertTriangle, IndianRupee, Printer, Download, Trash2, History } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, IndianRupee, Printer, Trash2, History } from 'lucide-react'
 import { DocIcon, WhatsAppIcon, actionBtn } from '../ActionIcons'
 import { creditService, toDaysOverdue } from '../../services/creditService'
 import { formatCurrency, formatInvoiceNo } from '../../lib/retail'
@@ -27,7 +27,8 @@ export interface OutstandingCreditsViewProps {
   onDueDateChanged: (orderId: string, newDate: string) => void
   onView: (order: DashboardOrder) => void
   onPrint: (order: DashboardOrder) => void
-  onDownload: (order: DashboardOrder) => void
+  /** Kept for callers; the page no longer shows a download button */
+  onDownload?: (order: DashboardOrder) => void
   onShare: (order: DashboardOrder) => void
   onDelete: (order: DashboardOrder) => void
 }
@@ -38,11 +39,10 @@ const matchesSearch = (order: DashboardOrder, q: CreditQuery) => {
   return has(formatInvoiceNo(order.invoice_no), q.invoice) && has(order.customer_name, q.name) && has(order.phone, q.phone)
 }
 
-function ActionButtons({ order, onView, onPrint, onDownload, onShare, onDelete, onPayLink }: {
+function ActionButtons({ order, onView, onPrint, onShare, onDelete, onPayLink }: {
   order: DashboardOrder
   onView: (order: DashboardOrder) => void
   onPrint: (order: DashboardOrder) => void
-  onDownload: (order: DashboardOrder) => void
   onShare: (order: DashboardOrder) => void
   onDelete: (order: DashboardOrder) => void
   onPayLink?: (order: DashboardOrder) => void
@@ -63,9 +63,6 @@ function ActionButtons({ order, onView, onPrint, onDownload, onShare, onDelete, 
       <button type="button" onClick={() => onPrint(order)} className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`} title="Print receipt">
         <Printer className="w-4 h-4" />
       </button>
-      <button type="button" onClick={() => onDownload(order)} className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`} title="Download invoice PDF">
-        <Download className="w-4 h-4" />
-      </button>
       <button type="button" onClick={() => onDelete(order)} className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626]`} title="Delete order">
         <Trash2 className="w-4 h-4" />
       </button>
@@ -76,7 +73,7 @@ function ActionButtons({ order, onView, onPrint, onDownload, onShare, onDelete, 
 type DatePreset = 'today' | 'week' | 'month' | 'year' | 'all' | 'custom'
 
 export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
-  orders, historyOrders, onSettled, onDueDateChanged, onView, onPrint, onDownload, onShare, onDelete,
+  orders, historyOrders, onSettled, onDueDateChanged, onView, onPrint, onShare, onDelete,
 }) => {
   const { play } = useSound()
   const [settlingId, setSettlingId] = useState<string | null>(null)
@@ -321,7 +318,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                     )}
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1">
-                    <ActionButtons order={order} onView={onView} onPrint={onPrint} onDownload={onDownload} onShare={onShare} onDelete={onDelete} onPayLink={(o) => void sendPayLink(o)} />
+                    <ActionButtons order={order} onView={onView} onPrint={onPrint} onShare={onShare} onDelete={onDelete} onPayLink={(o) => void sendPayLink(o)} />
                     <button
                       type="button"
                       onClick={() => void handleMarkAsPaid(order)}
@@ -391,7 +388,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                       </td>
                       <td className="p-3.5">
                         <div className="flex items-center justify-center gap-1">
-                          <ActionButtons order={order} onView={onView} onPrint={onPrint} onDownload={onDownload} onShare={onShare} onDelete={onDelete} onPayLink={(o) => void sendPayLink(o)} />
+                          <ActionButtons order={order} onView={onView} onPrint={onPrint} onShare={onShare} onDelete={onDelete} onPayLink={(o) => void sendPayLink(o)} />
                           <button
                             type="button"
                             onClick={() => void handleMarkAsPaid(order)}
@@ -447,7 +444,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                   </span>
                 </div>
                 <div className="pt-1">
-                  <ActionButtons order={order} onView={onView} onPrint={onPrint} onDownload={onDownload} onShare={onShare} onDelete={onDelete} />
+                  <ActionButtons order={order} onView={onView} onPrint={onPrint} onShare={onShare} onDelete={onDelete} />
                 </div>
               </div>
             ))}
@@ -483,7 +480,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                     </td>
                     <td className="p-3.5 text-right font-black text-gray-900">{formatCurrency(order.total)}</td>
                     <td className="p-3.5">
-                      <ActionButtons order={order} onView={onView} onPrint={onPrint} onDownload={onDownload} onShare={onShare} onDelete={onDelete} />
+                      <ActionButtons order={order} onView={onView} onPrint={onPrint} onShare={onShare} onDelete={onDelete} />
                     </td>
                   </tr>
                 ))}

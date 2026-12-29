@@ -8,6 +8,7 @@ export const PURCHASES_MIGRATION_HINT =
 
 const fail = (error: unknown, fallback: string) => {
   if (isMissingSchemaError(error) || (error as { code?: string })?.code === 'PGRST202') return new Error(PURCHASES_MIGRATION_HINT)
+  if ((error as { code?: string })?.code === '23505') return new Error('That supplier code is already used by another supplier.')
   return new Error((error as { message?: string } | null)?.message || fallback)
 }
 
@@ -16,6 +17,8 @@ const str = (v: unknown) => (v == null ? '' : String(v))
 // ── Suppliers ──────────────────────────────────────────────────────────────
 export interface Supplier {
   id: string
+  /** Short supplier code, e.g. V-001 */
+  code: string
   name: string
   phone: string
   gstin: string
@@ -26,11 +29,11 @@ export interface Supplier {
 }
 
 const mapSupplier = (r: Record<string, unknown>): Supplier => ({
-  id: str(r.id), name: str(r.name), phone: str(r.phone), gstin: str(r.gstin), address: str(r.address),
+  id: str(r.id), code: str(r.code), name: str(r.name), phone: str(r.phone), gstin: str(r.gstin), address: str(r.address),
   notes: str(r.notes), isActive: r.is_active !== false, createdAt: str(r.created_at),
 })
 
-export type SupplierInput = Pick<Supplier, 'name' | 'phone' | 'gstin' | 'address' | 'notes'>
+export type SupplierInput = Pick<Supplier, 'code' | 'name' | 'phone' | 'gstin' | 'address' | 'notes'>
 
 export const supplierService = {
   /** Only a supplier with no purchases or payments can be deleted. */
@@ -45,7 +48,7 @@ export const supplierService = {
   },
   async save(input: SupplierInput, id?: string): Promise<Supplier> {
     const row = {
-      name: input.name.trim(), phone: input.phone.trim(), gstin: input.gstin.trim().toUpperCase(),
+      code: input.code.trim().toUpperCase(), name: input.name.trim(), phone: input.phone.trim(), gstin: input.gstin.trim().toUpperCase(),
       address: input.address.trim(), notes: input.notes.trim(), updated_at: new Date().toISOString(),
     }
     const query = id ? supabase.from('suppliers').update(row).eq('id', id) : supabase.from('suppliers').insert(row)

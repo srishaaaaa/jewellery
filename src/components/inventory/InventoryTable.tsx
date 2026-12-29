@@ -233,25 +233,25 @@ export const InventoryTable: React.FC = () => {
     <div className="space-y-6">
       {/* NAVIGATION */}
       {role === 'admin' && (
-        <div className="bg-white border border-black/10 rounded-xl p-2 flex flex-wrap items-center gap-1 w-full sm:w-fit">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
             <button
               type="button"
               onClick={() => setActiveTab('stock')}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${activeTab === 'stock' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000]/70 hover:bg-[var(--accent-a10)] hover:text-[#000000]'}`}
+              className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${activeTab === 'stock' ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}
             >
               <Boxes className="w-4 h-4" /> Products &amp; Stock
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('products')}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${activeTab === 'products' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000]/70 hover:bg-[var(--accent-a10)] hover:text-[#000000]'}`}
+              className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${activeTab === 'products' ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}
             >
               <Package className="w-4 h-4" /> Add / Edit Items
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('analytics')}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${activeTab === 'analytics' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000]/70 hover:bg-[var(--accent-a10)] hover:text-[#000000]'}`}
+              className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${activeTab === 'analytics' ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}
             >
               <BarChart3 className="w-4 h-4" /> Analytics &amp; Reports
             </button>

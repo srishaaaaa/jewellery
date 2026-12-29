@@ -11,7 +11,6 @@ import { calculateNetWeight, calculateOldGoldValue, formatWeight, GOLD_PURITIES,
 import { useMetalRateStore } from '../store/metalRateStore'
 import { ModalPortal } from '../components/ModalPortal'
 import { cashLimitCheck, useAdminAuthStore, useSettingsStore } from '../store/store'
-import { sheetPdfFile } from '../lib/sheetPdf'
 import { deskRows, printDeskReceipt, storeDeskDoc, type DeskReceipt } from '../lib/deskReceipt'
 import { useNavigate } from 'react-router-dom'
 import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
@@ -134,13 +133,6 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
   const matches = (...vals: Array<string | null | undefined>) => !q || vals.some((v) => String(v || '').toLowerCase().includes(q))
 
   // ── Quotations ───────────────────────────────────────────────────────────
-  // Same quotation sheet as the preview, saved as a PDF
-  const quotationPdf = async (qt: Quotation) => {
-    const file = await sheetPdfFile(<DeskDocSheet doc={quotationDoc(qt)} />, `Quotation-${qt.quotationNumber}`)
-    const url = URL.createObjectURL(file)
-    const a = document.createElement('a'); a.href = url; a.download = file.name; a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
   const quotationWhatsApp = (qt: Quotation) => {
     const lines = qt.items.map((raw) => {
       const it = normalizeStructuredOrderItem(raw)
@@ -814,7 +806,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
                         <td className={cell}><span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${STATUS[st]?.[1] || STATUS.cancelled[1]}`}>{STATUS[st]?.[0] || st}</span></td>
                         <td className={`${cell} pr-4`}><div className="flex items-center justify-center gap-1">
                           {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
-                          <button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="Download A4 quotation (PDF)" onClick={() => void quotationPdf(x)}><FileText size={15} /></button>
+                          <button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View quotation preview" onClick={() => viewDoc(quotationDoc(x))}><FileText size={15} /></button>
                           {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}
                           <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-40`} disabled={x.status !== 'open'} title={x.status === 'open' ? 'Edit quotation' : 'Billed or cancelled quotations cannot be edited'} onClick={() => openQuoteEdit(x)}><Edit2 className="w-4 h-4" /></button>
                           {x.status === 'open' && onBillQuotation

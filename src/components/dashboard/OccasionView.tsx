@@ -184,11 +184,10 @@ export default function OccasionView({ kind }: { kind: EventKind }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs">
-          <span className="px-2 text-[9px] font-black uppercase tracking-wider text-black">View:</span>
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
           {([['calendar', 'Calendar'], ['customers', 'All Customers']] as const).map(([k, label]) => (
             <button key={k} type="button" onClick={() => setPage(k)}
-              className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${page === k ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-[#8A6A1E]/5'}`}>
+              className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${page === k ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
               {label}
             </button>
           ))}

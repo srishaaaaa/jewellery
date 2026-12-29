@@ -1775,7 +1775,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:gap-2 pb-2 border-b border-black/10">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
               {[
                 { id: 'revenue', label: 'Revenue' },
                 { id: 'product', label: 'Product & Category' },
@@ -1784,7 +1784,7 @@ export default function Dashboard() {
                 { id: 'billing', label: 'Billing' },
               ].map(sub => (
                 <button key={sub.id} onClick={() => setAnalyticsTab(sub.id)}
-                  className={`px-3 sm:px-4 py-2 rounded-xl text-[12px] sm:text-[13px] font-bold text-center transition-colors ${analyticsTab === sub.id ? 'bg-[var(--accent)] text-white' : 'bg-white border border-black/10 text-[#000000] hover:bg-black/[0.03]'}`}>
+                  className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${analyticsTab === sub.id ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
                   {sub.label}
                 </button>
               ))}
@@ -2471,17 +2471,17 @@ export default function Dashboard() {
         {tab === 'pos_analytics' && (
           <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-              <div className="min-w-0 xl:shrink-0">
+              <div className="min-w-0">
                 <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">POS Analytics</h2>
                 <p className="text-xs text-black/70 font-semibold mt-1">Sales, money in and money out for the shop, live.</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 {/* All bills / GST invoices / Non-GST bills */}
-                <div className="inline-flex flex-wrap items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs max-w-full">
+                <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
                   {([['all', 'All Bills'], ['gst', 'GST Invoices'], ['non_gst', 'Non-GST Bills']] as const).map(([kind, label]) => (
                     <button key={kind} type="button" onClick={() => setAnalyticsBillKind(kind)}
-                      className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${analyticsBillKind === kind ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-[#8A6A1E]/5'}`}>
+                      className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${analyticsBillKind === kind ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
                       {label}
                     </button>
                   ))}
@@ -2497,7 +2497,7 @@ export default function Dashboard() {
                       dateTo: analyticsDateTo,
                     })
                   }}
-                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 cursor-pointer"
                   title="Export current analytics view to Excel"
                 >
                   <Download size={13} />
@@ -2507,17 +2507,8 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {posAnalyticsTab !== 'today' && (
-              <PeriodBar
-                preset={analyticsDatePreset}
-                from={analyticsDateFrom}
-                to={analyticsDateTo}
-                onPreset={(p) => applyAnalyticsPreset(p)}
-                onFrom={(v) => { setAnalyticsDateFrom(v); setAnalyticsDatePreset('custom') }}
-                onTo={(v) => { setAnalyticsDateTo(v); setAnalyticsDatePreset('custom') }}
-              />
-            )}
-            <div className="inline-flex flex-wrap items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs max-w-full">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
                 {([
                   { id: 'revenue' as const,    label: 'Revenue' },
                   { id: 'today' as const,      label: "Today's Sales" },
@@ -2526,46 +2517,64 @@ export default function Dashboard() {
                   { id: 'jewellery' as const,  label: 'Jewellery' },
                 ]).map(({ id, label }) => (
                   <button key={id} type="button" onClick={() => setPosAnalyticsTab(id as PosAnalyticsTab)}
-                    className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${posAnalyticsTab === id ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-[#8A6A1E]/5'}`}>
+                    className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] uppercase tracking-wider transition-all cursor-pointer ${posAnalyticsTab === id ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
                     {label}
                   </button>
                 ))}
+              </div>
+              {posAnalyticsTab !== 'today' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+                    {(['all', 'today', 'week', 'month', 'year'] as const).map(preset => (
+                      <button key={preset} type="button" onClick={() => applyAnalyticsPreset(preset)}
+                        className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] transition-all cursor-pointer ${analyticsDatePreset === preset ? 'bg-white font-black text-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                        {preset === 'all' ? 'All Time' : preset === 'today' ? 'Today' : preset === 'week' ? 'This Week' : preset === 'month' ? 'This Month' : 'This Year'}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex h-9 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
+                    <input type="date" aria-label="From" value={analyticsDateFrom} onChange={e => { setAnalyticsDateFrom(e.target.value); setAnalyticsDatePreset('custom'); }} className="w-[118px] cursor-pointer border-none bg-transparent text-xs font-bold text-black outline-none focus:ring-0" />
+                    <span className="text-[10px] font-black uppercase text-black/40">to</span>
+                    <input type="date" aria-label="To" value={analyticsDateTo} onChange={e => { setAnalyticsDateTo(e.target.value); setAnalyticsDatePreset('custom'); }} className="w-[118px] cursor-pointer border-none bg-transparent text-xs font-bold text-black outline-none focus:ring-0" />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Revenue sub-tab */}
             {posAnalyticsTab === 'revenue' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <div className="relative overflow-hidden rounded-2xl p-5 text-white shadow-sm hover:shadow-md transition-all" style={{ background: `linear-gradient(135deg, ${analytics.isProfitable ? '#059669' : '#B91C1C'}, #18181B)` }}>
+                  <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#FFFBF0] via-[#FBF3DE] to-[#F6E7BF] p-5 text-black shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/90">{analytics.isProfitable ? 'Net Earnings' : 'Net Loss'}</p>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white"><Wallet size={16} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">{analytics.isProfitable ? 'Net Earnings' : 'Net Loss'}</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black"><Wallet size={18} /></span>
                     </div>
-                    <p className="mt-2 text-2xl font-black leading-tight break-words text-white">{analytics.isProfitable ? '' : '−'}{formatCurrency(Math.abs(analytics.netProfit))}</p>
-                    <p className="mt-1 text-[9px] font-black tracking-wide text-white/95">{analytics.netFormula}</p>
+                    <p className={`mt-3 text-[26px] font-black leading-tight break-words ${analytics.isProfitable ? 'text-emerald-700' : 'text-rose-600'}`}>{analytics.isProfitable ? '' : '−'}{formatCurrency(Math.abs(analytics.netProfit))}</p>
+                    <p className="mt-2 text-[10px] font-semibold text-black/55">{analytics.netFormula}</p>
                   </div>
                   <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">GST Sales</p>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FBF3DE] text-[#A88426]"><Receipt size={18} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">GST Sales</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 bg-[#FBF3DE] text-[#A88426]"><Receipt size={18} /></span>
                     </div>
-                    <p className="mt-2 text-2xl font-black leading-tight text-[#000000] break-words">{formatCurrency(analytics.gstSales)}</p>
+                    <p className="mt-3 text-[26px] font-black leading-tight text-[#000000] break-words font-mono">{formatCurrency(analytics.gstSales)}</p>
                     <p className="mt-2 text-xs font-semibold text-[#000000]">{analytics.gstBillCount} GST invoice{analytics.gstBillCount === 1 ? '' : 's'}{analytics.gstCollected > 0 ? ` · GST ${formatCurrency(analytics.gstCollected)}` : ''}</p>
                   </div>
                   <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Non-GST Sales</p>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><TrendingUp size={18} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Non-GST Sales</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 bg-emerald-50 text-emerald-600"><TrendingUp size={18} /></span>
                     </div>
-                    <p className="mt-2 text-2xl font-black leading-tight text-emerald-600 break-words">+{formatCurrency(analytics.nonGstSales)}</p>
+                    <p className="mt-3 text-[26px] font-black leading-tight text-emerald-600 break-words">+{formatCurrency(analytics.nonGstSales)}</p>
                     <p className="mt-2 text-xs font-semibold text-[#000000]">{analytics.nonGstBillCount} retail bill{analytics.nonGstBillCount === 1 ? '' : 's'}</p>
                   </div>
                   <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Total Expenses</p>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600"><TrendingDown size={18} /></span>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Total Expenses</p>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 bg-rose-50 text-rose-600"><TrendingDown size={18} /></span>
                     </div>
-                    <p className="mt-2 text-2xl font-black leading-tight text-rose-600 break-words">−{formatCurrency(analytics.totalExpenses)}</p>
+                    <p className="mt-3 text-[26px] font-black leading-tight text-rose-600 break-words">−{formatCurrency(analytics.totalExpenses)}</p>
                     <button type="button" onClick={() => handleTabClick('expenses')} className="mt-2 text-xs font-black text-rose-600 underline cursor-pointer">Money out — Expense Tracker</button>
                     <p className="mt-2 text-xs font-semibold text-[#000000]">
                       All money out subtracted: <span className="font-black text-rose-600">−{formatCurrency(analytics.moneyOut)}</span>
@@ -2591,7 +2600,7 @@ export default function Dashboard() {
                     const hint = analyticsBillKind !== 'all' && ['Expenses', 'Advance Deposits Held', 'Cancelled Advances'].includes(label) ? `${rawHint} · all bills` : rawHint
                     return (
                     <button key={label} type="button" onClick={() => handleTabClick(target)} className="text-left bg-white border border-black/10 rounded-2xl p-4 shadow-sm hover:border-[#D4AF37]/60 hover:bg-[#FAFAF7] transition-colors cursor-pointer">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
                       <p className={`mt-2 text-lg font-black break-words ${tone}`}>{value}</p>
                       <p className="mt-1 text-[10px] font-semibold text-[#000000]/60">{hint}</p>
                     </button>
@@ -2695,7 +2704,7 @@ export default function Dashboard() {
                     <div key={index} className="flex min-w-0 flex-col justify-between rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
                       <div>
                         <div className="mb-2 flex items-start justify-between gap-2">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{card.label}</p>
+                          <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{card.label}</p>
                           <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/5 ${card.bg} ${card.color}`}>{card.icon}</div>
                         </div>
                         <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -2733,7 +2742,7 @@ export default function Dashboard() {
                             <p className="min-w-0 break-words text-[11px] font-black uppercase tracking-wider text-black/60">{label}</p>
                             <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-black/60 ring-1 ring-black/10">{share}%</span>
                           </div>
-                          <p className="mt-1.5 truncate text-[19px] font-black leading-tight text-[#000000]">{formatCurrency(v.amount)}</p>
+                          <p className="mt-1.5 truncate text-[19px] font-black leading-tight text-[#000000] font-mono">{formatCurrency(v.amount)}</p>
                           <p className="mt-0.5 text-[11px] font-semibold text-black/50">{v.bills} bill{v.bills === 1 ? '' : 's'}</p>
                           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/[0.06]"><div className="h-full rounded-full bg-[#A88426]" style={{ width: `${Math.min(100, share)}%` }} /></div>
                         </div>
@@ -2754,7 +2763,7 @@ export default function Dashboard() {
                           const yearTotal = analytics.monthlyTrend.reduce((sum, m) => sum + m.revenue, 0)
                           return (
                             <div className="flex items-center gap-3">
-                              <span className="text-xl font-black text-[#000000]">₹{Math.round(yearTotal).toLocaleString('en-IN')}</span>
+                              <span className="text-xl font-black text-[#000000] font-mono">₹{Math.round(yearTotal).toLocaleString('en-IN')}</span>
                               {yearTotal > 0 && (
                                 <span className="bg-[#FFFFFF] border border-black/10 text-[var(--accent)] px-2 py-0.5 rounded text-[10px] font-bold">
                                   Avg ₹{Math.round(yearTotal / 12).toLocaleString('en-IN')}/mo
@@ -2824,7 +2833,7 @@ export default function Dashboard() {
                               <span className="font-bold text-[#000000] truncate" title={p.name}>{p.name}</span>
                             </div>
                             <div className="flex items-center gap-4 shrink-0">
-                              <span className="font-bold text-[#000000]">{formatCurrency(p.revenue)}</span>
+                              <span className="font-bold text-[#000000] font-mono">{formatCurrency(p.revenue)}</span>
                               <span className="text-[#000000] text-[11px] w-8 text-right">{Math.round(p.qty)} pcs</span>
                             </div>
                           </div>
@@ -2844,7 +2853,7 @@ export default function Dashboard() {
                             (Week {(() => { const now = new Date(); const start = new Date(now.getFullYear(), 0, 1); const diff = Math.floor((now.getTime() - start.getTime()) / 86400000); return Math.ceil((diff + start.getDay() + 1) / 7) })()} of {new Date().getFullYear()})
                           </span>
                         </h3>
-                        <p className="text-[10px] text-[#000000] font-semibold mt-1">₹{Math.round(analytics.weeklySales.reduce((sum, d) => sum + d.revenue, 0)).toLocaleString('en-IN')} total</p>
+                        <p className="text-[10px] text-[#000000] font-semibold mt-1 font-mono">₹{Math.round(analytics.weeklySales.reduce((sum, d) => sum + d.revenue, 0)).toLocaleString('en-IN')} total</p>
                       </div>
                     </div>
                     {(() => {
@@ -2893,7 +2902,7 @@ export default function Dashboard() {
                                 <td className="max-w-[160px] whitespace-normal break-words px-4 py-2.5 text-xs font-bold text-[#000000]">{p.name}</td>
                                 <td className="px-4 py-2.5 text-right text-xs text-[#000000]">{p.billCount}</td>
                                 <td className="px-4 py-2.5 text-right text-xs font-black text-[#000000]">{Math.round(p.qty)}</td>
-                                <td className="px-4 py-2.5 text-right text-xs font-bold text-[#10B981]">{formatCurrency(p.revenue)}</td>
+                                <td className="px-4 py-2.5 text-right text-xs font-bold text-[#10B981] font-mono">{formatCurrency(p.revenue)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -2938,7 +2947,7 @@ export default function Dashboard() {
                           <p className="text-xs font-bold text-[#000000] break-words">{p.name}</p>
                           <p className="text-[11px] text-[#000000]">{Math.round(p.qty)} sold</p>
                         </div>
-                        <p className="text-xs font-black text-[#10B981] ml-2">{formatCurrency(p.revenue)}</p>
+                        <p className="text-xs font-black text-[#10B981] ml-2 font-mono">{formatCurrency(p.revenue)}</p>
                       </div>
                     ))}
                     {analytics.todayTopProducts.length === 0 && (
@@ -2978,7 +2987,7 @@ export default function Dashboard() {
                                   {formatInvoiceNo(o.invoice_no)}{' · '}{btLabel}{' · '}{new Date(o.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                                 </p>
                               </div>
-                              <p className="shrink-0 font-black text-[#000000] text-xs">{formatCurrency(getOrderTotal(o))}</p>
+                              <p className="shrink-0 font-black text-[#000000] text-xs font-mono">{formatCurrency(getOrderTotal(o))}</p>
                             </div>
                             <button onClick={() => void openOrderInvoice(o, 'view')} className="mt-2 inline-flex items-center gap-1 rounded-lg border border-black/10 px-2.5 py-1.5 text-[11px] font-black text-[#000000] hover:bg-black/[0.03]" title="View Invoice">
                               <Eye size={13} /> View Invoice
@@ -3007,7 +3016,7 @@ export default function Dashboard() {
                               <tr key={o.id} className="hover:bg-black/[0.03]">
                                 <td className="px-4 py-2.5 font-bold text-[#10B981] text-[11px]">{formatInvoiceNo(o.invoice_no)}</td>
                                 <td className="px-4 py-2.5 font-semibold text-[#000000] max-w-[100px] break-words">{o.customer_name}</td>
-                                <td className="px-4 py-2.5 font-black text-[#000000]">{formatCurrency(getOrderTotal(o))}</td>
+                                <td className="px-4 py-2.5 font-black text-[#000000] font-mono">{formatCurrency(getOrderTotal(o))}</td>
                                 <td className="px-4 py-2.5 text-[#000000]">{new Date(o.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td>
                                 <td className="px-4 py-2.5"><span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${btClass}`}>{btLabel}</span></td>
                                 <td className="px-4 py-2.5">
@@ -3089,7 +3098,7 @@ export default function Dashboard() {
                                   {p.variant || 'No variant'}{' · '}Qty {Math.round(p.qty)}{' · '}{p.billCount} bills{' · '}Avg {formatCurrency(p.billCount > 0 ? p.revenue / p.billCount : 0)}
                                 </p>
                               </div>
-                              <p className="shrink-0 text-xs font-black text-emerald-700">{formatCurrency(p.revenue)}</p>
+                              <p className="shrink-0 text-xs font-black text-emerald-700 font-mono">{formatCurrency(p.revenue)}</p>
                             </div>
                           </div>
                         ))}
@@ -3114,9 +3123,9 @@ export default function Dashboard() {
                                 <td className="px-4 py-2 font-bold text-[#000000]">{p.name}</td>
                                 <td className="px-4 py-2 text-[#000000]">{p.variant || '-'}</td>
                                 <td className="px-4 py-2 font-bold">{Math.round(p.qty)}</td>
-                                <td className="px-4 py-2 font-bold text-emerald-700">{formatCurrency(p.revenue)}</td>
+                                <td className="px-4 py-2 font-bold text-emerald-700 font-mono">{formatCurrency(p.revenue)}</td>
                                 <td className="px-4 py-2 text-[#000000]">{p.billCount}</td>
-                                <td className="px-4 py-2 font-bold text-[#000000]">{formatCurrency(p.billCount > 0 ? p.revenue / p.billCount : 0)}</td>
+                                <td className="px-4 py-2 font-bold text-[#000000] font-mono">{formatCurrency(p.billCount > 0 ? p.revenue / p.billCount : 0)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -3145,7 +3154,7 @@ export default function Dashboard() {
                             <p className="text-xs font-bold text-[#000000] break-words">#{i + 1} {c.name}</p>
                             <p className="text-[11px] text-[#000000] mt-0.5">Qty Sold {Math.round(c.qty)}</p>
                           </div>
-                          <p className="shrink-0 text-xs font-black text-emerald-700">{formatCurrency(c.revenue)}</p>
+                          <p className="shrink-0 text-xs font-black text-emerald-700 font-mono">{formatCurrency(c.revenue)}</p>
                         </div>
                       </div>
                     ))}
@@ -3165,7 +3174,7 @@ export default function Dashboard() {
                           <tr key={c.name} className="hover:bg-black/[0.03]">
                             <td className="px-4 py-2 text-[11px] text-[#9BAB9A] font-bold">{i + 1}</td>
                             <td className="px-4 py-2 font-bold text-[#000000]">{c.name}</td>
-                            <td className="px-4 py-2 font-bold text-emerald-700">{formatCurrency(c.revenue)}</td>
+                            <td className="px-4 py-2 font-bold text-emerald-700 font-mono">{formatCurrency(c.revenue)}</td>
                             <td className="px-4 py-2 text-[#000000]">{Math.round(c.qty)}</td>
                           </tr>
                         ))}
@@ -3247,7 +3256,7 @@ export default function Dashboard() {
                             <p className="text-[11px] text-[#000000] ml-5">{coupon.usage} order{coupon.usage > 1 ? 's' : ''}</p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="text-xs font-black text-emerald-700">{formatCurrency(coupon.discounts)}</p>
+                            <p className="text-xs font-black text-emerald-700 font-mono">{formatCurrency(coupon.discounts)}</p>
                             <p className="text-[10px] text-[#000000]">discounted</p>
                           </div>
                         </div>
@@ -3276,7 +3285,7 @@ export default function Dashboard() {
                                 {coupon.usage} orders{' · '}Avg discount {coupon.usage > 0 ? formatCurrency(coupon.discounts / coupon.usage) : '-'}
                               </p>
                             </div>
-                            <p className="shrink-0 text-xs font-black text-emerald-700">{formatCurrency(coupon.discounts)}</p>
+                            <p className="shrink-0 text-xs font-black text-emerald-700 font-mono">{formatCurrency(coupon.discounts)}</p>
                           </div>
                         </div>
                       ))}
@@ -3298,7 +3307,7 @@ export default function Dashboard() {
                               <td className="px-4 py-2 text-[11px] text-[#9BAB9A] font-bold">{i + 1}</td>
                               <td className="px-4 py-2 font-bold text-[#000000]">{coupon.code}</td>
                               <td className="px-4 py-2 font-bold">{coupon.usage}</td>
-                              <td className="px-4 py-2 font-bold text-emerald-700">{formatCurrency(coupon.discounts)}</td>
+                              <td className="px-4 py-2 font-bold text-emerald-700 font-mono">{formatCurrency(coupon.discounts)}</td>
                               <td className="px-4 py-2 text-[#000000]">{coupon.usage > 0 ? formatCurrency(coupon.discounts / coupon.usage) : '-'}</td>
                             </tr>
                           ))}
