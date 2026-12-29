@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, CalendarDays, Edit2, Gem, PiggyBank, Receipt, ShoppingBag, Trash2, Wallet } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Download, Edit2, FileText, Gem, PiggyBank, Receipt, ShoppingBag, Trash2, Wallet, X } from 'lucide-react'
+import { Invoice } from '../Invoice'
+import { ModalPortal } from '../ModalPortal'
+import { orderToInvoiceProps } from '../../lib/orderInvoiceProps'
+import { sheetPdfFile } from '../../lib/sheetPdf'
+import { downloadFile } from '../../lib/advanceReceipt'
 import { supabase } from '../../lib/supabase'
 import { customerService, maskAadhaar, type CustomerRecord } from '../../services/customerService'
 import { CustomerFormModal } from './CustomerFormModal'
@@ -52,6 +57,20 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
   const isAdmin = useAdminAuthStore((state) => state.role) === 'admin'
   /** undefined = closed, null = new customer, record = editing */
   const [formCustomer, setFormCustomer] = useState<CustomerRecord | undefined>(undefined)
+  const [recordTab, setRecordTab] = useState<'purchases' | 'schemes' | 'advances' | 'exchanges' | 'repairs'>('purchases')
+  /** The bill opened from a receipt / invoice number, shown as the A4 invoice. */
+  const [invoiceOrder, setInvoiceOrder] = useState<Record<string, unknown> | null>(null)
+  const [invoiceBusy, setInvoiceBusy] = useState(false)
+  const openInvoice = async (invoiceNo: string) => {
+    if (!invoiceNo) return
+    setInvoiceBusy(true); setError('')
+    try {
+      const { data, error: err } = await supabase.from('orders').select('*').eq('invoice_no', invoiceNo).maybeSingle()
+      if (err) throw err
+      if (!data) throw new Error(`Invoice ${formatInvoiceNo(invoiceNo)} was not found.`)
+      setInvoiceOrder(data as Record<string, unknown>)
+    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to open the invoice') } finally { setInvoiceBusy(false) }
+  }
   const onCustomerSaved = (saved: CustomerRecord) => {
     setFormCustomer(undefined)
     onSaved(saved)
@@ -154,6 +173,23 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
   return (
     <div className="space-y-4 min-w-0">
       {formCustomer !== undefined && <CustomerFormModal customer={formCustomer} onClose={() => setFormCustomer(undefined)} onSaved={onCustomerSaved} />}
+      {invoiceOrder && (() => {
+        const props = orderToInvoiceProps(invoiceOrder)
+        return (
+          <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4" onClick={() => setInvoiceOrder(null)}>
+            <div className="flex max-h-[calc(100dvh-24px)] w-full max-w-[880px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 px-5 py-3.5">
+                <div className="min-w-0"><p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Invoice</p><h3 className="truncate text-lg font-black text-black">{props.invoiceNo}</h3></div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => void sheetPdfFile(<Invoice {...props} />, `Invoice-${props.invoiceNo}`).then(downloadFile)} className="flex h-9 items-center gap-1.5 rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white cursor-pointer"><Download size={14} /> PDF</button>
+                  <button type="button" onClick={() => setInvoiceOrder(null)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-xl border border-black/10 hover:bg-black/5 cursor-pointer"><X size={16} /></button>
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-auto bg-[#F3F4F6] p-3 sm:p-5"><div className="mx-auto w-fit bg-white shadow-sm"><Invoice {...props} /></div></div>
+            </div>
+          </div></ModalPortal>
+        )
+      })()}
       <button type="button" onClick={onBack}
         className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#000000] hover:text-[var(--accent-dark)] cursor-pointer">
         <ArrowLeft size={16} /> All Customers
@@ -219,145 +255,136 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
               ))}
             </div>
 
-            <div className="rounded-xl border border-black/10 bg-white shadow-sm">
-              <h4 className="px-4 pt-4 text-sm font-black text-[#000000]">Savings Schemes</h4>
-              <div className="overflow-x-auto p-4 pt-3">
-                <table className="w-full text-left text-xs">
-                  <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
-                    <tr>{['Scheme', 'Status', 'Paid', 'Remaining', 'Balance Available', 'Next Due'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/5">
-                    {schemes.length === 0 ? (
-                      <tr><td colSpan={6} className="px-4 py-6 text-center text-[#000000]">No savings schemes.</td></tr>
-                    ) : schemes.map((s) => (
-                      <tr key={s.id}>
-                        <td className="px-4 py-2.5"><p className="font-black text-emerald-700">{s.schemeNumber}</p><p className="text-[#000000]">{s.schemeName}</p></td>
-                        <td className="px-4 py-2.5 font-bold">{SCHEME_STATUS_LABELS[deriveSchemeStatus(s)]}</td>
-                        <td className="px-4 py-2.5">{s.installmentsPaid}/{s.totalInstallments} • {formatCurrency(s.totalPaid)}</td>
-                        <td className="px-4 py-2.5">{formatCurrency(schemeRemaining(s))}</td>
-                        <td className="px-4 py-2.5 font-black">{formatCurrency(schemeBalance(s))}</td>
-                        <td className="px-4 py-2.5">{fmtDate(s.nextDueDate)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-black/10 bg-white shadow-sm">
-              <h4 className="px-4 pt-4 text-sm font-black text-[#000000]">Jewellery Purchases</h4>
-              <div className="overflow-x-auto p-4 pt-3">
-                <table className="w-full text-left text-xs">
-                  <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
-                    <tr>{['Date', 'Invoice', 'Items', 'Total'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/5">
-                    {profile.jewelleryOrders.length === 0 ? (
-                      <tr><td colSpan={4} className="px-4 py-6 text-center text-[#000000]">No jewellery purchases yet.</td></tr>
-                    ) : profile.jewelleryOrders.map((o) => (
-                      <tr key={o.id} className="align-top">
-                        <td className="px-4 py-2.5">{fmtDate(o.createdAt)}</td>
-                        <td className="px-4 py-2.5 font-bold text-emerald-700">{formatInvoiceNo(o.invoiceNo)}</td>
-                        <td className="px-4 py-2.5 whitespace-normal min-w-[220px]">
-                          {o.items.map((i, idx) => (
-                            <p key={idx} className="text-[#000000]">
-                              <span className="font-bold">{i.name}</span>
-                              {i.jewellery ? <span className="text-[#000000]"> • {metalLabel(i.jewellery.metal_type, i.jewellery.purity, i.jewellery.metal_name)} • {formatWeight(i.jewellery.net_weight)}</span> : null}
-                            </p>
+            {/* Records: one card, a tab per kind, so empty sections never take up the page */}
+            {(() => {
+              const th = 'whitespace-nowrap px-4 py-3 text-[10px] font-black uppercase tracking-wider text-black/60'
+              const td = 'px-4 py-3'
+              const head = (cols: string[], right: string[] = []) => (
+                <thead className="border-b border-black/10 bg-[#F9FAFB]"><tr>{cols.map((h) => <th key={h} className={`${th} ${right.includes(h) ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
+              )
+              const empty = (cols: number, text: string) => <tr><td colSpan={cols} className="px-4 py-12 text-center text-xs font-semibold text-black/45">{text}</td></tr>
+              const invoiceLink = (no: string | null | undefined) => no
+                ? <button type="button" onClick={(e) => { e.stopPropagation(); void openInvoice(no) }} title="Open invoice" className="inline-flex items-center gap-1 font-black text-[#A88426] underline-offset-2 hover:underline cursor-pointer"><FileText size={12} /> {formatInvoiceNo(no)}</button>
+                : <span className="text-black/30">—</span>
+              const pill = (text: string, tone: string) => <span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${tone}`}>{text}</span>
+              const TABS = [
+                ['purchases', 'Purchases', profile.jewelleryOrders.length, ShoppingBag],
+                ['schemes', 'Schemes', schemes.length, PiggyBank],
+                ['advances', 'Advances', advances.length, Wallet],
+                ['exchanges', 'Exchanges & Returns', oldGold.length + returns.length, Receipt],
+                ['repairs', 'Repairs', repairs.length, Gem],
+              ] as const
+              return (
+                <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3">
+                    <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-[#F3F4F6] p-1 hide-scrollbar">
+                      {TABS.map(([key, label, count, Icon]) => (
+                        <button key={key} type="button" onClick={() => setRecordTab(key)}
+                          className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${recordTab === key ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+                          <Icon size={13} /> {label}
+                          <span className={`rounded-full px-1.5 text-[10px] font-black ${recordTab === key ? 'bg-[#FBF3DE] text-[#8A6A1E]' : 'bg-black/5 text-black/50'}`}>{count}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {invoiceBusy && <span className="text-[11px] font-bold text-black/50">Opening invoice…</span>}
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      {recordTab === 'purchases' && <>
+                        {head(['Date', 'Invoice', 'Items', 'Total'], ['Total'])}
+                        <tbody className="divide-y divide-black/5">
+                          {profile.jewelleryOrders.length === 0 ? empty(4, 'No jewellery purchases yet.') : profile.jewelleryOrders.map((o) => (
+                            <tr key={o.id} onClick={() => void openInvoice(o.invoiceNo)} className="cursor-pointer align-top transition-colors hover:bg-[#FBF3DE]/40" title="Open invoice">
+                              <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(o.createdAt)}</td>
+                              <td className={`${td} whitespace-nowrap`}>{invoiceLink(o.invoiceNo)}</td>
+                              <td className={`${td} min-w-[240px]`}>
+                                {o.items.map((i, idx) => (
+                                  <p key={idx} className="text-black">
+                                    <span className="font-bold">{i.name}</span>
+                                    {i.jewellery ? <span className="text-black/55"> · {metalLabel(i.jewellery.metal_type, i.jewellery.purity, i.jewellery.metal_name)} · {formatWeight(i.jewellery.net_weight)}</span> : null}
+                                  </p>
+                                ))}
+                              </td>
+                              <td className={`${td} whitespace-nowrap text-right text-sm font-black`}>{formatCurrency(o.total)}</td>
+                            </tr>
                           ))}
-                        </td>
-                        <td className="px-4 py-2.5 font-black">{formatCurrency(o.total)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-black/10 bg-white shadow-sm">
-              <h4 className="px-4 pt-4 text-sm font-black text-[#000000]">Advances</h4>
-              <div className="overflow-x-auto p-4 pt-3">
-                <table className="w-full text-left text-xs">
-                  <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
-                    <tr>{['Receipt', 'Date', 'Purpose', 'Amount', 'Balance', 'Status'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/5">
-                    {advances.length === 0 ? (
-                      <tr><td colSpan={6} className="px-4 py-6 text-center text-[#000000]">No advances.</td></tr>
-                    ) : advances.map((a) => (
-                      <tr key={a.id}>
-                        <td className="px-4 py-2.5 font-bold text-[var(--accent-dark)]">{a.receiptNumber}</td>
-                        <td className="px-4 py-2.5">{fmtDate(a.createdAt)}</td>
-                        <td className="px-4 py-2.5">{a.purpose || (a.source === 'exchange' ? 'Exchange credit' : '—')}</td>
-                        <td className="px-4 py-2.5">{formatCurrency(a.amount)}</td>
-                        <td className="px-4 py-2.5 font-black">{formatCurrency(a.balance)}</td>
-                        <td className="px-4 py-2.5">{a.status === 'active' ? 'Available' : a.status === 'used' ? 'Used' : 'Cancelled'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-black/10 bg-white shadow-sm">
-              <h4 className="px-4 pt-4 text-sm font-black text-[#000000]">Exchanges & Returns</h4>
-              <div className="overflow-x-auto p-4 pt-3">
-                <table className="w-full text-left text-xs">
-                  <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
-                    <tr>{['No', 'Date', 'Invoice', 'Details', 'Value'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/5">
-                    {oldGold.length + returns.length === 0 ? (
-                      <tr><td colSpan={5} className="px-4 py-6 text-center text-[#000000]">No exchanges or returns.</td></tr>
-                    ) : <>
-                      {oldGold.map((g) => (
-                        <tr key={g.id}>
-                          <td className="px-4 py-2.5 font-bold text-[var(--accent-dark)]">{g.exchangeNumber}</td>
-                          <td className="px-4 py-2.5">{fmtDate(g.createdAt)}</td>
-                          <td className="px-4 py-2.5">{g.invoiceNo ? formatInvoiceNo(g.invoiceNo) : '—'}</td>
-                          <td className="px-4 py-2.5">Old {g.metalType} {g.purity} • Net {formatWeight(g.netWeight)}</td>
-                          <td className="px-4 py-2.5 font-black">{formatCurrency(g.netValue)}</td>
-                        </tr>
-                      ))}
-                      {returns.map((r) => (
-                        <tr key={r.id}>
-                          <td className="px-4 py-2.5 font-bold text-[var(--accent-dark)]">{r.returnNumber}</td>
-                          <td className="px-4 py-2.5">{fmtDate(r.createdAt)}</td>
-                          <td className="px-4 py-2.5">{formatInvoiceNo(r.invoiceNo)}</td>
-                          <td className="px-4 py-2.5">{r.returnType === 'exchange' ? 'Exchange' : 'Return'} • {r.items.map((l) => `${l.name} × ${l.quantity}`).join(', ')} • {r.status}</td>
-                          <td className="px-4 py-2.5 font-black">{formatCurrency(r.refundAmount)}</td>
-                        </tr>
-                      ))}
-                    </>}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-black/10 bg-white shadow-sm">
-              <h4 className="px-4 pt-4 text-sm font-black text-[#000000]">Repairs</h4>
-              <div className="overflow-x-auto p-4 pt-3">
-                <table className="w-full text-left text-xs">
-                  <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
-                    <tr>{['Repair', 'Received', 'Item', 'Expected', 'Balance', 'Status'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/5">
-                    {repairs.length === 0 ? (
-                      <tr><td colSpan={6} className="px-4 py-6 text-center text-[#000000]">No repairs.</td></tr>
-                    ) : repairs.map((r) => (
-                      <tr key={r.id}>
-                        <td className="px-4 py-2.5 font-bold text-[var(--accent-dark)]">{r.repairNumber}</td>
-                        <td className="px-4 py-2.5">{fmtDate(r.receivedDate)}</td>
-                        <td className="px-4 py-2.5">{r.itemName}</td>
-                        <td className="px-4 py-2.5">{fmtDate(r.expectedDate)}</td>
-                        <td className="px-4 py-2.5 font-black">{formatCurrency(r.balance)}</td>
-                        <td className="px-4 py-2.5">{REPAIR_STATUS_LABELS[r.status]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                        </tbody>
+                      </>}
+                      {recordTab === 'schemes' && <>
+                        {head(['Scheme', 'Status', 'Paid', 'Remaining', 'Balance Available', 'Next Due'], ['Remaining', 'Balance Available'])}
+                        <tbody className="divide-y divide-black/5">
+                          {schemes.length === 0 ? empty(6, 'No savings schemes.') : schemes.map((s) => (
+                            <tr key={s.id} className="hover:bg-[#FAFAF7]">
+                              <td className={td}><p className="font-black text-[#A88426]">{s.schemeNumber}</p><p className="text-[11px] font-semibold text-black/55">{s.schemeName}</p></td>
+                              <td className={td}>{pill(SCHEME_STATUS_LABELS[deriveSchemeStatus(s)], 'border-[#D4AF37]/50 bg-[#FBF3DE] text-[#8A6A1E]')}</td>
+                              <td className={`${td} whitespace-nowrap font-semibold`}>{s.installmentsPaid}/{s.totalInstallments} · {formatCurrency(s.totalPaid)}</td>
+                              <td className={`${td} whitespace-nowrap text-right`}>{formatCurrency(schemeRemaining(s))}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-black text-emerald-700`}>{formatCurrency(schemeBalance(s))}</td>
+                              <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(s.nextDueDate)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </>}
+                      {recordTab === 'advances' && <>
+                        {head(['Receipt', 'Date', 'Purpose', 'Amount', 'Balance', 'Status'], ['Amount', 'Balance'])}
+                        <tbody className="divide-y divide-black/5">
+                          {advances.length === 0 ? empty(6, 'No advances.') : advances.map((a) => (
+                            <tr key={a.id} className="hover:bg-[#FAFAF7]">
+                              <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{a.receiptNumber}</td>
+                              <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(a.createdAt)}</td>
+                              <td className={td}>{a.purpose || (a.source === 'exchange' ? 'Exchange credit' : '—')}</td>
+                              <td className={`${td} whitespace-nowrap text-right`}>{formatCurrency(a.amount)}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(a.balance)}</td>
+                              <td className={td}>{a.status === 'active' ? pill('Available', 'border-emerald-200 bg-emerald-50 text-emerald-700') : a.status === 'used' ? pill('Used', 'border-black/10 bg-black/5 text-black/55') : pill('Cancelled', 'border-red-200 bg-red-50 text-red-600')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </>}
+                      {recordTab === 'exchanges' && <>
+                        {head(['No', 'Date', 'Invoice', 'Details', 'Value'], ['Value'])}
+                        <tbody className="divide-y divide-black/5">
+                          {oldGold.length + returns.length === 0 ? empty(5, 'No exchanges or returns.') : <>
+                            {oldGold.map((g) => (
+                              <tr key={g.id} onClick={g.invoiceNo ? () => void openInvoice(g.invoiceNo) : undefined} className={`transition-colors hover:bg-[#FBF3DE]/40 ${g.invoiceNo ? 'cursor-pointer' : ''}`}>
+                                <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{g.exchangeNumber}</td>
+                                <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(g.createdAt)}</td>
+                                <td className={`${td} whitespace-nowrap`}>{invoiceLink(g.invoiceNo)}</td>
+                                <td className={td}>Old {g.metalType} {g.purity} · Net {formatWeight(g.netWeight)}</td>
+                                <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(g.netValue)}</td>
+                              </tr>
+                            ))}
+                            {returns.map((r) => (
+                              <tr key={r.id} onClick={r.invoiceNo ? () => void openInvoice(r.invoiceNo) : undefined} className={`transition-colors hover:bg-[#FBF3DE]/40 ${r.invoiceNo ? 'cursor-pointer' : ''}`}>
+                                <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{r.returnNumber}</td>
+                                <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(r.createdAt)}</td>
+                                <td className={`${td} whitespace-nowrap`}>{invoiceLink(r.invoiceNo)}</td>
+                                <td className={td}>{r.returnType === 'exchange' ? 'Exchange' : 'Return'} · {r.items.map((l) => `${l.name} × ${l.quantity}`).join(', ')} · {r.status}</td>
+                                <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(r.refundAmount)}</td>
+                              </tr>
+                            ))}
+                          </>}
+                        </tbody>
+                      </>}
+                      {recordTab === 'repairs' && <>
+                        {head(['Repair', 'Received', 'Item', 'Expected', 'Balance', 'Status'], ['Balance'])}
+                        <tbody className="divide-y divide-black/5">
+                          {repairs.length === 0 ? empty(6, 'No repairs.') : repairs.map((r) => (
+                            <tr key={r.id} className="hover:bg-[#FAFAF7]">
+                              <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{r.repairNumber}</td>
+                              <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(r.receivedDate)}</td>
+                              <td className={td}>{r.itemName}</td>
+                              <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(r.expectedDate)}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(r.balance)}</td>
+                              <td className={td}>{pill(REPAIR_STATUS_LABELS[r.status], 'border-black/10 bg-black/5 text-black/60')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </>}
+                    </table>
+                  </div>
+                </div>
+              )
+            })()}
           </>}
     </div>
   )

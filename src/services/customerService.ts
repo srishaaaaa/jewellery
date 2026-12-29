@@ -15,9 +15,11 @@ export interface CustomerRecord {
   /** Customer agrees to reminders and offers (default yes) */
   allowOffers?: boolean
   notes?: string
+  /** When the customer was first saved */
+  createdAt?: string
 }
 
-const BASE_COLUMNS = 'id, phone, name, address, birthday, anniversary'
+const BASE_COLUMNS = 'id, phone, name, address, birthday, anniversary, created_at'
 const EXTRA_COLUMNS = `${BASE_COLUMNS}, email, aadhaar, pan, allow_offers, notes`
 
 const mapCustomer = (r: Record<string, unknown>): CustomerRecord => ({
@@ -25,6 +27,7 @@ const mapCustomer = (r: Record<string, unknown>): CustomerRecord => ({
   birthday: r.birthday ? String(r.birthday) : null, anniversary: r.anniversary ? String(r.anniversary) : null,
   email: String(r.email || ''), aadhaar: r.aadhaar ? String(r.aadhaar) : null, pan: r.pan ? String(r.pan) : null,
   allowOffers: r.allow_offers !== false, notes: String(r.notes || ''),
+  createdAt: r.created_at ? String(r.created_at) : undefined,
 })
 
 /** Select with the KYC / offers columns, falling back to the original ones before the database update. */

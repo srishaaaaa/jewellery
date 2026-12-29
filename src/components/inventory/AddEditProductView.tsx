@@ -2327,7 +2327,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                   <div className="space-y-4">
                     {/* Two even rows: Category, Barcode, Location / Photo, Low Stock Alert, Description */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 items-start">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 items-end">
                       <div>
                         <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
                           Category
@@ -2353,7 +2353,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         <input
                           type="text"
                           disabled={hasVariants}
-                          placeholder={hasVariants ? 'Define per pack size →' : 'e.g. 8901234567'}
+                          placeholder={hasVariants ? 'Set per pack size below' : 'Scan or type barcode'}
                           value={barcode}
                           onChange={(e) => setBarcode(e.target.value)}
                           autoCapitalize="off"
@@ -2361,13 +2361,8 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                           autoComplete="off"
                           spellCheck={false}
                           className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] disabled:bg-gray-100 disabled:text-gray-400"
-                          title="Enter the product barcode (EAN/UPC code printed on the package). Used for quick scanning in billing."
+                          title={hasVariants ? 'Enter the barcode for each pack size below.' : 'The barcode printed on the package (EAN/UPC). Scan it in billing to add this product quickly. Leave empty if there is none.'}
                         />
-                        <p className="text-[10px] text-gray-500 font-medium mt-1">
-                          {hasVariants
-                            ? '👉 Enter barcode for each pack size below'
-                            : '💡 Scan in billing to quickly add this product. Leave empty if product has no barcode.'}
-                        </p>
                       </div>
 
                       <div>
@@ -2421,7 +2416,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                           placeholder="Material, care or rack notes…"
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
-                          className="w-full min-h-10 h-10 px-3.5 py-2.5 leading-5 rounded-xl border border-black/10 bg-white text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] resize-y"
+                          className="block w-full h-10 px-3.5 py-2.5 leading-5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] resize-none overflow-hidden placeholder:font-semibold"
                         />
                       </div>
 

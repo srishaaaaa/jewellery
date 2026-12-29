@@ -24,15 +24,16 @@ export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, 
 }) {
   return (
     <div className={`flex flex-wrap items-center gap-3 w-full ${fill ? '' : 'lg:w-auto'} ${alignEnd ? 'justify-end' : ''}`}>
-      <div className="flex flex-1 flex-wrap items-center bg-[#F3F4F6] rounded-xl p-1 gap-1 max-w-full">
+      <div className="flex flex-1 flex-wrap items-center gap-1 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs max-w-full">
+        <span className="pl-2.5 pr-1 text-[10px] font-black uppercase tracking-wider text-[#000000]">Period:</span>
         {PERIODS.map(([value, label]) => (
           <button key={value} type="button" onClick={() => onPreset(value)}
-            className={`flex-1 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap ${preset === value ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
+            className={`flex-1 px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wide transition-all cursor-pointer whitespace-nowrap ${preset === value ? 'bg-[#A88426] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
             {label}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center border rounded-xl h-9 px-3 gap-3 bg-white border-black/10 min-w-0">
+      <div className="flex flex-wrap items-center border rounded-2xl h-11 px-3.5 gap-3 bg-white border-black/10 shadow-xs min-w-0">
         <div className="flex items-center gap-1">
           <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">From:</span>
           <input type="date" value={from} onChange={e => onFrom(e.target.value)}
@@ -46,7 +47,7 @@ export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, 
       </div>
       {onExport && (
         <button type="button" onClick={onExport} disabled={exportDisabled}
-          className="flex h-9 items-center gap-1.5 px-4 border border-[#A88426] bg-white text-[#8A6A1E] hover:bg-[#A88426] hover:text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#8A6A1E]">
+          className="flex h-11 items-center gap-1.5 px-5 border-[1.5px] border-[#A88426] bg-white text-[#8A6A1E] hover:bg-[#A88426] hover:text-white rounded-2xl text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#8A6A1E]">
           <Download className="w-3.5 h-3.5" /> Export CSV
         </button>
       )}
@@ -71,15 +72,15 @@ export function FilterCard<T extends string>({ tabs, activeTab, onTab, onSearch,
   return (
     <form
       onSubmit={e => { e.preventDefault(); onSearch() }}
-      className="bg-white border border-black/10 rounded-2xl p-3 shadow-xs mb-5 flex flex-wrap items-center gap-3"
+      className="bg-white border border-black/10 rounded-2xl p-5 shadow-sm mb-5 flex flex-wrap items-end gap-4"
     >
-      <div className={`grid flex-1 min-w-[260px] grid-cols-1 ${cols} gap-2`}>{children}</div>
+      <div className={`grid flex-1 min-w-[260px] grid-cols-1 ${cols} gap-4`}>{children}</div>
       <button type="submit"
-        className="shrink-0 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] px-4 text-[11px] font-black uppercase tracking-wider text-white shadow-xs transition-colors cursor-pointer">
+        className="shrink-0 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] px-4 text-[11px] font-black uppercase tracking-wider text-white shadow-xs transition-colors cursor-pointer">
         <Search className="w-3.5 h-3.5" /> Search
       </button>
       {tabs && tabs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+        <div className="flex h-10 flex-wrap items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
           {tabs.map(t => (
             <button key={t.id} type="button" onClick={() => onTab?.(t.id)}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap ${activeTab === t.id ? 'bg-white text-[#111111] font-black shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
@@ -92,11 +93,11 @@ export function FilterCard<T extends string>({ tabs, activeTab, onTab, onSearch,
   )
 }
 
-/** One search box inside FilterCard (its label is for screen readers); pass `search` for the magnifier. */
+/** One search box inside FilterCard with its small uppercase label above (Order History style); pass `search` for the magnifier. */
 export function FilterField({ label, search, children }: { label: string; search?: boolean; children: React.ReactNode }) {
   return (
     <label className="block min-w-0" title={label}>
-      <span className="sr-only">{label}</span>
+      <span className="mb-2 block truncate text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]">{label}</span>
       {search ? (
         <span className="relative block">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/40 pointer-events-none" />

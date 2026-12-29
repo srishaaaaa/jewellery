@@ -27,20 +27,23 @@ export function PaymentModePicker({ mode, onMode, split, onSplit, total, label =
         ))}
       </div>
       {mode === 'mixed' && (
-        <div className="mt-3 rounded-xl border border-black/10 bg-white p-3">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {SPLIT_MODES.map((m, i) => (
-              <label key={m} className={`${SPLIT_MODES.length % 2 === 1 && i === SPLIT_MODES.length - 1 ? 'sm:col-span-2 ' : ''}flex h-10 items-center overflow-hidden rounded-lg border border-black/10 bg-white focus-within:border-[#D4AF37]`}>
-                <span className="flex h-full w-[76px] shrink-0 items-center bg-[#F7F7F7] px-2.5 text-[10px] font-black uppercase tracking-wider text-[#000000] border-r border-black/10">{paymentModeLabel(m)}</span>
-                <span className="pl-2.5 text-xs font-bold text-black/40">₹</span>
-                <input type="number" min="0" step="0.01" inputMode="decimal" value={split[m] ?? ''} placeholder="0"
-                  onChange={e => onSplit({ ...split, [m]: e.target.value })}
-                  onWheel={e => e.currentTarget.blur()}
-                  className="min-w-0 flex-1 h-full bg-transparent px-1.5 text-sm font-bold text-[#000000] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+        <div className="mt-2 rounded-xl border border-black/10 bg-[#FAFAF7] p-2.5">
+          {/* One compact row: each mode is a small labelled box; boxes share the row evenly and wrap on small screens. */}
+          <div className="flex flex-wrap gap-2">
+            {SPLIT_MODES.map((m) => (
+              <label key={m} className="min-w-[84px] flex-1">
+                <span className="mb-1 block px-0.5 text-[9px] font-black uppercase tracking-wider text-black/55">{paymentModeLabel(m)}</span>
+                <span className="flex h-9 items-center rounded-lg border border-black/10 bg-white focus-within:border-[#D4AF37] focus-within:ring-2 focus-within:ring-[#D4AF37]/20">
+                  <span className="pl-2 text-xs font-bold text-black/35">₹</span>
+                  <input type="number" min="0" step="0.01" inputMode="decimal" value={split[m] ?? ''} placeholder="0"
+                    onChange={e => onSplit({ ...split, [m]: e.target.value })}
+                    onWheel={e => e.currentTarget.blur()}
+                    className="min-w-0 flex-1 h-full bg-transparent px-1 text-sm font-bold text-[#000000] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                </span>
               </label>
             ))}
           </div>
-          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-black/5 pt-2.5 text-[11px] font-bold">
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-black/5 pt-2 text-[11px] font-bold">
             <span className="text-black/60">Entered ₹{fmt(entered)} of ₹{fmt(total)}</span>
             <span className={left === 0 ? 'text-emerald-700' : 'text-[#B45309]'}>
               {left === 0 ? 'Matches' : left > 0 ? `₹${fmt(left)} left` : `₹${fmt(Math.abs(left))} too much`}

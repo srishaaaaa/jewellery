@@ -117,11 +117,11 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
 
       for (const raw of parseItems(o.items)) {
         const item = normalizeStructuredOrderItem(raw)
-        const category = item.category || (item.jewellery ? METAL_LABELS[item.jewellery.metal_type] : 'Other')
+        const category = item.category || (item.jewellery ? metalLabel(item.jewellery.metal_type, null, item.jewellery.metal_name) || 'Other' : 'Other')
         add(byCategory, category, category, item.line_total, item.quantity)
         if (!item.jewellery) continue
         const j = item.jewellery
-        add(byMetal, j.metal_type, METAL_LABELS[j.metal_type] || j.metal_type, item.line_total, item.quantity, j.gross_weight * item.quantity, j.net_weight * item.quantity)
+        add(byMetal, j.metal_type === 'other' && j.metal_name ? `other:${j.metal_name.toLowerCase()}` : j.metal_type, metalLabel(j.metal_type, null, j.metal_name) || j.metal_type, item.line_total, item.quantity, j.gross_weight * item.quantity, j.net_weight * item.quantity)
         rows.push({ date: o.created_at, invoice: o.invoice_no, name: item.name, qty: item.quantity, lineTotal: item.line_total, j })
       }
     }
@@ -183,7 +183,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
   const exportSales = () => downloadCsv(`jewellery_sales_${period}.csv`, [
     ['Date', 'Invoice', 'Item', 'Metal', 'Purity', 'Qty', 'Gross Wt (g)', 'Stone Wt (g)', 'Net Wt (g)', 'Rate / g (INR)', 'Metal Value (INR)', 'Making (INR)', 'Wastage (INR)', 'Stone (INR)', 'Final Amount (INR)', 'HUID'],
     ...sales.rows.map((r) => [
-      csvDate(r.date, true), formatInvoiceNo(r.invoice), r.name, METAL_LABELS[r.j.metal_type], purityText(r.j.purity), r.qty,
+      csvDate(r.date, true), formatInvoiceNo(r.invoice), r.name, metalLabel(r.j.metal_type, null, r.j.metal_name), purityText(r.j.purity), r.qty,
       r.j.gross_weight.toFixed(3), r.j.stone_weight.toFixed(3), r.j.net_weight.toFixed(3), r.j.rate_per_gram.toFixed(2),
       r.j.metal_value.toFixed(2), r.j.making_amount.toFixed(2), r.j.wastage_amount.toFixed(2), r.j.stone_charge.toFixed(2), r.lineTotal.toFixed(2), r.j.huid || '',
     ]),
@@ -406,7 +406,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                   <td className={td}>{new Date(r.date).toLocaleDateString('en-IN')}</td>
                   <td className={`${td} font-bold`}>{formatInvoiceNo(r.invoice)}</td>
                   <td className={`${td} font-bold`}>{r.name}{r.qty > 1 ? ` × ${r.qty}` : ''}</td>
-                  <td className={td}>{METAL_LABELS[r.j.metal_type]} {r.j.purity !== STANDARD_PURITY ? r.j.purity : ''}</td>
+                  <td className={td}>{metalLabel(r.j.metal_type, r.j.metal_type === 'other' ? null : r.j.purity, r.j.metal_name)}</td>
                   <td className={td}>{formatWeight(r.j.net_weight)}</td>
                   <td className={td}>{r.j.rate_per_gram > 0 ? `${formatCurrency(r.j.rate_per_gram)}/g` : '—'}</td>
                   <td className={td}>{formatCurrency(r.j.making_amount)}</td>

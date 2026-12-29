@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, ArrowRight, Bell, BellRing, CalendarClock, CheckCheck, CheckCircle2, Clock, Coins, CreditCard, Download, FileText, Gem, Lock, Mail, MapPin, Phone, PiggyBank, Printer, QrCode, Search, ShieldCheck, ShoppingBag, Sparkles, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { Invoice } from '../../components/Invoice'
+import { downloadCsv } from '../../lib/csv'
 import { PeriodBar } from '../../components/filters/PageFilters'
 import { filterInput, inRange, periodRange, type PeriodPreset } from '../../components/filters/filterStyles'
 import { SchemeReceiptSheet } from '../../components/invoice/SchemeReceiptSheet'
@@ -373,6 +374,8 @@ const actionBtn = 'flex h-10 items-center gap-2 rounded-xl px-4 text-[11px] font
 export function PortalBills() {
   const { data } = usePortal()
   const [q, setQ] = useState('')
+  const [itemQ, setItemQ] = useState('')
+  const [method, setMethod] = useState('')
   const [status, setStatus] = useState('')
   const [period, setPeriod] = useState<PeriodPreset>('all')
   const [from, setFrom] = useState('')
@@ -381,34 +384,53 @@ export function PortalBills() {
   const billed = data.bills.filter((b) => b.pay_status !== 'cancelled')
   const due = billed.filter((b) => b.balance > 0)
   const needle = q.trim().toLowerCase()
+  const itemNeedle = itemQ.trim().toLowerCase()
+  const methods = [...new Set(data.bills.map((b) => (b.payment_mode || '').toLowerCase()).filter(Boolean))]
   const visible = data.bills.filter((b) => inRange(b.created_at.slice(0, 10), from, to) && (!status || b.pay_status === status)
-    && (!needle || `${b.invoice_no} ${formatInvoiceNo(b.invoice_no)} ${billItems(b).map((it) => `${it.name} ${it.category || ''}`).join(' ')}`.toLowerCase().includes(needle)))
-  const filtered = Boolean(needle || status || from || to)
+    && (!method || (b.payment_mode || '').toLowerCase() === method)
+    && (!needle || `${b.invoice_no} ${formatInvoiceNo(b.invoice_no)}`.toLowerCase().includes(needle))
+    && (!itemNeedle || billItems(b).some((it) => `${it.name} ${it.category || ''}`.toLowerCase().includes(itemNeedle))))
+  const exportCsv = () => downloadCsv(`my-bills-${new Date().toISOString().slice(0, 10)}.csv`, [['Invoice', 'Date', 'Items', 'Total', 'Paid', 'Balance', 'Status', 'Method'],
+    ...visible.map((b) => [formatInvoiceNo(b.invoice_no), b.created_at.slice(0, 10), billItems(b).map((it) => it.name).join('; '), Number(b.total).toFixed(2), Number(b.paid).toFixed(2), Number(b.balance).toFixed(2), PAY_STATUS_LABELS[b.pay_status] || b.pay_status, (b.payment_mode || '').toUpperCase()])])
+  const lab = 'mb-2 block text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]'
   return (
     <div>
-      <Title sub="Every bill with the pieces on it. Open one to see the invoice, download the PDF or pay the balance by UPI.">My Bills</Title>
+      <div className="mb-5 flex flex-col items-start justify-between gap-4 xl:flex-row xl:items-center">
+        <div className="min-w-0">
+          <h1 className="text-[28px] font-black leading-tight tracking-tight">My Bills</h1>
+          <p className="mt-1 text-xs font-semibold text-black/60">See your invoices, download the PDF or pay the balance by UPI</p>
+        </div>
+        <PeriodBar preset={period} from={from} to={to} alignEnd onExport={exportCsv} exportDisabled={visible.length === 0}
+          onPreset={(p) => { const r = periodRange(p); setPeriod(p); setFrom(r.from); setTo(r.to) }}
+          onFrom={(v) => { setFrom(v); setPeriod('custom') }} onTo={(v) => { setTo(v); setPeriod('custom') }} />
+      </div>
+      <div className={`${card} mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4`}>
+        <label className="block"><span className={lab}>Search Invoice No</span>
+          <span className="relative block"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+            <input className={`${filterInput} h-10 pl-9`} placeholder="e.g. INV-…" value={q} onChange={(e) => setQ(e.target.value)} /></span>
+        </label>
+        <label className="block"><span className={lab}>Item / Category</span>
+          <input className={`${filterInput} h-10`} placeholder="Search item..." value={itemQ} onChange={(e) => setItemQ(e.target.value)} />
+        </label>
+        <label className="block"><span className={lab}>Payment Status</span>
+          <select className={`${filterInput} h-10 cursor-pointer font-bold`} value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All Statuses</option>
+            {Object.entries(PAY_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label className="block"><span className={lab}>Payment Method</span>
+          <select className={`${filterInput} h-10 cursor-pointer font-bold`} value={method} onChange={(e) => setMethod(e.target.value)}>
+            <option value="">All Methods</option>
+            {methods.map((m) => <option key={m} value={m}>{m.toUpperCase()}</option>)}
+          </select>
+        </label>
+      </div>
       <Tiles items={[
         { icon: FileText, label: 'Bills', value: billed.length, hint: data.bills.length > billed.length ? `${data.bills.length - billed.length} cancelled` : 'All your bills' },
         { icon: Wallet, label: 'Total billed', value: inr(billed.reduce((a, b) => a + Number(b.total || 0), 0)), hint: `${billed.reduce((a, b) => a + billItems(b).reduce((n, it) => n + Number(it.quantity || 1), 0), 0)} pieces` },
         { icon: CheckCircle2, label: 'Paid', value: inr(billed.reduce((a, b) => a + Number(b.paid || 0), 0)), tone: 'green' },
         { icon: AlertTriangle, label: 'Balance due', value: inr(due.reduce((a, b) => a + Number(b.balance || 0), 0)), hint: due.length ? `On ${plural(due.length, 'bill')}` : 'Nothing due', tone: due.length ? 'red' : 'green' },
       ]} />
-      <div className={`${card} mb-4 space-y-3`}>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
-            <input className={`${filterInput} pl-9`} placeholder="Search invoice no., item or category" value={q} onChange={(e) => setQ(e.target.value)} />
-          </div>
-          <select aria-label="Payment status" className={`${filterInput} sm:w-56`} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">All payment statuses</option>
-            {Object.entries(PAY_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          {filtered && <button type="button" onClick={() => { setQ(''); setStatus(''); setPeriod('all'); setFrom(''); setTo('') }} className="h-9 shrink-0 rounded-xl border border-black/10 bg-white px-4 text-[11px] font-black uppercase tracking-wider text-black/60 hover:text-black cursor-pointer">Clear</button>}
-        </div>
-        <PeriodBar fill preset={period} from={from} to={to}
-          onPreset={(p) => { const r = periodRange(p); setPeriod(p); setFrom(r.from); setTo(r.to) }}
-          onFrom={(v) => { setFrom(v); setPeriod('custom') }} onTo={(v) => { setTo(v); setPeriod('custom') }} />
-      </div>
       <div className={`${card} overflow-hidden p-0 sm:p-0`}>
         <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3">
           <h2 className="text-[13px] font-black uppercase tracking-wider">Bills</h2>

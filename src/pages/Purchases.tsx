@@ -1,6 +1,6 @@
 import { looseStoneService, type MaterialCategory } from '../services/stoneRateService'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Check, Edit2, FileText, Hash, IndianRupee, MapPin, PackagePlus, Phone, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
+import { AlertCircle, BadgeCheck, Check, ChevronDown, Download, Edit2, FileText, Handshake, Package, Search, Hash, IndianRupee, MapPin, PackagePlus, Phone, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
 import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency, formatPaymentMode } from '../lib/retail'
 import { csvDate, csvPhone, downloadCsv } from '../lib/csv'
@@ -11,7 +11,6 @@ import { BRAND_EN } from '../lib/brand'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
 import { DocIcon, EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
-import { FilterCard, FilterField, PeriodBar } from '../components/filters/PageFilters'
 import { filterInput, inRange, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
 import { toWhatsAppUrl } from '../lib/phone'
 import { sharePurchaseWhatsApp } from '../lib/purchaseDocs'
@@ -20,17 +19,11 @@ import {
   purchaseService, supplierService,
   type Purchase, type Supplier, type SupplierInput, type SupplierPayment,
 } from '../services/purchaseService'
+import { useCustomMetals } from '../lib/customMetals'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 const cellInput = 'w-full h-[38px] rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] disabled:bg-black/[0.03] placeholder:text-black/35 placeholder:font-normal'
-const TH = 'px-4 py-3.5 whitespace-nowrap'
-const thead = (cols: string[]) => (
-  <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
-    <tr>{cols.map((h) => <th key={h} className={TH}>{h}</th>)}</tr>
-  </thead>
-)
-const emptyRow = (cols: number, text: string) => <tr><td colSpan={cols} className="px-4 py-12 text-center text-[#000000]">{text}</td></tr>
 const fmtDate = (iso: string | null | undefined) => {
   if (!iso) return '—'
   const d = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso)
@@ -70,6 +63,7 @@ function Step({ num, title, hint, children }: { num: number; title: string; hint
 const sumRow = (k: string, v: string, tone = 'text-[#000000]') => <div className="flex items-baseline justify-between gap-3"><dt className="text-black/60">{k}</dt><dd className={`font-black tabular-nums ${tone}`}>{v}</dd></div>
 
 export default function Purchases() {
+  const customMetals = useCustomMetals()
   const products = useProductStore((s) => s.products)
   const [tab, setTab] = useState<'purchases' | 'suppliers'>('purchases')
   const [period, setPeriod] = useState<PeriodPreset>('all')
@@ -77,6 +71,8 @@ export default function Purchases() {
   const [periodTo, setPeriodTo] = useState('')
   const [payFilter, setPayFilter] = useState<'all' | 'owed' | 'paid'>('all')
   const [supplierFilter, setSupplierFilter] = useState('')
+  const [open, setOpen] = useState<string | null>(null)
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'balance' | 'amount'>('newest')
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'inactive'>('all')
   const [searchDraft, setSearchDraft] = useState('')
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
@@ -112,7 +108,6 @@ export default function Purchases() {
     }
     return m
   }, [purchases])
-  const totals = useMemo(() => purchases.reduce((a, p) => ({ total: a.total + p.totalAmount, paid: a.paid + p.amountPaid, due: a.due + p.due }), { total: 0, paid: 0, due: 0 }), [purchases])
 
   const q = search.trim().toLowerCase()
   const matches = (...vals: Array<string | null | undefined>) => !q || vals.some((v) => String(v || '').toLowerCase().includes(q))
@@ -309,105 +304,195 @@ export default function Purchases() {
       ...visibleSuppliers.map((s) => { const o = owedBySupplier.get(s.id); return [s.name, csvPhone(s.phone), s.gstin, s.address, o?.count || 0, (o?.total || 0).toFixed(2), (o?.due || 0).toFixed(2), s.isActive ? 'Yes' : 'No'] })])
   }
 
+  const hasFilter = Boolean(search || supplierFilter || payFilter !== 'all' || range.from || range.to)
+  const clearFilters = () => { setSearch(''); setSearchDraft(''); setSupplierFilter(''); setPayFilter('all'); setPeriod('all'); setPeriodFrom(''); setPeriodTo('') }
+  const bills = [...visiblePurchases].sort((a, b) => sort === 'oldest' ? a.purchaseDate.localeCompare(b.purchaseDate)
+    : sort === 'balance' ? b.due - a.due : sort === 'amount' ? b.totalAmount - a.totalAmount : b.purchaseDate.localeCompare(a.purchaseDate))
+  const billSum = bills.reduce((a, p) => ({ bought: a.bought + p.totalAmount, paid: a.paid + p.amountPaid, left: a.left + p.due }), { bought: 0, paid: 0, left: 0 })
+  const goldNet = bills.reduce((a, p) => a + p.items.reduce((s, i) => s + (normalizeMetalType(i.metal_type) === 'gold' ? i.net_weight * i.quantity : 0), 0), 0)
+  /** Net weight bought per metal / purity on one bill (stones show as pieces). */
+  const metalChips = (p: Purchase) => {
+    const m = new Map<string, { w: number; pcs: number }>()
+    for (const i of p.items) {
+      const t = normalizeMetalType(i.metal_type)
+      const label = t ? metalLabel(t, i.purity) : (i.metal_type ? i.metal_type.charAt(0).toUpperCase() + i.metal_type.slice(1) : 'Other')
+      const cur = m.get(label) || { w: 0, pcs: 0 }
+      m.set(label, { w: cur.w + (t ? i.net_weight * i.quantity : 0), pcs: cur.pcs + i.quantity })
+    }
+    return [...m]
+  }
+  const seg = (active: boolean) => `flex-1 rounded-lg px-3 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${active ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`
+  const statCard = (label: string, value: string, hint: string, Icon: typeof FileText, tone: string) => (
+    <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[10px] font-black uppercase tracking-[0.15em] text-[#A88426]">{label}</p>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="h-4 w-4" /></span>
+      </div>
+      <p className="mt-1 truncate text-2xl font-black tabular-nums text-[#000000]">{value}</p>
+      <p className="truncate text-[11px] font-semibold text-black/50">{hint}</p>
+    </div>
+  )
+
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Purchases & Suppliers</h2>
-        <p className="mt-1 text-xs font-semibold text-[#000000]">Supplier bills with metal, purity, weight and rate. Linked catalogue items get the stock and cost price.</p>
-      </div>
-      <div className="flex gap-2">
-        {tab !== 'suppliers' && <button onClick={() => openPurchase()}
-          className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:opacity-90 cursor-pointer">
-          <Plus size={16} /> New Purchase
-        </button>}
-        <button onClick={() => void load()} className="rounded-xl border bg-white p-3 text-[#000000] cursor-pointer" title="Refresh"><RefreshCw size={18} className={loading ? 'animate-spin' : ''} /></button>
-      </div>
-    </div>
-
-    <div className="grid gap-3 sm:grid-cols-3">
-      {[['Total Purchased', totals.total], ['Paid to Suppliers', totals.paid], ['Still Owed', totals.due]].map(([label, value]) => (
-        <div key={label} className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
-          <p className={`mt-2 text-[17px] sm:text-2xl font-black break-words ${label === 'Still Owed' && Number(value) > 0 ? 'text-red-600' : 'text-[#000000]'}`}>{formatCurrency(Number(value))}</p>
+    {/* Header */}
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]">{tab === 'purchases' ? <FileText className="h-5 w-5" /> : <Handshake className="h-5 w-5" />}</span>
+        <div className="min-w-0">
+          <h2 className="text-2xl font-black tracking-tight text-[#000000]">{tab === 'purchases' ? 'Purchase Bills' : 'Suppliers'}</h2>
+          <p className="mt-0.5 text-xs font-semibold text-black/55">{tab === 'purchases' ? 'Every supplier bill is one line: open it to see the gold, silver and stones bought, and the payments.' : 'Bullion dealers, manufacturers and stone suppliers you buy from.'}</p>
         </div>
-      ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button onClick={() => void load()} className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white text-[#000000] hover:bg-black/5 cursor-pointer" title="Refresh"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></button>
+        <button onClick={() => openPurchase()} className="flex h-10 items-center gap-2 rounded-xl bg-[#A88426] px-4 text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer">
+          <Plus size={16} /> New Purchase
+        </button>
+      </div>
     </div>
 
-    <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-    <div className="inline-flex self-start xl:self-auto items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs overflow-x-auto hide-scrollbar max-w-full shrink-0">
-      {([['purchases', 'Purchases', Truck], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => (
-        <button key={key} onClick={() => { setTab(key); setSearch(''); setSearchDraft(''); setNotice(''); setModalError(''); setSupplierEdit(null) }}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer shrink-0 ${tab === key ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-black/5'}`}>
-          <Icon size={15} /> {label}
-        </button>
+    <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+      {([['purchases', 'Bills', FileText], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => (
+        <button key={key} type="button" onClick={() => { setTab(key); setSearch(''); setSearchDraft(''); setNotice(''); setModalError(''); setSupplierEdit(null) }}
+          className={`${seg(tab === key)} flex items-center gap-1.5 px-4`}><Icon size={14} /> {label}</button>
       ))}
-    </div>
-    {(
-      <PeriodBar
-        preset={period}
-        from={range.from}
-        to={range.to}
-        onPreset={setPeriod}
-        onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
-        onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
-        onExport={exportCsv}
-        alignEnd
-      />
-    )}
     </div>
 
     {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
     {tab === 'purchases' && <>
-      <FilterCard
-        tabs={[{ id: 'all' as const, label: 'All Purchases' }, { id: 'owed' as const, label: 'Balance Owed' }, { id: 'paid' as const, label: 'Paid' }]}
-        activeTab={payFilter}
-        onTab={setPayFilter}
-        onSearch={() => setSearch(searchDraft)}
-      >
-        <FilterField label="Search Purchase / Bill / Item" search>
-          <input className={`${filterInput} pl-9`} placeholder="e.g. PUR000001, bill no., chain…" value={searchDraft} onChange={(e) => setSearchDraft(e.target.value)} />
-        </FilterField>
-        <FilterField label="Supplier">
-          <select className={`${filterInput} cursor-pointer`} value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)}>
-            <option value="">All Suppliers</option>
+      {/* Totals for everything the filters match */}
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        {statCard('Bills', String(bills.length), hasFilter ? 'Matching the filters' : 'All supplier bills', FileText, 'bg-black/5 text-[#000000]')}
+        {statCard('Bought', formatCurrency(billSum.bought), goldNet > 0 ? `Gold ${formatWeight(goldNet)} net · incl. GST` : 'Bill totals incl. GST', Package, 'bg-[#FBF3DE] text-[#A88426]')}
+        {statCard('Paid', formatCurrency(billSum.paid), 'At purchase + later payments', BadgeCheck, 'bg-emerald-50 text-emerald-700')}
+        {statCard('Left to pay', formatCurrency(billSum.left), billSum.left > 0 ? 'Still owed to suppliers' : 'Nothing owed', AlertCircle, billSum.left > 0 ? 'bg-red-50 text-red-600' : 'bg-black/5 text-[#000000]')}
+      </div>
+
+      {/* Filters */}
+      <div className="space-y-3 rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-2.5 md:flex-row">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+            <input value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} placeholder="Search supplier, bill no., purchase no. or item…" className={`${filterInput} h-10 pl-10`} />
+            {searchDraft && <button type="button" onClick={() => { setSearchDraft(''); setSearch('') }} aria-label="Clear search" className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md text-black/40 hover:bg-black/5 cursor-pointer"><X className="h-3.5 w-3.5" /></button>}
+          </div>
+          <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} aria-label="Supplier" className={`${filterInput} h-10 cursor-pointer md:w-56`}>
+            <option value="">All suppliers</option>
             {suppliers.map((su) => <option key={su.id} value={su.id}>{su.name}</option>)}
           </select>
-        </FilterField>
-      </FilterCard>
-
-
-    <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <>
-            {thead(['Purchase', 'Supplier', 'Items', 'Net Wt', 'Total', 'Status', 'Actions'])}
-            <tbody className="divide-y divide-black/5">
-              {loading ? emptyRow(7, 'Loading…') : visiblePurchases.length === 0 ? emptyRow(7, purchases.length ? 'No purchases match.' : 'No purchases yet. Add a supplier, then click "New Purchase".')
-                : visiblePurchases.map((p) => (
-                  <tr key={p.id} className="hover:bg-[var(--accent-a5)] transition-colors">
-                    <td className="px-4 py-3.5 whitespace-nowrap"><p className="font-black text-[#000000]">{p.purchaseNumber}</p><p className="text-[11px] text-black/55">{fmtDate(p.purchaseDate)}</p></td>
-                    <td className="px-4 py-3.5 whitespace-nowrap"><p className="font-bold text-[#000000]">{supplierById.get(p.supplierId)?.name || '—'}</p>{p.supplierInvoiceNo && <p className="text-[11px] text-black/55">Bill {p.supplierInvoiceNo}</p>}</td>
-                    <td className="px-4 py-3.5 text-xs">{p.items.slice(0, 2).map((i, k) => <p key={k}>{i.description || '—'}{i.quantity > 1 ? ` × ${i.quantity}` : ''}</p>)}{p.items.length > 2 && <p className="text-[#000000]">+{p.items.length - 2} more</p>}</td>
-                    <td className="px-4 py-3.5 text-xs whitespace-nowrap">{formatWeight(p.items.reduce((s, i) => s + i.net_weight * i.quantity, 0))}</td>
-                    <td className="px-4 py-3.5 font-black whitespace-nowrap">{formatCurrency(p.totalAmount)}</td>
-                    <td className="px-4 py-3.5 text-xs whitespace-nowrap">{p.due > 0
-                      ? <><span className="inline-block rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-600">Owed {formatCurrency(p.due)}</span>{p.dueDate && <p className={`mt-1 text-[10px] font-bold ${p.dueDate < today() ? 'text-red-700' : 'text-black/55'}`}>Due {fmtDate(p.dueDate)}{p.dueDate < today() ? ' (overdue)' : ''}</p>}</>
-                      : <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700">Paid</span>}</td>
-                    <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                      <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send to supplier on WhatsApp" onClick={() => sharePurchaseWhatsApp(p, supplierById.get(p.supplierId), shopName, `${window.location.origin}/purchase/${p.id}`)}><WhatsAppIcon className="w-4 h-4" /></button>
-                      <button className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`} title="Purchase details" onClick={() => void openDetail(p)}><EyeIcon className="w-4 h-4" /></button>
-                      {p.due > 0 && <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Pay supplier" onClick={() => void openDetail(p)}><IndianRupee className="w-4 h-4" /></button>}
-                      <button className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete purchase' : 'Only the admin can delete'} onClick={() => void deletePurchase(p)}><Trash2 className="w-4 h-4" /></button>
-                    </div></td>
-                  </tr>
-                ))}
-            </tbody>
-          </>
-        </table>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-black uppercase tracking-[0.16em] text-black/45">Show</span>
+            <div className="flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+              {([['all', 'All'], ['owed', 'To pay'], ['paid', 'Paid']] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setPayFilter(k)} className={seg(payFilter === k)}>{l}</button>)}
+            </div>
+          </div>
+          <div className="flex max-w-full flex-wrap items-center gap-2">
+            <span className="text-[10px] font-black uppercase tracking-[0.16em] text-black/45">Dates</span>
+            <input type="date" value={range.from} max={range.to || undefined} onChange={(e) => { setPeriodFrom(e.target.value); setPeriodTo(range.to); setPeriod('custom') }} aria-label="From date" className={`${filterInput} w-[9.5rem] cursor-pointer`} />
+            <span className="text-black/30">–</span>
+            <input type="date" value={range.to} min={range.from || undefined} onChange={(e) => { setPeriodTo(e.target.value); setPeriodFrom(range.from); setPeriod('custom') }} aria-label="To date" className={`${filterInput} w-[9.5rem] cursor-pointer`} />
+          </div>
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort" className={`${filterInput} w-auto cursor-pointer`}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="balance">Most left to pay</option>
+            <option value="amount">Biggest bill</option>
+          </select>
+          {hasFilter && <button type="button" onClick={clearFilters} className="text-xs font-black text-[#A88426] hover:underline cursor-pointer">Clear filters</button>}
+          <button type="button" onClick={exportCsv} disabled={bills.length === 0} className="ml-auto inline-flex h-9 items-center gap-2 rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white disabled:opacity-40 cursor-pointer"><Download className="h-3.5 w-3.5" /> Export CSV</button>
+        </div>
       </div>
-    </div>
+
+      {/* One line per purchase */}
+      <div className="space-y-2.5">
+        {loading && purchases.length === 0 ? <p className="rounded-2xl border border-black/10 bg-white py-14 text-center text-sm font-semibold text-black/50">Loading purchase bills…</p>
+          : bills.length === 0 ? (
+            <div className="grid place-items-center rounded-2xl border border-dashed border-black/15 bg-white px-4 py-14 text-center">
+              <FileText className="h-6 w-6 text-black/25" />
+              <p className="mt-2 text-sm font-bold text-black/60">{hasFilter ? 'No bills match these filters' : 'No purchases yet. Add a supplier, then click New Purchase.'}</p>
+              {hasFilter && <button type="button" onClick={clearFilters} className="mt-1 text-xs font-black text-[#A88426] hover:underline cursor-pointer">Clear filters</button>}
+            </div>
+          ) : bills.map((p) => {
+            const isOpen = open === p.id
+            const badge = p.due <= 0 ? ['Paid', 'bg-emerald-50 text-emerald-700'] : p.amountPaid > 0 ? ['Part paid', 'bg-amber-50 text-amber-700'] : ['Not paid', 'bg-red-50 text-red-600']
+            const overdue = p.due > 0 && p.dueDate && p.dueDate < today()
+            const names = p.items.map((i) => i.description).filter(Boolean)
+            return (
+              <div key={p.id} className={`overflow-hidden rounded-2xl border bg-white transition-shadow ${isOpen ? 'border-[#D4AF37] shadow-md' : 'border-black/10 hover:border-black/20 hover:shadow-sm'}`}>
+                <button type="button" onClick={() => setOpen(isOpen ? null : p.id)} aria-expanded={isOpen} className="grid w-full items-center gap-3 px-4 py-3.5 text-left md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)_19rem] md:gap-5 cursor-pointer">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-black/40 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                        <span className="truncate text-[15px] font-black text-[#000000]">{supplierById.get(p.supplierId)?.name || 'Supplier'}</span>
+                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${badge[1]}`}>{badge[0]}</span>
+                        {overdue && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Overdue</span>}
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-black/55">
+                        {fmtDate(p.purchaseDate)} · {p.purchaseNumber} · {p.supplierInvoiceNo ? `Bill ${p.supplierInvoiceNo}` : 'No bill no.'}
+                        {names.length > 0 && <span className="text-black/70"> · {names.slice(0, 3).join(' · ')}{names.length > 3 ? ` +${names.length - 3} more` : ''}</span>}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex min-w-0 flex-wrap gap-1.5 pl-6 md:pl-0">
+                    {metalChips(p).map(([label, v]) => (
+                      <span key={label} className="max-w-full truncate rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[11px] text-black/70">
+                        <b className="font-black">{label}</b> <span className="font-bold tabular-nums text-[#8A6A1E]">{v.w > 0 ? formatWeight(v.w) : `${v.pcs} pcs`}</span>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 pl-6 text-right md:pl-0">
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Total</p><p className="truncate text-sm font-black tabular-nums text-[#000000]">{formatCurrency(p.totalAmount)}</p></div>
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Paid</p><p className="truncate text-sm font-black tabular-nums text-emerald-700">{formatCurrency(p.amountPaid)}</p></div>
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Left</p><p className={`truncate text-sm font-black tabular-nums ${p.due > 0 ? 'text-red-600' : 'text-black/30'}`}>{p.due > 0 ? formatCurrency(p.due) : '—'}</p></div>
+                  </div>
+                </button>
+                {isOpen && (
+                  <div className="space-y-3 border-t border-black/10 bg-[#FAFAF7] px-4 py-4">
+                    <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/60"><tr>{['Item', 'Metal / Purity', 'Gross', 'Net', 'Rate', 'Making + Other', 'Pcs', 'Amount'].map((h, k) => <th key={h} className={`px-3 py-2.5 whitespace-nowrap ${k >= 2 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
+                        <tbody className="divide-y divide-black/5">
+                          {p.items.map((i, k) => {
+                            const t = normalizeMetalType(i.metal_type)
+                            return (
+                              <tr key={k}>
+                                <td className="px-3 py-2.5"><p className="font-bold">{i.description || '—'}</p>{i.product_id && <p className="text-[10px] font-bold text-emerald-700">Stock added</p>}{i.stone_details && <p className="text-[10px] text-black/55">{i.stone_details}</p>}</td>
+                                <td className="px-3 py-2.5 whitespace-nowrap">{t ? metalLabel(t, i.purity) : i.metal_type}</td>
+                                <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">{t ? formatWeight(i.gross_weight) : `${i.gross_weight} ct`}</td>
+                                <td className="px-3 py-2.5 text-right font-black tabular-nums whitespace-nowrap">{t ? formatWeight(i.net_weight) : '—'}</td>
+                                <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">{i.rate ? `${formatCurrency(i.rate)}/${t ? 'g' : 'ct'}` : '—'}</td>
+                                <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">{formatCurrency(i.making_cost + i.other_cost)}</td>
+                                <td className="px-3 py-2.5 text-right tabular-nums">{i.quantity}</td>
+                                <td className="px-3 py-2.5 text-right font-black tabular-nums whitespace-nowrap">{formatCurrency(i.amount)}</td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-[11px] font-semibold text-black/55">
+                        {p.gstRate > 0 ? `GST ${p.gstRate}% ${formatCurrency(p.gstAmount)} included` : 'Non-GST bill'}
+                        {p.dueDate ? ` · Balance due ${fmtDate(p.dueDate)}` : ''}{p.createdBy ? ` · By ${p.createdBy}` : ''}{p.notes ? ` · ${p.notes}` : ''}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {p.due > 0 && <button type="button" onClick={() => void openDetail(p)} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer"><IndianRupee className="h-3.5 w-3.5" /> Pay supplier</button>}
+                        <button type="button" onClick={() => void openDetail(p)} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white cursor-pointer"><EyeIcon className="h-3.5 w-3.5" /> Payments</button>
+                        <button type="button" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send to supplier on WhatsApp" onClick={() => sharePurchaseWhatsApp(p, supplierById.get(p.supplierId), shopName, `${window.location.origin}/purchase/${p.id}`)}><WhatsAppIcon className="w-4 h-4" /></button>
+                        <button type="button" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete purchase' : 'Only the admin can delete'} onClick={() => void deletePurchase(p)}><Trash2 className="w-4 h-4" /></button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+      </div>
     </>}
 
     {tab === 'suppliers' && (() => {
@@ -541,7 +626,7 @@ export default function Purchases() {
                   <label className="col-span-2"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Description</span><input className={cellInput} value={l.description} onChange={(e) => setLine(idx, { description: e.target.value })} placeholder="e.g. 22K chains, 24K bar" /></label>
                   <label><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Material</span>
                     <select className={cellInput} value={l.metalType} onChange={(e) => setLine(idx, { metalType: e.target.value, purity: e.target.value === 'gold' ? '22K' : '', ...(e.target.value in STONE_MATERIALS ? { productId: '', stone: '' } : {}) })}>
-                      <optgroup label="Metal"><option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option><option value="other">Other</option></optgroup>
+                      <optgroup label="Metal"><option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option>{customMetals.filter((m) => !/^diamonds?$/i.test(m)).map((m) => <option key={m} value={m}>{m}</option>)}<option value="other">Other</option></optgroup>
                       <optgroup label="Loose stones (to Loose Stones stock)"><option value="diamond">Diamonds</option><option value="gemstone">Gemstones</option><option value="pearl">Pearls</option><option value="traditional">Polki / Kundan / other</option></optgroup>
                     </select>
                   </label>

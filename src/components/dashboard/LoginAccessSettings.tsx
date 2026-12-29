@@ -7,7 +7,7 @@ import { builtinAdminPasscode, DEFAULT_STAFF_PANELS } from '../../store/store'
 /** Panels a staff login can be given. Settings always stays admin-only. */
 const PANELS: Array<[string, string]> = [
   ['billing', 'Billing Panel'], ['advance_orders', 'Advance Orders'], ['history', 'Order History'], ['inventory', 'Inventory'],
-  ['sales_desk', 'Sales Desk'], ['schemes', 'Schema'], ['metal_rates', 'Metal Rates'], ['customers', 'Customers'],
+  ['sales_desk', 'Quotations'], ['schemes', 'Schema'], ['metal_rates', 'Metal Rates'], ['customers', 'Customers'],
   ['customer_events', 'Special Occasions'], ['purchases', 'Purchases'], ['expenses', 'Expense Tracker'],
   ['outstanding_credits', 'Outstanding Credits'], ['upi_payments', 'UPI Payments'], ['pos_analytics', 'Analytics Dashboard'], ['coupons', 'Coupons'],
 ]

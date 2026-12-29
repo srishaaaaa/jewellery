@@ -175,7 +175,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
   const instagramHandleClean = form.instagramHandle.trim().replace(/^@+/, '')
 
   return (
-    <div className="space-y-6 max-w-6xl">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Store Settings</h2>
@@ -570,8 +570,12 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
 
 
           {/* Login passcodes + staff access (admin); other logins just change their own password */}
-          {role === 'admin' && <UpiSettingsCard />}
-          {role === 'admin' && <CustomerRemindersCard />}
+          {role === 'admin' && (
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <UpiSettingsCard />
+              <CustomerRemindersCard />
+            </div>
+          )}
           {role === 'admin' ? <LoginAccessSettings /> : (
           <div className="bg-white rounded-xl border border-black/10 p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">

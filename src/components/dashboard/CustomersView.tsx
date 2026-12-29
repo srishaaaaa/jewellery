@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download } from 'lucide-react'
 import { csvDate, csvPhone, downloadCsv } from '../../lib/csv'
 import { Cake, ChevronRight, Gift, Heart, KeyRound, Plus, Search, Users } from 'lucide-react'
-import { filterInput } from '../filters/filterStyles'
+import { filterInput, filterLabel, inRange, periodRange, type PeriodPreset } from '../filters/filterStyles'
+import { PeriodBar } from '../filters/PageFilters'
 import { customerService, maskAadhaar, type CustomerRecord } from '../../services/customerService'
 import { formatPhoneDisplay } from '../../lib/phone'
 import { CustomerFormModal } from './CustomerFormModal'
@@ -22,6 +22,12 @@ export default function CustomersView() {
   const [customers, setCustomers] = useState<CustomerRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [phone, setPhone] = useState('')
+  const [occasion, setOccasion] = useState<'all' | 'birthday' | 'anniversary' | 'month'>('all')
+  const [offers, setOffers] = useState<'all' | 'on' | 'off'>('all')
+  const [period, setPeriod] = useState<PeriodPreset>('all')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [selected, setSelected] = useState<CustomerRecord | null>(null)
   const [adding, setAdding] = useState(false)
   const [passwordFor, setPasswordFor] = useState<CustomerRecord | null>(null)
@@ -32,15 +38,16 @@ export default function CustomersView() {
 
   const matches = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return customers
-    const digits = q.replace(/\D/g, '')
+    const digits = phone.replace(/\D/g, '')
+    const month = String(new Date().getMonth() + 1).padStart(2, '0')
+    const inMonth = (d: string | null) => Boolean(d && d.slice(5, 7) === month)
     return customers.filter((c) =>
-      c.name.toLowerCase().includes(q)
-      || (digits && c.phone.includes(digits))
-      || (c.email || '').toLowerCase().includes(q)
-      || c.address.toLowerCase().includes(q)
-      || (c.pan || '').toLowerCase().includes(q))
-  }, [customers, search])
+      (!q || c.name.toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q) || c.address.toLowerCase().includes(q) || (c.pan || '').toLowerCase().includes(q))
+      && (!digits || c.phone.includes(digits))
+      && (occasion === 'all' || (occasion === 'birthday' ? Boolean(c.birthday) : occasion === 'anniversary' ? Boolean(c.anniversary) : inMonth(c.birthday) || inMonth(c.anniversary)))
+      && (offers === 'all' || (offers === 'on') === (c.allowOffers !== false))
+      && (!from && !to ? true : inRange(String(c.createdAt || '').slice(0, 10), from, to)))
+  }, [customers, search, phone, occasion, offers, from, to])
 
   const upsert = (saved: CustomerRecord) => setCustomers((rows) => [...rows.filter((r) => r.id !== saved.id), saved].sort(byName))
 
@@ -63,6 +70,10 @@ export default function CustomersView() {
     { label: 'Offers Allowed', value: customers.filter((c) => c.allowOffers !== false).length, sub: 'Can receive WhatsApp offers', Icon: Gift, tile: 'bg-emerald-50 text-emerald-700' },
   ]
   const dash = <span className="text-black/25">—</span>
+  const exportCsv = () => downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}`, [
+    ['Name', 'Phone', 'Email', 'Address', 'Birthday', 'Anniversary', 'PAN'],
+    ...matches.map((c) => [c.name, csvPhone(c.phone), c.email || '', c.address, c.birthday ? csvDate(c.birthday) : '', c.anniversary ? csvDate(c.anniversary) : '', c.pan || '']),
+  ])
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
@@ -71,15 +82,52 @@ export default function CustomersView() {
           onSaved={(saved) => { upsert(saved); setAdding(false); setSelected(saved) }} />
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col items-start justify-between gap-4 xl:flex-row xl:items-center">
         <div className="min-w-0">
-          <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Customers</h2>
-          <p className="mt-1 text-xs font-semibold text-black/70">{loading ? 'Loading…' : 'Everyone you have billed or added. Open a customer to see their full profile.'}</p>
+          <h2 className="whitespace-nowrap text-[28px] font-black leading-tight tracking-tight text-black">Customers</h2>
+          <p className="mt-1 text-xs font-semibold text-black/70">{loading ? 'Loading…' : 'Manage your customers and their special days'}</p>
         </div>
-        <button type="button" onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#A88426] px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#8A6A1E] cursor-pointer">
-          <Plus size={14} /> Add Customer
-        </button>
+        <PeriodBar preset={period} from={from} to={to} alignEnd
+          onPreset={(p) => { const r = periodRange(p); setPeriod(p); setFrom(r.from); setTo(r.to) }}
+          onFrom={(v) => { setFrom(v); setPeriod('custom') }} onTo={(v) => { setTo(v); setPeriod('custom') }}
+          onExport={exportCsv} exportDisabled={matches.length === 0}>
+          <button type="button" onClick={() => setAdding(true)}
+            className="flex h-9 items-center gap-1.5 rounded-xl bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#8A6A1E] cursor-pointer">
+            <Plus size={14} /> Add Customer
+          </button>
+        </PeriodBar>
+      </div>
+
+      {/* Filters, labelled like Order History */}
+      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-black/10 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+        <label className="block">
+          <span className={filterLabel}>Customer Name</span>
+          <span className="relative block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-black/40" size={14} />
+            <input className={`${filterInput} h-10 pl-9`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email, address or PAN..." />
+          </span>
+        </label>
+        <label className="block">
+          <span className={filterLabel}>Customer Phone</span>
+          <input className={`${filterInput} h-10`} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Search phone..." />
+        </label>
+        <label className="block">
+          <span className={filterLabel}>Special Days</span>
+          <select className={`${filterInput} h-10 cursor-pointer font-bold`} value={occasion} onChange={(e) => setOccasion(e.target.value as typeof occasion)}>
+            <option value="all">All Customers</option>
+            <option value="month">Birthday / anniversary this month</option>
+            <option value="birthday">Birthday saved</option>
+            <option value="anniversary">Anniversary saved</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className={filterLabel}>WhatsApp Offers</span>
+          <select className={`${filterInput} h-10 cursor-pointer font-bold`} value={offers} onChange={(e) => setOffers(e.target.value as typeof offers)}>
+            <option value="all">All</option>
+            <option value="on">Offers allowed</option>
+            <option value="off">Offers off</option>
+          </select>
+        </label>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -96,26 +144,15 @@ export default function CustomersView() {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center gap-2 border-b border-black/10 p-3">
-        <label className="relative min-w-[220px] flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" size={14} />
-          <input className={`${filterInput} pl-9`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, mobile, email, address or PAN..." />
-        </label>
-        <span className="inline-flex h-9 items-center rounded-xl bg-[#FBF3DE] px-3 text-[11px] font-black text-[#8A6A1E] whitespace-nowrap">{matches.length} of {customers.length}</span>
-        <button type="button" disabled={matches.length === 0}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 disabled:opacity-40 cursor-pointer"
-          onClick={() => downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}`, [
-            ['Name', 'Phone', 'Email', 'Address', 'Birthday', 'Anniversary', 'PAN'],
-            ...matches.map((c) => [c.name, csvPhone(c.phone), c.email || '', c.address, c.birthday ? csvDate(c.birthday) : '', c.anniversary ? csvDate(c.anniversary) : '', c.pan || '']),
-          ])}>
-          <Download size={13} /> Export
-        </button>
+      <div className="flex items-center justify-between gap-2 border-b border-black/10 px-5 py-3.5">
+        <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#A88426]"><Users size={14} /> Customer List</h3>
+        <span className="inline-flex h-7 items-center rounded-full bg-[#FBF3DE] px-3 text-[11px] font-black text-[#8A6A1E] whitespace-nowrap">{matches.length} of {customers.length}</span>
       </div>
 
       {!loading && matches.length === 0 ? (
         <div className="flex flex-col items-center px-5 py-14 text-center">
           <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D4AF37]/10 text-[#A88426]"><Users size={24} /></span>
-          <p className="text-sm font-black text-black">{customers.length === 0 ? 'No customers saved yet' : 'No customers match your search'}</p>
+          <p className="text-sm font-black text-black">{customers.length === 0 ? 'No customers saved yet' : 'No customers match your filters'}</p>
           {customers.length === 0 && <p className="mt-1 text-[11px] font-medium text-black/50">They are added automatically when you bill them, or use Add Customer.</p>}
         </div>
       ) : <>

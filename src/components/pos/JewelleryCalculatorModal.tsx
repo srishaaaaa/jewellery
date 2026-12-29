@@ -7,6 +7,7 @@ import {
   calculateJewelleryPrice, calculateNetWeight, resolveRate, GOLD_PURITIES, MAKING_CHARGE_TYPE_LABELS, STANDARD_PURITY, WASTAGE_TYPE_LABELS,
   type MakingChargeType, type RatedMetal, type WastageType,
 } from '../../lib/jewellery'
+import { useCustomMetals } from '../../lib/customMetals'
 
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 const label = 'mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]'
@@ -19,13 +20,15 @@ const num = (v: string) => Math.max(0, Number(v) || 0)
 export function JewelleryCalculatorModal({ onClose }: { onClose: () => void }) {
   const rates = useMetalRateStore((s) => s.rates)
   const [f, setF] = useState({
-    metal: 'gold' as RatedMetal, purity: '22K', gross: '', stone: '', other: '', rate: '',
+    metal: 'gold' as string, purity: '22K', gross: '', stone: '', other: '', rate: '',
     makingType: 'percentage' as MakingChargeType, making: '', wastageType: 'percentage' as WastageType, wastage: '',
     stoneCharge: '', otherCharge: '', discount: '', gst: '3',
   })
   const set = (patch: Partial<typeof f>) => setF((cur) => ({ ...cur, ...patch }))
 
-  const todayRate = resolveRate(f.metal, f.metal === 'gold' ? f.purity : STANDARD_PURITY, rates)?.ratePerGram || 0
+  const customMetals = useCustomMetals()
+  const customName = f.metal.startsWith('custom:') ? f.metal.slice(7) : ''
+  const todayRate = (customName ? resolveRate('other', STANDARD_PURITY, rates, customName) : resolveRate(f.metal as RatedMetal, f.metal === 'gold' ? f.purity : STANDARD_PURITY, rates))?.ratePerGram || 0
   const rate = f.rate.trim() === '' ? todayRate : num(f.rate)
   const net = calculateNetWeight(num(f.gross), num(f.stone), num(f.other))
   const price = calculateJewelleryPrice({
@@ -63,8 +66,9 @@ export function JewelleryCalculatorModal({ onClose }: { onClose: () => void }) {
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4 grid gap-4 md:grid-cols-[1fr_260px]">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 content-start">
               <label><span className={label}>Metal</span>
-                <select className={inputClass} value={f.metal} onChange={(e) => set({ metal: e.target.value as RatedMetal, rate: '' })}>
+                <select className={inputClass} value={f.metal} onChange={(e) => set({ metal: e.target.value, rate: '' })}>
                   <option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option>
+                  {customMetals.map((m) => <option key={m} value={`custom:${m}`}>{m}</option>)}
                 </select>
               </label>
               <label><span className={label}>Purity</span>

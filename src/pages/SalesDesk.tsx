@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
-  CheckCircle2, Download, Edit2, FileText, Hammer, MessageCircle, MoreHorizontal, Plus, Printer, Receipt, RefreshCw, RotateCcw, Scale, Trash2, Wallet, X, XCircle,
+  CheckCircle2, Edit2, FileText, Hammer, MessageCircle, MoreHorizontal, Plus, Printer, Receipt, RefreshCw, RotateCcw, Scale, Search, Trash2, Wallet, X, XCircle,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { getErrorMessage } from '../lib/errorMessage'
@@ -30,6 +30,7 @@ import { deleteDeskRecord, updateDeskRecord, type DeskTable,
   advanceService, oldGoldService, quotationService, repairService, returnService, REPAIR_STATUS_LABELS,
   type CustomerAdvance, type OldGoldRecord, type Quotation, type Repair, type RepairStatus, type ReturnLine, type SalesReturn,
 } from '../services/salesDeskService'
+import { useCustomMetals } from '../lib/customMetals'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
@@ -77,6 +78,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
   const role = useAdminAuthStore((s) => s.role)
   const isAdmin = role === 'admin'
   const navigate = useNavigate()
+  const customMetals = useCustomMetals()
   const [tab, setTab] = useState<DeskTab>(initialTab && sections.includes(initialTab) ? initialTab : sections[0])
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
@@ -655,12 +657,18 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
           </div>
         ) : <span />
       ) : (
-        <div>
+        <div className="min-w-0">
           <h2 className="text-[28px] font-black text-[#000000] tracking-tight">{visibleTabs.length === 1 ? visibleTabs[0].label : 'Sales Desk'}</h2>
-          <p className="mt-1 text-xs font-semibold text-black/60">{tab === 'quotations' ? 'Quotations saved from the Billing Panel. Use the bill button to load one back into billing at the quoted prices.' : 'Original invoices are never changed.'}</p>
+          <p className="mt-1 text-xs font-semibold text-black/60">{tab === 'quotations' ? 'Price offers for your customers: share, print and bill them at the quoted gold rate.' : 'Original invoices are never changed.'}</p>
         </div>
       )}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {tab === 'quotations' && !embedded && (
+          <PeriodBar preset={period} from={range.from} to={range.to} onPreset={setPeriod}
+            onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
+            onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
+            onExport={exportCsv} alignEnd />
+        )}
         {newButton && (
           <button onClick={newButton.onClick} className="flex h-10 items-center gap-2 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] px-4 text-xs font-black uppercase tracking-wider text-white cursor-pointer">
             <Plus size={16} /> {newButton.label}
@@ -672,7 +680,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
       </div>
     </div>
 
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    {!(tab === 'quotations' && !embedded) && <div className="flex flex-wrap items-center justify-between gap-3">
       {!embedded && visibleTabs.length > 1 && (
         <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
           {visibleTabs.map(({ key, label, icon: Icon }) => (
@@ -692,19 +700,14 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
         onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
         onExport={exportCsv}
         />
-    </div>
+    </div>}
 
-    {/* Summary boxes for the open section */}
-    {(() => {
+    {/* Summary boxes for the open section (Quotations follows RNR: filters and the list only) */}
+    {tab !== 'quotations' && (() => {
       const today = new Date().toISOString().slice(0, 10)
       const sum = (n: number[]) => n.reduce((a, b) => a + b, 0)
       const cards: Array<[string, string, React.ReactNode, string]> =
-        tab === 'quotations' ? [
-          ['Total Quotations', String(quotations.length), <FileText key="a" className="w-5 h-5 text-[#000000]" />, 'bg-black/5'],
-          ['Open', `${quotations.filter((x) => x.status === 'open').length} · ${formatCurrency(sum(quotations.filter((x) => x.status === 'open').map((x) => x.total)))}`, <Receipt key="b" className="w-5 h-5 text-[#2563EB]" />, 'bg-[#DBEAFE]'],
-          ['Billed', String(quotations.filter((x) => x.status === 'converted').length), <CheckCircle2 key="c" className="w-5 h-5 text-[#16A34A]" />, 'bg-[#DCFCE7]'],
-          ['Cancelled', String(quotations.filter((x) => x.status === 'cancelled').length), <XCircle key="d" className="w-5 h-5 text-[#DC2626]" />, 'bg-[#FEE2E2]'],
-        ] : tab === 'returns' ? [
+        tab === 'returns' ? [
           ['Total Returns', String(returns.length), <RotateCcw key="a" className="w-5 h-5 text-[#000000]" />, 'bg-black/5'],
           ['Pending Approval', String(returns.filter((x) => x.status === 'pending').length), <Receipt key="b" className="w-5 h-5 text-[#D97706]" />, 'bg-[#FEF3C7]'],
           ['Refunded', formatCurrency(sum(returns.filter((x) => x.status === 'approved' && x.returnType !== 'exchange').map((x) => x.refundAmount))), <Wallet key="c" className="w-5 h-5 text-[#DC2626]" />, 'bg-[#FEE2E2]'],
@@ -743,7 +746,35 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{notice}</div>}
 
-    <FilterCard
+    {tab === 'quotations' ? (() => {
+      const todayIso = new Date().toISOString().slice(0, 10)
+      const qStatus = (x: Quotation) => x.status === 'open' && x.validUntil && x.validUntil < todayIso ? 'expired' : x.status
+      const count = (k: string) => quotations.filter((x) => qStatus(x) === k).length
+      const setLive = (patch: Partial<typeof draft>) => { const next = { ...draft, ...patch }; setDraft(next); setQuery(next) }
+      const lab = 'mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black/70'
+      return (
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-black/10 bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:grid-cols-4">
+          <label className="col-span-2 block sm:col-span-1">
+            <span className={lab}>Search QT No</span>
+            <span className="relative block">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/45" />
+              <input className={`${filterInput} h-10 pl-9`} placeholder="e.g. QT000001" value={draft.number} onChange={(e) => setLive({ number: e.target.value })} />
+            </span>
+          </label>
+          <label className="block"><span className={lab}>Customer Name</span><input className={`${filterInput} h-10`} placeholder="Search name..." value={draft.name} onChange={(e) => setLive({ name: e.target.value })} /></label>
+          <label className="block"><span className={lab}>Customer Phone</span><input className={`${filterInput} h-10`} inputMode="tel" placeholder="Search phone..." value={draft.phone} onChange={(e) => setLive({ phone: e.target.value })} /></label>
+          <label className="block"><span className={lab}>Status</span>
+            <select className={`${filterInput} h-10 cursor-pointer font-bold`} value={statusTab} onChange={(e) => setStatusTab(e.target.value)}>
+              <option value="all">All ({quotations.length})</option>
+              <option value="open">Open ({count('open')})</option>
+              <option value="expired">Expired ({count('expired')})</option>
+              <option value="converted">Billed ({count('converted')})</option>
+              <option value="cancelled">Cancelled ({count('cancelled')})</option>
+            </select>
+          </label>
+        </div>
+      )
+    })() : <FilterCard
       tabs={{
           quotations: [['all', 'All'], ['open', 'Open'], ['converted', 'Billed'], ['cancelled', 'Cancelled']],
           returns: [['all', 'All'], ['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected']],
@@ -764,7 +795,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
       <FilterField label="Customer Phone">
         <input className={filterInput} inputMode="tel" placeholder="Search phone..." value={draft.phone} onChange={(e) => setDraft((d) => ({ ...d, phone: e.target.value }))} />
       </FilterField>
-    </FilterCard>
+    </FilterCard>}
     {(tab === 'old_gold' || (tab === 'returns' && !isAdmin)) && <div className="-mt-2">
       {tab === 'old_gold' && <>
         <div className="flex flex-wrap gap-2">
@@ -783,35 +814,59 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          {tab === 'quotations' && <>
-            {thead(['Quotation', 'Customer', 'Items', 'Total', 'Valid Until', 'Status', 'Actions'])}
-            <tbody className="divide-y divide-black/5">
-              {loading ? emptyRow(7, 'Loading…') : quotations.filter((x) => matches(x.quotationNumber, x.customerName, x.phone) && pass(x.createdAt, [x.quotationNumber], x.customerName, x.phone, x.status)).length === 0 ? emptyRow(7, 'No quotations yet.')
-                : quotations.filter((x) => matches(x.quotationNumber, x.customerName, x.phone) && pass(x.createdAt, [x.quotationNumber], x.customerName, x.phone, x.status)).map((x) => (
-                  <tr key={x.id} className="hover:bg-[var(--accent-a5)] transition-colors">
-                    <td className="px-4 py-3.5"><p className="font-black text-[var(--accent-dark)]">{x.quotationNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
-                    <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
-                    <td className="px-4 py-3.5 text-xs">{x.items.slice(0, 2).map((raw, i) => <p key={i}>{normalizeStructuredOrderItem(raw).name}</p>)}{x.items.length > 2 && <p className="text-[#000000]">+{x.items.length - 2} more</p>}</td>
-                    <td className="px-4 py-3.5 font-black">{formatCurrency(x.total)}</td>
-                    <td className="px-4 py-3.5 text-xs">{fmtDate(x.validUntil)}</td>
-                    <td className="px-4 py-3.5">{statusChip(x.status === 'open' ? 'Open' : x.status === 'converted' ? 'Billed' : 'Cancelled', x.status === 'open' ? 'blue' : x.status === 'converted' ? 'green' : 'gray')}</td>
-                    <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
-                      {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
-                      <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20`} title="Edit quotation" onClick={() => openQuoteEdit(x)}><Edit2 className="w-4 h-4" /></button>
-                      {x.status === 'open' && onBillQuotation && <button className={`${iconBtn} bg-[var(--accent)] text-white hover:bg-[var(--accent-dark)]`} title={x.validUntil && x.validUntil < new Date().toISOString().slice(0, 10) ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={15} /></button>}
-                      <button className={`${iconBtn} ${moreRow === x.id ? 'bg-[#A88426] text-white' : 'bg-black/5 text-black hover:bg-black/10'}`} title={moreRow === x.id ? 'Fewer actions' : 'More actions'} aria-expanded={moreRow === x.id} onClick={() => setMoreRow((r) => r === x.id ? null : x.id)}><MoreHorizontal size={16} /></button>
-                      {moreRow === x.id && <>
-                      {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}
-                      <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Download PDF" onClick={() => void quotationPdf(x)}><Download size={15} /></button>
-                      {x.status === 'open' && <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Mark as billed" onClick={() => void setQuotationStatus(x, 'converted')}><CheckCircle2 size={15} /></button>}
-                      {x.status === 'open' && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Cancel quotation" onClick={() => void setQuotationStatus(x, 'cancelled')}><XCircle size={15} /></button>}
-                      {deleteBtn(() => void deleteRecord('quotations', x.id, x.quotationNumber, 'quotation'))}
-                      </>}
-                    </div></td>
-                  </tr>
-                ))}
-            </tbody>
-          </>}
+          {tab === 'quotations' && (() => {
+            const todayIso = new Date().toISOString().slice(0, 10)
+            const qStatus = (x: Quotation) => x.status === 'open' && x.validUntil && x.validUntil < todayIso ? 'expired' : x.status
+            const list = quotations.filter((x) => matches(x.quotationNumber, x.customerName, x.phone)
+              && pass(x.createdAt, [x.quotationNumber], x.customerName, x.phone, qStatus(x)))
+            const STATUS: Record<string, [string, string]> = {
+              open: ['Open', 'border-[#D4AF37]/60 bg-[#FBF3DE] text-[#8A6A1E]'], expired: ['Expired', 'border-amber-300 bg-amber-50 text-amber-700'],
+              converted: ['Billed', 'border-emerald-200 bg-emerald-50 text-emerald-700'], cancelled: ['Cancelled', 'border-black/10 bg-black/5 text-black/55'],
+            }
+            const cell = 'px-3 py-4'
+            return <>
+              <thead className="select-none border-b border-black/10 bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/70">
+                <tr>{['QT No', 'Customer', 'Quotation Date', 'Valid Until', 'Items', 'Amount', 'Status', 'Actions'].map((h) => <th key={h} className={`px-3 py-3.5 first:pl-4 last:pr-4 whitespace-nowrap ${h === 'Amount' ? 'text-right' : h === 'Actions' ? 'text-center' : ''}`}>{h}</th>)}</tr>
+              </thead>
+              <tbody className="divide-y divide-black/5">
+                {loading ? emptyRow(8, 'Loading quotations…') : list.length === 0 ? emptyRow(8, quotations.length ? 'No quotations match your filters.' : 'No quotations yet. Create one from the Billing Panel.')
+                  : list.map((x) => {
+                    const st = qStatus(x)
+                    const items = x.items.map((raw) => normalizeStructuredOrderItem(raw))
+                    const grams = items.reduce((g, it) => g + (it.jewellery ? Number(it.jewellery.net_weight || 0) * Number(it.quantity || 1) : 0), 0)
+                    return (
+                      <tr key={x.id} className="transition-colors hover:bg-[#FBF3DE]/40">
+                        <td className={`${cell} pl-4 whitespace-nowrap`}><p className="text-xs font-black tabular-nums text-[var(--accent-dark)]">{x.quotationNumber}</p><p className="text-[10px] font-semibold text-black/55">{x.createdBy}</p></td>
+                        <td className={`${cell} text-xs font-bold text-black`}>{x.customerName || 'Walk-in customer'}<span className="block font-mono text-[10px] font-semibold text-black/60">{x.phone || '-'}</span></td>
+                        <td className={`${cell} whitespace-nowrap text-xs font-bold text-black`}>{fmtDate(x.createdAt)}<span className="block text-[10px] font-semibold text-black/55">{new Date(x.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span></td>
+                        <td className={`${cell} whitespace-nowrap text-xs font-bold ${st === 'expired' ? 'text-amber-700' : 'text-black'}`}>{fmtDate(x.validUntil)}</td>
+                        <td className={`${cell} max-w-[220px] text-xs`}>
+                          <p className="truncate font-bold text-black" title={items.map((it) => it.name).join(', ')}>{items[0]?.name || '—'}{items.length > 1 ? ` +${items.length - 1}` : ''}</p>
+                          {grams > 0 && <p className="text-[10px] font-bold text-[#8A6A1E]">{formatWeight(grams)} net</p>}
+                        </td>
+                        <td className={`${cell} whitespace-nowrap text-right text-sm font-black text-black`}>{formatCurrency(x.total)}</td>
+                        <td className={cell}><span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${STATUS[st]?.[1] || STATUS.cancelled[1]}`}>{STATUS[st]?.[0] || st}</span></td>
+                        <td className={`${cell} pr-4`}><div className="flex items-center justify-center gap-1">
+                          {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
+                          <button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="Download A4 quotation (PDF)" onClick={() => void quotationPdf(x)}><FileText size={15} /></button>
+                          {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}
+                          <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-40`} disabled={x.status !== 'open'} title={x.status === 'open' ? 'Edit quotation' : 'Billed or cancelled quotations cannot be edited'} onClick={() => openQuoteEdit(x)}><Edit2 className="w-4 h-4" /></button>
+                          {x.status === 'open' && onBillQuotation
+                            ? <button className="ml-1 inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-lg bg-[#A88426] px-2.5 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer" title={st === 'expired' ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={13} /> Bill</button>
+                            : <span className="ml-1 inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-black/5 px-2.5 text-[10px] font-black uppercase tracking-wider text-black/55">{x.status === 'converted' ? 'Billed' : x.status === 'cancelled' ? 'Cancelled' : 'Open'}</span>}
+                          <button className={`${iconBtn} ${moreRow === x.id ? 'bg-[#A88426] text-white' : 'bg-black/5 text-black hover:bg-black/10'}`} title={moreRow === x.id ? 'Fewer actions' : 'More actions'} aria-expanded={moreRow === x.id} onClick={() => setMoreRow((r) => r === x.id ? null : x.id)}><MoreHorizontal size={16} /></button>
+                          {moreRow === x.id && <>
+                            {x.status === 'open' && <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Mark as billed" onClick={() => void setQuotationStatus(x, 'converted')}><CheckCircle2 size={15} /></button>}
+                            {x.status === 'open' && <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Cancel quotation" onClick={() => void setQuotationStatus(x, 'cancelled')}><XCircle size={15} /></button>}
+                            {deleteBtn(() => void deleteRecord('quotations', x.id, x.quotationNumber, 'quotation'))}
+                          </>}
+                        </div></td>
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            </>
+          })()}
 
           {tab === 'returns' && <>
             {thead(['Return', 'Invoice / Customer', 'Items', 'Type', 'Amount', 'Status', 'Actions'])}
@@ -1020,6 +1075,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
             <Field label="Metal">
               <select className={inputClass} value={ogForm.metalType} onChange={(e) => setOgForm((f) => ({ ...f, metalType: e.target.value }))}>
                 <option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option>
+                {customMetals.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
             </Field>
             <Field label="Stated purity">
@@ -1117,7 +1173,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Metal">
               <select className={inputClass} value={repairForm.metalType} onChange={(e) => setRepairForm((f) => ({ ...f, metalType: e.target.value }))}>
-                <option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option><option value="other">Other</option>
+                <option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option>{customMetals.map((m) => <option key={m} value={m}>{m}</option>)}<option value="other">Other</option>
               </select>
             </Field>
             <Field label="Weight (g)"><input type="number" min="0" step="0.001" className={inputClass} value={repairForm.weight} onChange={(e) => setRepairForm((f) => ({ ...f, weight: e.target.value }))} /></Field>

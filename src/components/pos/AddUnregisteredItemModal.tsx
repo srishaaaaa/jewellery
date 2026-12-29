@@ -12,13 +12,14 @@ import {
   METAL_LABELS,
   STANDARD_PURITY,
   calculateNetWeight,
-  isRatedMetal,
+  usesMetalRate,
   priceJewelleryItem,
   type JewellerySnapshot,
   type MakingChargeType,
   type MetalType,
   type WastageType,
 } from '../../lib/jewellery'
+import { useRatedMetals } from '../../lib/customMetals'
 
 interface Props {
   isOpen: boolean
@@ -51,6 +52,8 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
   // Jewellery piece weighed at the counter: priced from today's metal rate
   const rates = useMetalRateStore((st) => st.rates)
   const [metalType, setMetalType] = useState<MetalType | ''>('')
+  const [metalName, setMetalName] = useState('')
+  const ratedCustom = useRatedMetals()
   const [purity, setPurity] = useState('22K')
   const [customPurity, setCustomPurity] = useState('')
   const [grossWeight, setGrossWeight] = useState('')
@@ -63,7 +66,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
   const [otherCharge, setOtherCharge] = useState('')
   const [huid, setHuid] = useState('')
 
-  const isJewellery = isRatedMetal(metalType || null)
+  const isJewellery = usesMetalRate(metalType || null, metalName)
   const netWeight = calculateNetWeight(parseFloat(grossWeight) || 0, parseFloat(stoneWeight) || 0)
   const effectivePurity = metalType === 'gold'
     ? (purity === CUSTOM_PURITY ? customPurity.trim().toUpperCase() : purity)
@@ -71,6 +74,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
   const priced = isJewellery
     ? priceJewelleryItem({
         metalType: metalType as MetalType,
+        ...(metalType === 'other' && metalName ? { metalName } : {}),
         purity: effectivePurity,
         grossWeight: parseFloat(grossWeight) || 0,
         stoneWeight: parseFloat(stoneWeight) || 0,
@@ -89,6 +93,7 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
 
   const resetJewellery = () => {
     setMetalType('')
+    setMetalName('')
     setPurity('22K')
     setCustomPurity('')
     setGrossWeight('')
@@ -252,12 +257,13 @@ export const AddUnregisteredItemModal: React.FC<Props> = ({ isOpen, onClose, onS
           <div>
             <label className="block font-bold text-[#000000] mb-1">Metal Type</label>
             <select
-              value={metalType}
-              onChange={(e) => setMetalType(e.target.value as MetalType | '')}
+              value={metalType === 'other' && metalName ? `custom:${metalName}` : metalType}
+              onChange={(e) => { const v = e.target.value; if (v.startsWith('custom:')) { setMetalType('other'); setMetalName(v.slice(7)) } else { setMetalType(v as MetalType | ''); setMetalName('') } }}
               className="w-full px-3 py-2 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] focus:outline-none focus:border-[#D4AF37] focus:bg-white transition-colors touch-manipulation appearance-none relative z-20"
             >
               <option value="">Not jewellery (enter price)</option>
               {(['gold', 'silver', 'platinum'] as const).map((m) => <option key={m} value={m}>{METAL_LABELS[m]} (priced from today's rate)</option>)}
+              {ratedCustom.map((m) => <option key={m} value={`custom:${m}`}>{m} (priced from today's rate)</option>)}
             </select>
           </div>
 

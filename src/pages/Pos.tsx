@@ -76,6 +76,7 @@ import { auditService } from '../services/auditService'
 import { cashLimitCheck, gstCashBlocked, useSettingsStore } from '../store/store'
 import { COUNTER_PAYMENT_METHODS, PAYMENT_REFERENCE_KEY, type CounterPaymentMethod } from '../lib/retail'
 import { calculateNetWeight, calculateOldGoldValue, normalizeMetalType, suggestOldGoldRate, STANDARD_PURITY, GOLD_PURITIES, ITEM_STATUS_LABELS, pieceLabel, samePiece, stoneTotals, type JewelleryPiece } from '../lib/jewellery'
+import { useCustomMetals } from '../lib/customMetals'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type PosItem = Product & {
@@ -343,6 +344,7 @@ type PosProps = {
 }
 
 export default function Pos(props: PosProps = {}) {
+  const customMetals = useCustomMetals()
   const embeddedMode = Boolean(props.isEmbedded)
   // Slot in the dashboard top bar that holds the online / offline toggle (IGMOLS layout).
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
@@ -2118,7 +2120,7 @@ export default function Pos(props: PosProps = {}) {
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-a10)] text-[var(--accent)]"><Receipt className="h-4 w-4" /></span>
                   Order Items
                   <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-black">{items.length}</span>
-                  {items.length > 0 && <span className="ml-1 text-sm font-black text-[#000000]">{formatCurrency(subtotal)}</span>}
+                  {items.length > 0 && <span className="ml-1 text-sm font-black font-mono text-[#000000]">{formatCurrency(subtotal)}</span>}
                 </h3>
                 <div className="flex flex-wrap items-center gap-2">
                   <button type="button" onClick={() => setCalculatorOpen(true)} title="Calculator" aria-label="Calculator" className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-[#000000] transition-colors hover:bg-black/5 cursor-pointer"><Calculator className="h-4 w-4" /></button>
@@ -2241,13 +2243,13 @@ export default function Pos(props: PosProps = {}) {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <p className="text-[12px] font-black uppercase tracking-wider text-[#000000] mb-1">Unit Price</p>
-                        <div className="h-11 rounded-xl border border-black/10 bg-white px-3 flex items-center justify-end text-[14px] font-black text-[#000000]">
+                        <div className="h-11 rounded-xl border border-black/10 bg-white px-3 flex items-center justify-end font-mono text-[14px] font-black text-[#000000]">
                           ₹{Number(item.basePrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
                         </div>
                       </div>
                       <div>
                         <p className="text-[12px] font-black uppercase tracking-wider text-[#000000] mb-1">Total</p>
-                        <div className="h-11 rounded-xl border border-black/10 bg-white px-3 flex items-center justify-end text-[15px] font-black text-[#000000]">
+                        <div className="h-11 rounded-xl border border-black/10 bg-white px-3 flex items-center justify-end font-mono text-[15px] font-black text-[#000000]">
                           {formatCurrency(item.lineTotal)}
                         </div>
                       </div>
@@ -2446,7 +2448,7 @@ export default function Pos(props: PosProps = {}) {
                     {items.map(item => (
                       <div key={item.id} className="flex justify-between gap-2 text-[11px] text-[#000000]">
                         <span className="min-w-0 break-words">{item.qty}× {item.name}</span>
-                        <span className="shrink-0 font-bold">{formatCurrency(item.lineTotal)}</span>
+                        <span className="shrink-0 font-bold font-mono">{formatCurrency(item.lineTotal)}</span>
                       </div>
                     ))}
                   </div>
@@ -2615,7 +2617,7 @@ export default function Pos(props: PosProps = {}) {
                           <input type="checkbox" checked={schemeUseBenefit} onChange={e => setSchemeUseBenefit(e.target.checked)} className="accent-[var(--accent)]" />
                           Apply benefit (making / wastage only)
                         </span>
-                        <span className="text-[#000000]">−{formatCurrency(schemeDiscount)}</span>
+                        <span className="font-mono text-[#000000]">−{formatCurrency(schemeDiscount)}</span>
                       </label>
                     )}
                     <div>
@@ -2721,7 +2723,7 @@ export default function Pos(props: PosProps = {}) {
                           <p className="text-[11px] font-semibold text-black/50">Net {formatWeight(e.netWeight)} @ {formatCurrency(e.exchangeRate)}/g{e.meltingDeductionPercent ? ` − ${e.meltingDeductionPercent}% melting` : ''}</p>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[12px] font-black text-[var(--accent-dark)]">{formatCurrency(e.netValue)}</span>
+                          <span className="text-[12px] font-black text-[var(--accent-dark)] font-mono">{formatCurrency(e.netValue)}</span>
                           <button type="button" onClick={() => setOldGoldEntries((cur) => cur.filter((_, i) => i !== idx))} className="w-7 h-7 rounded-lg text-red-500 hover:bg-red-50 flex items-center justify-center" aria-label="Remove old gold"><X size={13} /></button>
                         </div>
                       </div>
@@ -2736,21 +2738,21 @@ export default function Pos(props: PosProps = {}) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[12px] font-semibold text-black/65">{jewelleryBreakdown.allGold ? 'Gold Value' : 'Metal Value'}</span>
                   <div className="flex items-center gap-1.5">
-                    {jewelleryBreakdown.metal > 0 && <span className="text-[12px] font-black text-[#000000] whitespace-nowrap">{formatCurrency(jewelleryBreakdown.metal)} +</span>}
+                    {jewelleryBreakdown.metal > 0 && <span className="text-[12px] font-black text-[#000000] whitespace-nowrap font-mono">{formatCurrency(jewelleryBreakdown.metal)} +</span>}
                     <input
                       type="number" min="0" step="0.01" onWheel={(e) => (e.target as HTMLInputElement).blur()}
                       value={manualGold}
                       onChange={e => setManualGold(e.target.value)}
                       placeholder="0"
                       aria-label="Gold Value (enter manually)"
-                      className="w-28 h-9 px-2 bg-white border border-black/10 rounded-lg text-[12px] font-black text-[#000000] text-right focus:outline-none focus:border-[var(--accent)]"
+                      className="w-28 h-9 px-2 bg-white border border-black/10 rounded-lg text-[12px] font-black font-mono text-[#000000] text-right focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[12px] font-semibold text-black/65">Making &amp; Wastage</span>
                   <div className="flex items-center gap-1.5">
-                    {jewelleryBreakdown.makingWastage > 0 && <span className="text-[12px] font-black text-[#000000] whitespace-nowrap">{formatCurrency(jewelleryBreakdown.makingWastage)} +</span>}
+                    {jewelleryBreakdown.makingWastage > 0 && <span className="text-[12px] font-black text-[#000000] whitespace-nowrap font-mono">{formatCurrency(jewelleryBreakdown.makingWastage)} +</span>}
                     <input
                       type="number" min="0" step="0.01" onWheel={(e) => (e.target as HTMLInputElement).blur()}
                       value={manualMaking}
@@ -2764,7 +2766,7 @@ export default function Pos(props: PosProps = {}) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[12px] font-semibold text-black/65">Stone Charges</span>
                   <div className="flex items-center gap-1.5">
-                    {jewelleryBreakdown.stone > 0 && <span className="text-[12px] font-black text-[#000000] whitespace-nowrap">{formatCurrency(jewelleryBreakdown.stone)} +</span>}
+                    {jewelleryBreakdown.stone > 0 && <span className="text-[12px] font-black text-[#000000] whitespace-nowrap font-mono">{formatCurrency(jewelleryBreakdown.stone)} +</span>}
                     <input
                       type="number" min="0" step="0.01" onWheel={(e) => (e.target as HTMLInputElement).blur()}
                       value={manualStone}
@@ -2778,26 +2780,26 @@ export default function Pos(props: PosProps = {}) {
                 {jewelleryBreakdown.other > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-[12px] font-semibold text-black/65">Other Charges</span>
-                    <span className="text-[12px] font-black text-[#000000]">{formatCurrency(jewelleryBreakdown.other)}</span>
+                    <span className="text-[12px] font-black text-[#000000] font-mono">{formatCurrency(jewelleryBreakdown.other)}</span>
                   </div>
                 )}
                 <div className="h-px bg-black/10"></div>
                 <div className="flex items-center justify-between">
                   <span className="text-[12px] font-semibold text-black/65">Subtotal ({billItems.length} items)</span>
-                  <span className="text-[12px] font-black text-[#000000]">{formatCurrency(subtotal)}</span>
+                  <span className="text-[12px] font-black text-[#000000] font-mono">{formatCurrency(subtotal)}</span>
                 </div>
 
                 {schemeDiscount > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-[12px] font-semibold text-black/65">Scheme Benefit</span>
-                    <span className="text-[12px] font-black text-[var(--accent-dark)]">−{formatCurrency(schemeDiscount)}</span>
+                    <span className="text-[12px] font-black text-[var(--accent-dark)] font-mono">−{formatCurrency(schemeDiscount)}</span>
                   </div>
                 )}
 
                 {billGstEnabled && totalGst > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-[12px] font-semibold text-black/65">GST Amount</span>
-                    <span className="text-[12px] font-black text-[#000000]">{formatCurrency(totalGst)}</span>
+                    <span className="text-[12px] font-black text-[#000000] font-mono">{formatCurrency(totalGst)}</span>
                   </div>
                 )}
 
@@ -2816,31 +2818,31 @@ export default function Pos(props: PosProps = {}) {
                 {/* Grand Total */}
                 <div className="flex items-center justify-between pt-0.5">
                   <span className="text-[12px] font-black text-[#000000] uppercase tracking-wider">Grand Total</span>
-                  <span className="text-[20px] font-black text-[#000000] tracking-tight">{formatCurrency(total)}</span>
+                  <span className="text-[20px] font-black text-[#000000] tracking-tight font-mono">{formatCurrency(total)}</span>
                 </div>
                 {adjustmentsTotal > 0 && (
                   <>
                     {schemeAmountUsed > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-[12px] font-semibold text-black/65">Paid from Scheme</span>
-                        <span className="text-[12px] font-black text-[var(--accent-dark)]">−{formatCurrency(schemeAmountUsed)}</span>
+                        <span className="text-[12px] font-black text-[var(--accent-dark)] font-mono">−{formatCurrency(schemeAmountUsed)}</span>
                       </div>
                     )}
                     {advanceAmountUsed > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-[12px] font-semibold text-black/65">Advance Adjusted</span>
-                        <span className="text-[12px] font-black text-[var(--accent-dark)]">−{formatCurrency(advanceAmountUsed)}</span>
+                        <span className="text-[12px] font-black text-[var(--accent-dark)] font-mono">−{formatCurrency(advanceAmountUsed)}</span>
                       </div>
                     )}
                     {exchangeTotal > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-[12px] font-semibold text-black/65">Old Gold Exchange</span>
-                        <span className="text-[12px] font-black text-[var(--accent-dark)]">−{formatCurrency(exchangeTotal)}</span>
+                        <span className="text-[12px] font-black text-[var(--accent-dark)] font-mono">−{formatCurrency(exchangeTotal)}</span>
                       </div>
                     )}
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] font-black text-[#000000] uppercase tracking-wider">To Collect</span>
-                      <span className="text-[16px] font-black text-[#000000] tracking-tight">{formatCurrency(payable)}</span>
+                      <span className="text-[16px] font-black text-[#000000] tracking-tight font-mono">{formatCurrency(payable)}</span>
                     </div>
                   </>
                 )}
@@ -2978,7 +2980,7 @@ export default function Pos(props: PosProps = {}) {
                       splitDiff === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'
                     }`}>
                       <span>{splitDiff === 0 ? 'Matches amount to collect' : splitDiff > 0 ? 'Still to collect' : 'More than amount to collect by'}</span>
-                      <span className="text-[12px] font-black">{splitDiff === 0 ? '✓' : formatCurrency(Math.abs(splitDiff))}</span>
+                      <span className="text-[12px] font-black font-mono">{splitDiff === 0 ? '✓' : formatCurrency(Math.abs(splitDiff))}</span>
                     </div>
                   )}
                 </div>
@@ -2997,7 +2999,7 @@ export default function Pos(props: PosProps = {}) {
                   {cashReceivedNum > 0 && (
                     <div className="mt-2 flex justify-between items-center bg-white px-3 py-1.5 rounded-lg border border-black/10">
                       <span className="text-[10px] font-bold text-[#000000]">Return Balance:</span>
-                      <span className="text-[12px] font-black text-[#000000]">{formatCurrency(balanceToReturn)}</span>
+                      <span className="text-[12px] font-black text-[#000000] font-mono">{formatCurrency(balanceToReturn)}</span>
                     </div>
                   )}
                 </div>
@@ -3027,7 +3029,7 @@ export default function Pos(props: PosProps = {}) {
               <div className="mb-3 flex items-end justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10px] font-black uppercase tracking-[0.14em] text-black/50">{adjustmentsTotal > 0 ? 'To collect' : 'Grand total'}</p>
-                  <p className="truncate text-[26px] font-black leading-tight tracking-tight text-[#000000]">{formatCurrency(adjustmentsTotal > 0 ? payable : total)}</p>
+                  <p className="truncate font-mono text-[26px] font-black leading-tight tracking-tight text-[#000000]">{formatCurrency(adjustmentsTotal > 0 ? payable : total)}</p>
                 </div>
                 <p className="shrink-0 pb-1 text-right text-[11px] font-semibold text-black/50">
                   {billItems.length} item{billItems.length === 1 ? '' : 's'}{billGstEnabled ? ' · GST invoice' : ''}{paymentType === 'credit' ? ' · on credit' : ''}
@@ -3089,6 +3091,7 @@ export default function Pos(props: PosProps = {}) {
                   <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Metal</span>
                     <select value={oldGoldForm.metalType} onChange={e => setOldGoldForm(f => ({ ...f, metalType: e.target.value }))} className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal cursor-pointer">
                       <option value="gold">Gold</option><option value="silver">Silver</option><option value="platinum">Platinum</option>
+                      {customMetals.map((m) => <option key={m} value={m}>{m}</option>)}
                     </select>
                   </label>
                   <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Stated purity</span>
@@ -3121,7 +3124,7 @@ export default function Pos(props: PosProps = {}) {
               {/* Live calculation */}
               <div className="h-fit rounded-xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#FBF3DE] via-[#FFFBF0] to-[#F6E7BF] p-4 text-black md:sticky md:top-0">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8A6A1E]">Exchange Value</p>
-                <p className="mt-1 text-3xl font-black text-[#0B0B0B]">{formatCurrency(oldGoldPreview.value)}</p>
+                <p className="mt-1 font-mono text-3xl font-black text-[#0B0B0B]">{formatCurrency(oldGoldPreview.value)}</p>
                 <div className="mt-4 space-y-2 border-t border-[#D4AF37]/40 pt-3 text-xs">
                   <div className="flex justify-between gap-2"><span className="text-black/60">Net weight</span><span className="font-bold">{oldGoldNet.toFixed(3)} g</span></div>
                   <div className="flex justify-between gap-2"><span className="text-black/60">After melting</span><span className="font-bold">{oldGoldPreview.effectiveWeight.toFixed(3)} g</span></div>
@@ -3168,7 +3171,7 @@ export default function Pos(props: PosProps = {}) {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
             <div className="mb-3 sm:mb-4 rounded-2xl bg-violet-50 p-3 sm:p-4">
-              <div className="flex justify-between text-sm"><span className="font-bold text-violet-700">Order total</span><span className="font-black text-violet-900">{formatCurrency(total)}</span></div>
+              <div className="flex justify-between text-sm"><span className="font-bold text-violet-700">Order total</span><span className="font-black font-mono text-violet-900">{formatCurrency(total)}</span></div>
               <div className="mt-2 max-h-16 sm:max-h-24 space-y-1 overflow-y-auto border-t border-violet-200 pt-2">{billItems.map(item => <div key={item.id} className="flex justify-between gap-3 text-xs"><span className="break-words">{item.qty}× {item.name}</span><span className="font-bold">{formatCurrency(item.lineTotal)}</span></div>)}</div>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">

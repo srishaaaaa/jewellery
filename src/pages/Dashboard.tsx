@@ -4,7 +4,7 @@ import {
   Box, AlertCircle, Download, TrendingUp, TrendingDown,
   Package, Search, RefreshCw, ShieldCheck, ShieldOff, Trophy,
   MessageCircle, Eye, X, Receipt, Wallet,
-  QrCode, Gem, PiggyBank, Briefcase, Truck, LogOut, Menu, Boxes, Clock, History, Banknote, Tag, Settings2, Users, Cake, CheckCircle2, Percent, Info, Sparkles, Ticket,
+  QrCode, Gem, PiggyBank, Truck, LogOut, Menu, Boxes, Clock, History, Banknote, Tag, Settings2, Users, Cake, CheckCircle2, Percent, Info, Sparkles, Ticket, FileText,
 } from 'lucide-react'
 
 // Custom Malaysian Ringgit icon — replaces the generic dollar-sign icon
@@ -1626,7 +1626,7 @@ export default function Dashboard() {
         { id: 'purchases',      icon: <Truck size={20} />,        label: 'Purchases' },
         { id: 'metal_rates',    icon: <Gem size={20} />,          label: 'Metal Rates' },
         { id: 'schemes',        icon: <PiggyBank size={20} />,    label: 'Schema' },
-        { id: 'sales_desk',     icon: <Briefcase size={20} />,    label: 'Sales Desk' },
+        { id: 'sales_desk',     icon: <FileText size={20} />,     label: 'Quotations' },
         { id: 'advance_orders', icon: <Clock size={20} />,        label: 'Advance Orders' },
         { id: 'customers',      icon: <Users size={20} />,        label: 'Customers' },
         { id: 'customer_events', icon: <Cake size={20} />,        label: 'Special Occasions' },
@@ -2729,8 +2729,11 @@ export default function Dashboard() {
                     <h3 className="text-[15px] font-black text-[#000000]">Collections by Payment Method</h3>
                     <p className="text-[11px] font-semibold text-black/50">Split bills are divided: ₹200 cash + ₹300 UPI counts ₹200 in Cash and ₹300 in UPI.</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                    {PAYMENT_BOXES.filter(([k]) => ['cash', 'upi', 'card', 'bank', 'cheque'].includes(k) || analytics.paymentTotals[k].amount > 0).map(([k, label]) => {
+                  {(() => { const boxes = PAYMENT_BOXES.filter(([k]) => ['cash', 'upi', 'card', 'bank', 'cheque'].includes(k) || analytics.paymentTotals[k].amount > 0)
+                  // One row on wide screens whatever the number of methods, so no card is left alone on a second row.
+                  const cols = ({ 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'sm:grid-cols-3 lg:grid-cols-6', 7: 'lg:grid-cols-7', 8: 'sm:grid-cols-4 lg:grid-cols-8' } as Record<number, string>)[boxes.length] || 'lg:grid-cols-4'
+                  return <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${cols}`}>
+                    {boxes.map(([k, label]) => {
                       const v = analytics.paymentTotals[k]
                       const share = analytics.totalCompletedRevenue > 0 ? Math.round((v.amount / analytics.totalCompletedRevenue) * 100) : 0
                       return (
@@ -2745,7 +2748,7 @@ export default function Dashboard() {
                         </div>
                       )
                     })}
-                  </div>
+                  </div> })()}
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

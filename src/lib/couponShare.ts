@@ -70,7 +70,7 @@ export const buildCouponWhatsAppMessage = (c: ShareableCoupon, customerName: str
   ].filter((line, i, all) => line !== '' || (i > 0 && all[i - 1] !== '')).join('\n').trim()
 }
 
-/** Coupon palette: black card, three golds (as the shop theme). */
+/** Coupon palette: ivory card, ruby-to-plum offer panel, three golds. */
 const GOLD = '#D4AF37'
 const GOLD_DEEP = '#A88426'
 const GOLD_PALE = '#F3E5AB'
@@ -113,15 +113,17 @@ export function createCouponPdf(c: ShareableCoupon, customerName = '', onlyForCu
   const H = 105
   const STUB = 104
 
-  // Card
-  doc.setFillColor(INK)
+  // Card: ivory, with the offer side in a ruby-to-plum gradient (drawn as thin bands)
+  doc.setFillColor('#FFFBF2')
   doc.rect(0, 0, W, H, 'F')
-  // Faint diamond lattice across the card (a dark gold, so it reads as texture)
-  doc.setDrawColor('#1C180F')
-  doc.setLineWidth(0.25)
-  for (let x = -H; x < W; x += 7) { doc.line(x, 0, x + H, H); doc.line(x + H, 0, x, H) }
-  // Gold sheen panel behind the offer
-  doc.setFillColor('#141109')
+  const from = [155, 33, 82], to = [62, 29, 110]
+  for (let x = 0; x < STUB; x += 0.6) {
+    const t = x / STUB
+    doc.setFillColor(Math.round(from[0] + (to[0] - from[0]) * t), Math.round(from[1] + (to[1] - from[1]) * t), Math.round(from[2] + (to[2] - from[2]) * t))
+    doc.rect(x, 0, 0.7, H, 'F')
+  }
+  // Soft light panel behind the offer
+  doc.setFillColor('#7A1F5C')
   doc.roundedRect(10, 31, 90, 38, 3, 3, 'F')
 
   // Double gold frame
@@ -146,7 +148,7 @@ export function createCouponPdf(c: ShareableCoupon, customerName = '', onlyForCu
   doc.setLineDashPattern([1.2, 1.2], 0)
   doc.line(STUB, 10, STUB, H - 10)
   doc.setLineDashPattern([], 0)
-  doc.setFillColor('#FFFFFF')
+  doc.setFillColor('#FBEFE6')
   doc.circle(STUB, 0, 5, 'F')
   doc.circle(STUB, H, 5, 'F')
 
@@ -182,7 +184,7 @@ export function createCouponPdf(c: ShareableCoupon, customerName = '', onlyForCu
   doc.text('OFF', 16 + pctW, 60)
   doc.setFont('times', 'italic')
   doc.setFontSize(9)
-  doc.setTextColor('#CFC6B0')
+  doc.setTextColor('#F6E7C8')
   doc.text('on your next gold, diamond or silver jewellery', 14, 66.5)
 
   // Jewellery motif: a gold diamond with sparkles on the offer panel
@@ -208,18 +210,18 @@ export function createCouponPdf(c: ShareableCoupon, customerName = '', onlyForCu
   }
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(6.4)
-  doc.setTextColor('#BDB39C')
+  doc.setTextColor('#F1DCE8')
   const terms = couponTerms(c, onlyForCustomer).filter((t) => !/^Valid till/.test(t)).map(pdfSafe)
   for (const t of terms) { doc.text(`•  ${t}`, 14, y, { maxWidth: 84 }); y += 3.6 }
   doc.setFontSize(5.8)
-  doc.setTextColor('#8C836F')
+  doc.setTextColor('#E3C7D8')
   doc.text(pdfSafe([shop.address, shop.phone].filter(Boolean).join('   ·   ')).slice(0, 95), 14, H - 11)
 
   // Stub: code, validity, minimum
   const cx = (STUB + W - 4) / 2
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(5.8)
-  doc.setTextColor(GOLD)
+  doc.setTextColor('#9B2152')
   doc.text('COUPON CODE', cx, 24, { align: 'center' })
   doc.setFont('courier', 'bold')
   let size = 13
@@ -234,20 +236,20 @@ export function createCouponPdf(c: ShareableCoupon, customerName = '', onlyForCu
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(5.8)
-  doc.setTextColor(GOLD)
+  doc.setTextColor(GOLD_DEEP)
   doc.text('VALID TILL', cx, 52, { align: 'center' })
   doc.setFont('times', 'bold')
   doc.setFontSize(11)
-  doc.setTextColor(GOLD_PALE)
+  doc.setTextColor('#3A2C0C')
   doc.text(c.expiry_date ? expiryText(c) : 'No expiry', cx, 58, { align: 'center' })
   if (c.min_order_value > 0) {
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(5.8)
-    doc.setTextColor(GOLD)
+    doc.setTextColor(GOLD_DEEP)
     doc.text('MIN. PURCHASE', cx, 70, { align: 'center' })
     doc.setFont('times', 'bold')
     doc.setFontSize(11)
-    doc.setTextColor(GOLD_PALE)
+    doc.setTextColor('#3A2C0C')
     doc.text(pdfSafe(formatCurrency(c.min_order_value)), cx, 76, { align: 'center' })
   }
   drawDiamond(doc, cx, 86, 8)
