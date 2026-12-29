@@ -897,7 +897,7 @@ export default function Schemes() {
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 align-middle">
-                      <p className="font-black text-emerald-700 font-mono">{formatCurrency(s.totalPaid)}{s.totalGrams > 0 && <span className="ml-1.5 text-[11px] font-bold text-[#8A6A1E]">{s.totalGrams.toFixed(3)} g · {s.goldPurity}</span>}</p>
+                      <p className="font-black text-emerald-700">{formatCurrency(s.totalPaid)}{s.totalGrams > 0 && <span className="ml-1.5 text-[11px] font-bold text-[#8A6A1E]">{s.totalGrams.toFixed(3)} g · {s.goldPurity}</span>}</p>
                       <p className="text-[11px] font-semibold text-black/55">Balance <b className={schemeRemaining(s) > 0 ? 'text-[#DC2626]' : 'text-black/55'}>{formatCurrency(schemeRemaining(s))}</b></p>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 align-middle">
@@ -1049,7 +1049,7 @@ export default function Schemes() {
           <div className="grid gap-4 md:grid-cols-3 mt-4">
             <Field label="Start Date *"><input required type="date" className={inputClass} value={form.startDate} onChange={(e) => updateForm({ startDate: e.target.value })} /></Field>
             <Field label="Maturity Date *"><input required type="date" className={inputClass} value={form.maturityDate} onChange={(e) => updateForm({ maturityDate: e.target.value, maturityTouched: true })} /></Field>
-            <Field label={form.frequency === 'one_time' ? 'Deposit' : 'Total to be saved'}><div className="flex h-10 items-center rounded-xl border border-[#D4AF37]/60 bg-[#FBF3DE] px-3 text-sm font-black text-[#8A6A1E] font-mono">{formatCurrency(createTarget)}</div></Field>
+            <Field label={form.frequency === 'one_time' ? 'Deposit' : 'Total to be saved'}><div className="flex h-10 items-center rounded-xl border border-[#D4AF37]/60 bg-[#FBF3DE] px-3 text-sm font-black text-[#8A6A1E]">{formatCurrency(createTarget)}</div></Field>
           </div>
           </div>
           <div className="rounded-2xl border border-black/10 bg-white p-4">
@@ -1112,7 +1112,7 @@ export default function Schemes() {
                   ? `Installments ${collectSelected[0].installmentNumber}–${collectSelected[collectSelected.length - 1].installmentNumber} of ${collectScheme.totalInstallments}`
                   : `Installment ${nextInstallment.installmentNumber} of ${collectScheme.totalInstallments}`}
               </p>
-              <p className="mt-1 text-3xl font-black text-emerald-800 font-mono">{formatCurrency(collectTotal)}</p>
+              <p className="mt-1 text-3xl font-black text-emerald-800">{formatCurrency(collectTotal)}</p>
               <p className={`mt-1 text-xs font-bold ${nextInstallment.dueDate < today ? 'text-red-600' : 'text-emerald-700'}`}>
                 {collectSelected.length > 1
                   ? `${collectSelected.length} × ${formatCurrency(nextInstallment.amountDue)} · covers dues ${fmtDate(collectSelected[0].dueDate)} to ${fmtDate(collectSelected[collectSelected.length - 1].dueDate)}`
@@ -1136,7 +1136,7 @@ export default function Schemes() {
                   <input type="number" min="0" step="0.01" inputMode="decimal" className={inputClass} value={collectAmountText} onChange={(e) => setCollectAmount(e.target.value)} onWheel={(e) => e.currentTarget.blur()} placeholder={`e.g. ${formatCurrency(nextInstallment.amountDue * Math.min(5, pendingInstallments.length))}`} />
                 </Field>
                 {collectLeftover > 0 && (
-                  <p className="text-[11px] font-bold text-[#B45309] font-mono">{formatCurrency(collectLeftover)} is more than whole installments. Collect {formatCurrency(collectTotal)} now, or pick one more installment.</p>
+                  <p className="text-[11px] font-bold text-[#B45309]">{formatCurrency(collectLeftover)} is more than whole installments. Collect {formatCurrency(collectTotal)} now, or pick one more installment.</p>
                 )}
               </div>
             )}
@@ -1173,7 +1173,7 @@ export default function Schemes() {
                 <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#000000]">Previous payments</p>
                 <div className="max-h-32 overflow-y-auto space-y-1">
                   {previousPayments.slice().reverse().map((p) => (
-                    <div key={p.id} className="flex justify-between rounded-lg bg-black/[0.03] px-3 py-1.5 text-xs"><span className="font-bold">#{p.installmentNumber} • {fmtDate(p.paymentDate)} • {paymentMethodLabel(p.paymentMethod)}{p.goldGrams ? ` • ${p.goldGrams.toFixed(3)} g` : ''}</span><span className="font-black font-mono">{formatCurrency(p.amountPaid)}</span></div>
+                    <div key={p.id} className="flex justify-between rounded-lg bg-black/[0.03] px-3 py-1.5 text-xs"><span className="font-bold">#{p.installmentNumber} • {fmtDate(p.paymentDate)} • {paymentMethodLabel(p.paymentMethod)}{p.goldGrams ? ` • ${p.goldGrams.toFixed(3)} g` : ''}</span><span className="font-black">{formatCurrency(p.amountPaid)}</span></div>
                   ))}
                 </div>
               </div>
@@ -1461,7 +1461,7 @@ export default function Schemes() {
                   <tr key={i.id}>
                     <td className="px-4 py-2 font-bold">{i.installmentNumber}</td>
                     <td className={`px-3 py-2 ${installmentDisplayStatus(i, detail.status, today) === 'overdue' ? 'text-red-600 font-bold' : ''}`}>{fmtDate(i.dueDate)}</td>
-                    <td className="px-4 py-2 font-bold font-mono">{formatCurrency(i.status === 'paid' ? i.amountPaid : i.amountDue)}</td>
+                    <td className="px-4 py-2 font-bold">{formatCurrency(i.status === 'paid' ? i.amountPaid : i.amountDue)}</td>
                     <td className="px-4 py-2">{(() => {
                       const st = installmentDisplayStatus(i, detail.status, today)
                       const cls = { paid: 'bg-emerald-50 text-emerald-700', due: 'bg-amber-50 text-amber-800', overdue: 'bg-red-50 text-red-700', upcoming: 'bg-gray-100 text-gray-600', cancelled: 'bg-gray-50 text-gray-400', closed: 'bg-gray-50 text-gray-400' }[st]
@@ -1498,7 +1498,7 @@ export default function Schemes() {
             {detailRedemptions.length === 0 ? <p className="text-sm text-[#000000]">Not redeemed yet.</p> : detailRedemptions.map((r) => (
               <div key={r.id} className={`flex flex-wrap justify-between gap-2 rounded-xl p-3 text-sm ${r.status === 'reversed' ? 'bg-gray-50 text-gray-400 line-through' : 'bg-emerald-50'}`}>
                 <span className="font-bold">{fmtDate(r.redeemedAt)} • {r.invoiceNo || 'No invoice'}{r.mode === 'grams' && r.gramsUsed ? ` • ${r.gramsUsed.toFixed(3)} g @ ${formatCurrency(r.goldRate || 0)}/g` : ''}{r.benefitApplied > 0 ? ` • Benefit ${formatCurrency(r.benefitApplied)}` : ''}</span>
-                <span className="font-black font-mono">{formatCurrency(r.amountUsed)} used • {formatCurrency(r.balanceAfter)} left</span>
+                <span className="font-black">{formatCurrency(r.amountUsed)} used • {formatCurrency(r.balanceAfter)} left</span>
               </div>
             ))}
           </div>

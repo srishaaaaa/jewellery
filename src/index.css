@@ -31,13 +31,14 @@
     --accent-a50: rgba(168, 132, 38, 0.5);
   }
 
-  /* Same fonts as the Mr.Black app: Poppins for everything, Playfair Display for font-serif,
-     Great Vibes for the script wordmark (font-script). Loaded in index.html. */
+  /* Same fonts as the Mr.Black app as it renders: its admin shell uses Tailwind's font-sans, i.e. the system UI font
+     (Segoe UI on Windows, San Francisco on Apple, Roboto on Android); Playfair Display for font-serif,
+     Great Vibes for the script wordmark (font-script). */
   *, *::before, *::after {
     box-sizing: border-box;
   }
   html, body, button, input, select, textarea {
-    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   }
 
   html {
@@ -73,6 +74,9 @@
   button, a, input, textarea, select, option, optgroup, label {
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Tailwind 4 placeholder colour (Mr.Black): the text colour at half strength */
+  input::placeholder, textarea::placeholder { color: color-mix(in oklab, currentColor 50%, transparent); opacity: 1; }
 
   img {
     max-width: 100%;

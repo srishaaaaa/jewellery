@@ -24,11 +24,11 @@ export function PeriodBar({ preset, from, to, onPreset, onFrom, onTo, onExport, 
 }) {
   return (
     <div className={`flex flex-wrap items-center gap-2.5 w-full ${fill ? '' : 'lg:w-auto'} ${alignEnd ? 'justify-end' : ''}`}>
-      <div className="flex flex-1 flex-wrap items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs max-w-full">
+      <div className="flex flex-wrap items-center gap-0.5 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xs max-w-full">
         <span className="px-2 text-[9px] font-black uppercase tracking-wider text-black">Period:</span>
         {PERIODS.map(([value, label]) => (
           <button key={value} type="button" onClick={() => onPreset(value)}
-            className={`flex-1 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${preset === value ? 'bg-[#A88426] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
+            className={`px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${preset === value ? 'bg-[#A88426] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
             {label}
           </button>
         ))}

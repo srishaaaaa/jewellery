@@ -302,12 +302,12 @@ export const InventoryTable: React.FC = () => {
               ['Low Stock Items', String(lowStockCount), <AlertTriangle key="a" className="w-5 h-5 text-[#D97706]" />, 'bg-[#FEF3C7]'],
               ['Stock Valuation', formatCurrency(totalValuation), <Coins key="c" className="w-5 h-5 text-[var(--accent)]" />, 'bg-[var(--accent-a10)]'],
             ] as const).map(([label, value, icon, bg]) => (
-              <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-xs flex justify-between items-center">
+              <div key={label} className="bg-white border border-black/10 rounded-2xl px-4 py-4 shadow-sm flex justify-between items-center">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold text-[var(--accent-dark)] uppercase tracking-wider">{label}</p>
-                  <p className="text-xl font-black text-black break-words">{value}</p>
+                  <p className="text-[10px] font-black text-[#A88426] uppercase tracking-wider">{label}</p>
+                  <p className="text-xl font-black text-black mt-1.5 break-words">{value}</p>
                 </div>
-                <div className={`w-10 h-10 rounded-lg ${bg} flex items-center justify-center shrink-0`}>{icon}</div>
+                <div className={`w-10 h-10 rounded-lg border border-black/5 ${bg} flex items-center justify-center shrink-0`}>{icon}</div>
               </div>
             ))}
           </div>

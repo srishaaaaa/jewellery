@@ -160,7 +160,7 @@ export default function UpiPaymentsView() {
                   <td className="px-4 py-3 whitespace-nowrap">{new Date(c.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}{c.paid_at && <span className="block text-[10px] text-[#000000]/60">paid {new Date(c.paid_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}</td>
                   <td className="px-4 py-3"><p className="font-black">{c.orders?.customer_name || '—'}</p><p className="text-[10px]">{formatPhoneDisplay(c.orders?.phone || '')}</p></td>
                   <td className="px-4 py-3 font-bold">{formatInvoiceNo(c.orders?.invoice_no || '')}</td>
-                  <td className="px-4 py-3 font-black font-mono">{formatCurrency(c.amount)}</td>
+                  <td className="px-4 py-3 font-black">{formatCurrency(c.amount)}</td>
                   <td className="px-4 py-3 font-mono">{c.utr || '—'}</td>
                   <td className="px-4 py-3">{c.screenshot_path ? <button type="button" onClick={() => void screenshot(c.screenshot_path)} className="inline-flex items-center gap-1 font-bold text-blue-700 underline cursor-pointer"><ImageIcon className="w-3.5 h-3.5" /> View</button> : '—'}</td>
                   <td className="px-4 py-3">{tab === 'pending'
@@ -190,7 +190,7 @@ export default function UpiPaymentsView() {
                   <tr key={l.id}>
                     <td className="px-4 py-3 whitespace-nowrap">{new Date(l.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}<span className="block text-[10px]">{l.created_by}</span></td>
                     <td className="px-4 py-3 font-bold">{l.orders?.customer_name || '—'}</td><td className="px-4 py-3">{formatInvoiceNo(l.orders?.invoice_no || '')}</td>
-                    <td className="px-4 py-3 font-black font-mono">{formatCurrency(l.amount)}</td><td className="px-4 py-3 whitespace-nowrap">{new Date(l.expires_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                    <td className="px-4 py-3 font-black">{formatCurrency(l.amount)}</td><td className="px-4 py-3 whitespace-nowrap">{new Date(l.expires_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
                     <td className="px-4 py-3 font-bold">{st}</td>
                     <td className="px-4 py-3"><div className="flex gap-1.5">
                       <button type="button" disabled={st !== 'Active'} title="Send on WhatsApp" onClick={() => shareLink(l)} className={`${actionBtn} bg-[#10B981]/10 text-[#10B981] disabled:opacity-30`}><WhatsAppIcon className="w-4 h-4" /></button>

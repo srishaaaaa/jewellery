@@ -445,8 +445,8 @@ export default function Purchases() {
                     ))}
                   </div>
                   <div className="grid grid-cols-3 gap-3 pl-6 text-right md:pl-0">
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Total</p><p className="truncate text-sm font-black tabular-nums text-[#000000] font-mono">{formatCurrency(p.totalAmount)}</p></div>
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Paid</p><p className="truncate text-sm font-black tabular-nums text-emerald-700 font-mono">{formatCurrency(p.amountPaid)}</p></div>
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Total</p><p className="truncate text-sm font-black tabular-nums text-[#000000]">{formatCurrency(p.totalAmount)}</p></div>
+                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Paid</p><p className="truncate text-sm font-black tabular-nums text-emerald-700">{formatCurrency(p.amountPaid)}</p></div>
                     <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Left</p><p className={`truncate text-sm font-black tabular-nums ${p.due > 0 ? 'text-red-600' : 'text-black/30'}`}>{p.due > 0 ? formatCurrency(p.due) : '—'}</p></div>
                   </div>
                 </button>
@@ -465,9 +465,9 @@ export default function Purchases() {
                                 <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">{t ? formatWeight(i.gross_weight) : `${i.gross_weight} ct`}</td>
                                 <td className="px-3 py-2.5 text-right font-black tabular-nums whitespace-nowrap">{t ? formatWeight(i.net_weight) : '—'}</td>
                                 <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">{i.rate ? `${formatCurrency(i.rate)}/${t ? 'g' : 'ct'}` : '—'}</td>
-                                <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap font-mono">{formatCurrency(i.making_cost + i.other_cost)}</td>
+                                <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">{formatCurrency(i.making_cost + i.other_cost)}</td>
                                 <td className="px-3 py-2.5 text-right tabular-nums">{i.quantity}</td>
-                                <td className="px-3 py-2.5 text-right font-black tabular-nums whitespace-nowrap font-mono">{formatCurrency(i.amount)}</td>
+                                <td className="px-3 py-2.5 text-right font-black tabular-nums whitespace-nowrap">{formatCurrency(i.amount)}</td>
                               </tr>
                             )
                           })}
@@ -555,7 +555,7 @@ export default function Purchases() {
                         {!s.phone && !s.address && !s.gstin && <p className="text-black/35">No contact details</p>}
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10 text-xs">
-                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">Purchased</p><p className="font-black font-mono">{formatCurrency(o?.total || 0)}</p></div>
+                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">Purchased</p><p className="font-black">{formatCurrency(o?.total || 0)}</p></div>
                         <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">You owe</p><p className={`font-black ${due > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{due > 0 ? formatCurrency(due) : 'Nothing'}</p></div>
                       </div>
                       <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/5 pt-3">
@@ -682,12 +682,12 @@ export default function Purchases() {
                   </>}
                   <div className="flex items-baseline justify-between border-t border-black/10 pt-3">
                     <dt className="font-black text-[#000000]">Grand total</dt>
-                    <dd className="text-2xl font-black tabular-nums text-[#000000] font-mono">{formatCurrency(purchaseTotal)}</dd>
+                    <dd className="text-2xl font-black tabular-nums text-[#000000]">{formatCurrency(purchaseTotal)}</dd>
                   </div>
                   {sumRow('Paid now', formatCurrency(n(pForm.paid)), 'text-emerald-700')}
                   <div className={`flex items-baseline justify-between rounded-lg px-3 py-2 ${purchaseTotal - n(pForm.paid) > 0 ? 'bg-red-50' : 'bg-emerald-50'}`}>
                     <dt className="text-xs font-black uppercase tracking-wider text-black/60">Balance</dt>
-                    <dd className={`text-lg font-black tabular-nums ${purchaseTotal - n(pForm.paid) > 0 ? 'text-red-600' : 'text-emerald-700'} font-mono`}>{formatCurrency(Math.max(0, purchaseTotal - n(pForm.paid)))}</dd>
+                    <dd className={`text-lg font-black tabular-nums ${purchaseTotal - n(pForm.paid) > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatCurrency(Math.max(0, purchaseTotal - n(pForm.paid)))}</dd>
                   </div>
                 </dl>
                 <label className="mt-5 block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Notes</span>
@@ -726,16 +726,16 @@ export default function Purchases() {
                   <td className="px-4 py-2">{normalizeMetalType(i.metal_type) ? metalLabel(normalizeMetalType(i.metal_type), i.purity) : i.metal_type}</td>
                   <td className="px-4 py-2">{formatWeight(i.gross_weight)} / {formatWeight(i.stone_weight)} / <b>{formatWeight(i.net_weight)}</b></td>
                   <td className="px-4 py-2">{i.rate ? `${formatCurrency(i.rate)}/g` : '—'}</td>
-                  <td className="px-4 py-2 font-mono">{formatCurrency(i.making_cost + i.other_cost)}</td>
+                  <td className="px-4 py-2">{formatCurrency(i.making_cost + i.other_cost)}</td>
                   <td className="px-4 py-2">{i.quantity}</td>
-                  <td className="px-4 py-2 font-black font-mono">{formatCurrency(i.amount)}</td>
+                  <td className="px-4 py-2 font-black">{formatCurrency(i.amount)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3">
-          {[['Total', detail.totalAmount], ['Paid', detail.amountPaid], ['Owed', detail.due]].map(([k, v]) => <div key={k} className="rounded-xl bg-black/[0.03] p-3"><p className="text-[10px] font-bold uppercase text-[#000000]">{k}</p><p className={`mt-1 text-sm font-black ${k === 'Owed' && Number(v) > 0 ? 'text-red-600' : ''} font-mono`}>{formatCurrency(Number(v))}</p></div>)}
+          {[['Total', detail.totalAmount], ['Paid', detail.amountPaid], ['Owed', detail.due]].map(([k, v]) => <div key={k} className="rounded-xl bg-black/[0.03] p-3"><p className="text-[10px] font-bold uppercase text-[#000000]">{k}</p><p className={`mt-1 text-sm font-black ${k === 'Owed' && Number(v) > 0 ? 'text-red-600' : ''}`}>{formatCurrency(Number(v))}</p></div>)}
         </div>
         {detail.notes && <p className="mt-3 rounded-xl border p-3 text-sm">{detail.notes}</p>}
         {detail.due > 0 && (
@@ -770,7 +770,7 @@ export default function Purchases() {
             {detailPayments.length === 0 ? <p className="text-sm text-[#000000]">No payments yet.</p> : detailPayments.map((pm) => (
               <div key={pm.id} className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 text-sm">
                 <span><span className="block font-bold">{formatPaymentMode(pm.paymentMethod)}{pm.reference ? <span className="font-semibold text-black/55"> · Ref {pm.reference}</span> : null}</span><span className="block text-[11px] text-black/55">{fmtDate(pm.paidAt)} · {pm.createdBy}</span></span>
-                <span className="flex items-center gap-2 font-black font-mono">{formatCurrency(pm.amount)}
+                <span className="flex items-center gap-2 font-black">{formatCurrency(pm.amount)}
                   {isAdmin && <button type="button" title="Delete this payment" onClick={() => void deletePayment(pm.id, pm.amount)} className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626]`}><Trash2 className="w-4 h-4" /></button>}</span>
               </div>
             ))}

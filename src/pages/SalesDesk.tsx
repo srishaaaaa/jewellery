@@ -804,7 +804,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
                           <p className="truncate font-bold text-black" title={items.map((it) => it.name).join(', ')}>{items[0]?.name || '—'}{items.length > 1 ? ` +${items.length - 1}` : ''}</p>
                           {grams > 0 && <p className="text-[10px] font-bold text-[#8A6A1E]">{formatWeight(grams)} net</p>}
                         </td>
-                        <td className={`${cell} whitespace-nowrap text-right text-sm font-black text-black font-mono`}>{formatCurrency(x.total)}</td>
+                        <td className={`${cell} whitespace-nowrap text-right text-sm font-black text-black`}>{formatCurrency(x.total)}</td>
                         <td className={cell}><span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${STATUS[st]?.[1] || STATUS.cancelled[1]}`}>{STATUS[st]?.[0] || st}</span></td>
                         <td className={`${cell} pr-4`}><div className="flex items-center justify-center gap-1">
                           {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
@@ -1109,7 +1109,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl">✓</div>
         <p className="mt-4 text-[11px] font-black uppercase tracking-[.16em] text-emerald-600">Advance received</p>
         <h3 className="mt-1 text-2xl font-black text-[#000000]">{advanceCreated.receiptNumber}</h3>
-        <p className="mt-2 text-sm text-[#000000] font-mono">{formatCurrency(advanceCreated.amount)} from {advanceCreated.customerName || advanceCreated.phone}</p>
+        <p className="mt-2 text-sm text-[#000000]">{formatCurrency(advanceCreated.amount)} from {advanceCreated.customerName || advanceCreated.phone}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button onClick={() => viewDoc(advanceDoc(advanceCreated))} className="rounded-xl border border-emerald-200 py-3 text-sm font-black text-emerald-700"><Printer size={16} className="mr-1 inline" />Print Receipt</button>
           <button onClick={() => whatsappAdvance(advanceCreated)} className="rounded-xl bg-[#25D366] py-3 text-sm font-black text-white"><MessageCircle size={16} className="mr-1 inline -mt-0.5" />WhatsApp</button>

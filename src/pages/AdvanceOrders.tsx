@@ -312,13 +312,13 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
         ['Ready for Collection', String(analytics.ready), `${analytics.pending} still pending`, 'text-blue-600', 'bg-blue-50', <Clock key="c" className="w-5 h-5" />],
         ['Completed & Settled', String(analytics.completed), `${money(analytics.totalValue)} across ${analytics.liveCount} orders`, 'text-[#A88426]', 'bg-[#FBF3DE]', <Check key="k" className="w-5 h-5" />],
       ] as const).map(([label, value, note, tone, bg, icon]) => (
-        <div key={label} className="bg-white p-4 rounded-xl border border-black/10 shadow-xs flex justify-between items-center gap-3 min-w-0">
+        <div key={label} className="bg-white border border-black/10 rounded-2xl px-4 py-4 shadow-sm flex justify-between items-center gap-3 min-w-0">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold text-black/55 uppercase tracking-wider">{label}</p>
-            <p className={`text-2xl font-black mt-1 break-words ${tone}`}>{value}</p>
-            <p className="text-[10px] text-black/45 mt-0.5">{note}</p>
+            <p className="text-[10px] font-black text-[#A88426] uppercase tracking-wider">{label}</p>
+            <p className="text-xl font-black text-black mt-1.5 break-words">{value}</p>
+            <p className="text-[10px] font-semibold text-black/60 mt-0.5">{note}</p>
           </div>
-          <div className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${bg} ${tone}`}>{icon}</div>
+          <div className={`w-10 h-10 shrink-0 rounded-lg border border-black/5 flex items-center justify-center ${bg} ${tone}`}>{icon}</div>
         </div>
       ))}
     </div>
@@ -348,8 +348,8 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
     </FilterCard>
 
     {/* Rows */}
-    <div className="bg-white border border-black/10 rounded-xl overflow-hidden">
-      <div className={`hidden md:grid ${columns} gap-3 px-4 py-3 border-b border-black/10 text-[10px] font-black uppercase tracking-wider text-[var(--accent-dark)] bg-[#F9FAFB]`}>
+    <div className="bg-white border border-black/10 rounded-2xl shadow-sm overflow-hidden">
+      <div className={`hidden md:grid ${columns} gap-3 px-4 py-4 border-b border-black/10 text-[11px] font-black uppercase tracking-wider text-black bg-white`}>
         <span>Deposit ID</span>
         <span>Customer</span>
         <span>Product</span>
@@ -366,10 +366,10 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
         const group = statusGroup(order.status)
         const items = productRows(order)
         return (
-          <div key={order.id} className={`grid grid-cols-1 ${columns} gap-3 px-4 py-3 border-b border-black/5 items-center text-xs hover:bg-[#FAFAFA]`}>
+          <div key={order.id} className={`grid grid-cols-1 ${columns} gap-3 p-4 border-b border-black/5 items-center text-xs hover:bg-[#FAFAF7] transition-colors`}>
             <div>
-              <p className="font-mono font-black text-[11px] text-black">{order.deposit_id}</p>
-              <p className="text-[9px] font-bold text-[var(--accent-dark)]">{showDate(order.created_at)}</p>
+              <p className="whitespace-nowrap font-bold text-xs text-black">{order.deposit_id}</p>
+              <p className="text-[10px] font-semibold text-black/60">{showDate(order.created_at)}</p>
             </div>
             <div>
               <p className="font-black text-black">{order.customer_name}</p>
@@ -428,7 +428,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
 
     {createOpen && <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-4"><form onSubmit={create} className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-6 shadow-2xl"><div className="mb-5 flex items-center justify-between"><div><h3 className="text-xl font-black">Create Advance Order</h3><p className="text-xs text-amber-700">Creates an advance receipt only - no revenue or final invoice.</p></div><button type="button" onClick={() => setCreateOpen(false)}><X/></button></div><div className="grid gap-4 md:grid-cols-2"><Field label="Customer Name *"><input required className={inputClass} value={form.customerName} onChange={e=>setForm({...form,customerName:e.target.value})}/></Field><Field label="Phone Number *"><input required className={inputClass} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></Field><Field label="Address"><textarea className={inputClass} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></Field><Field label="Product Name *"><input required list="advance-products" className={inputClass} value={form.productName} onChange={e=>{const product=products.find(p=>p.name===e.target.value);setForm({...form,productName:e.target.value,category:product?.category||form.category})}}/><datalist id="advance-products">{products.filter(p=>p.category!=='Unregistered').map(p=><option key={p.id} value={p.name}/>)}</datalist>{form.productName.trim() && (linkedStockItem
         ? <p className="mt-1 text-[11px] font-bold text-emerald-700">Linked to stock ({linkedStockItem.stock} in stock) — 1 will be taken off when the order is completed.</p>
-        : <p className="mt-1 text-[11px] font-semibold text-amber-700">Not a stock item — stock won't change. Pick an item from the list to link it, or use POS → Deposit Order for items with sizes or more than one item.</p>)}</Field><Field label="Category"><input className={inputClass} value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/></Field><Field label="Description"><textarea className={inputClass} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></Field><Field label="Total Order Amount *"><input required min="0.01" step="0.01" type="number" className={inputClass} value={form.totalAmount} onChange={e=>setForm({...form,totalAmount:e.target.value})}/></Field><Field label="Deposit Amount Received *"><input required min="0" step="0.01" type="number" className={inputClass} value={form.depositAmount} onChange={e=>setForm({...form,depositAmount:e.target.value})}/></Field><Field label="Remaining Balance (automatic)"><div className="rounded-xl bg-emerald-50 px-4 py-3 font-black text-emerald-800 font-mono">{formatCurrency(Math.max(0, Number(form.totalAmount||0)-Number(form.depositAmount||0)))}</div></Field><Field label="Deposit Payment Method"><select className={inputClass} value={form.paymentMethod} onChange={e=>setForm({...form,paymentMethod:e.target.value as AdvancePaymentMethod})}><option value="cash">Cash</option><option value="upi">QR</option><option value="card">Card</option></select></Field><Field label="Expected Delivery Date *"><input required type="date" className={inputClass} value={form.expectedDeliveryDate} onChange={e=>setForm({...form,expectedDeliveryDate:e.target.value})}/></Field><Field label="Order Status"><select disabled className={inputClass} value="pending_deposit"><option value="pending_deposit">Pending Deposit</option></select></Field>      <div className="md:col-span-2"><Field label="Reference Number"><input className={inputClass} value={form.reference_number} onChange={e=>setForm({...form,reference_number:e.target.value})} placeholder="e.g. PO-001, booking ref (optional)"/></Field></div><div className="md:col-span-2"><Field label="Remarks"><textarea className={inputClass} value={form.remarks} onChange={e=>setForm({...form,remarks:e.target.value})} placeholder="e.g. special instructions, colour, size notes"/></Field></div></div><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={()=>setCreateOpen(false)} className="rounded-xl border px-5 py-2.5 font-bold">Cancel</button><button disabled={saving} className="rounded-xl bg-[var(--accent-dark)] px-5 py-2.5 font-black text-white disabled:opacity-50">{saving?'Creating...':'Create & Save Advance Receipt'}</button></div></form></div></ModalPortal>}
+        : <p className="mt-1 text-[11px] font-semibold text-amber-700">Not a stock item — stock won't change. Pick an item from the list to link it, or use POS → Deposit Order for items with sizes or more than one item.</p>)}</Field><Field label="Category"><input className={inputClass} value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/></Field><Field label="Description"><textarea className={inputClass} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></Field><Field label="Total Order Amount *"><input required min="0.01" step="0.01" type="number" className={inputClass} value={form.totalAmount} onChange={e=>setForm({...form,totalAmount:e.target.value})}/></Field><Field label="Deposit Amount Received *"><input required min="0" step="0.01" type="number" className={inputClass} value={form.depositAmount} onChange={e=>setForm({...form,depositAmount:e.target.value})}/></Field><Field label="Remaining Balance (automatic)"><div className="rounded-xl bg-emerald-50 px-4 py-3 font-black text-emerald-800">{formatCurrency(Math.max(0, Number(form.totalAmount||0)-Number(form.depositAmount||0)))}</div></Field><Field label="Deposit Payment Method"><select className={inputClass} value={form.paymentMethod} onChange={e=>setForm({...form,paymentMethod:e.target.value as AdvancePaymentMethod})}><option value="cash">Cash</option><option value="upi">QR</option><option value="card">Card</option></select></Field><Field label="Expected Delivery Date *"><input required type="date" className={inputClass} value={form.expectedDeliveryDate} onChange={e=>setForm({...form,expectedDeliveryDate:e.target.value})}/></Field><Field label="Order Status"><select disabled className={inputClass} value="pending_deposit"><option value="pending_deposit">Pending Deposit</option></select></Field>      <div className="md:col-span-2"><Field label="Reference Number"><input className={inputClass} value={form.reference_number} onChange={e=>setForm({...form,reference_number:e.target.value})} placeholder="e.g. PO-001, booking ref (optional)"/></Field></div><div className="md:col-span-2"><Field label="Remarks"><textarea className={inputClass} value={form.remarks} onChange={e=>setForm({...form,remarks:e.target.value})} placeholder="e.g. special instructions, colour, size notes"/></Field></div></div><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={()=>setCreateOpen(false)} className="rounded-xl border px-5 py-2.5 font-bold">Cancel</button><button disabled={saving} className="rounded-xl bg-[var(--accent-dark)] px-5 py-2.5 font-black text-white disabled:opacity-50">{saving?'Creating...':'Create & Save Advance Receipt'}</button></div></form></div></ModalPortal>}
 
     {paymentOrder && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={e => { if (e.target === e.currentTarget) setPaymentOrder(null) }}>
       <form onSubmit={receivePayment} className="flex w-full max-w-md max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
@@ -439,7 +439,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-4">
           <div className="rounded-xl bg-[#DCFCE7] border border-[#16A34A]/30 py-4 text-center">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#166534]">Remaining Amount</p>
-            <p className="mt-1 text-3xl font-black text-[#166534] font-mono">{formatCurrency(paymentOrder.remaining_balance)}</p>
+            <p className="mt-1 text-3xl font-black text-[#166534]">{formatCurrency(paymentOrder.remaining_balance)}</p>
             <p className="mt-1 text-[11px] font-semibold text-[#166534]/80">{paymentOrder.customer_name} • Total {formatCurrency(paymentOrder.total_amount)} • Paid {formatCurrency(paymentOrder.deposit_amount)}</p>
             {isGstAdvance(paymentOrder) && <p className="mt-1 text-[11px] font-bold text-amber-800">GST invoice: cash on this order is limited to ₹1,99,000 in all{advanceDepositCash(paymentOrder) > 0 ? ` (₹${advanceDepositCash(paymentOrder).toLocaleString('en-IN')} already paid in cash)` : ''}.</p>}
           </div>

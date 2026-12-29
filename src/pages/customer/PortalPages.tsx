@@ -114,7 +114,7 @@ export function PortalHome() {
             {pending > 0 ? (
               <>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-black/60">Balance on bills &amp; orders</p>
-                <p className="text-3xl font-black text-[var(--accent)] font-mono">{inr(pending)}</p>
+                <p className="text-3xl font-black text-[var(--accent)]">{inr(pending)}</p>
                 {overdue.length > 0 && <p className="text-[11px] font-bold text-red-600">{overdue.length} overdue</p>}
               </>
             ) : (
@@ -163,7 +163,7 @@ export function PortalHome() {
                         <span className="block truncate text-[11px] font-semibold text-black/55">{d.sub}{d.date ? ` · ${late ? 'Was due' : d.icon === Gem ? 'Ready by' : 'Due'} ${shortDate(d.date)}` : ''}</span>
                       </span>
                       <span className="text-right">
-                        <span className="block text-sm font-black font-mono">{inr(d.amount)}</span>
+                        <span className="block text-sm font-black">{inr(d.amount)}</span>
                         {d.waiting ? <Chip s="awaiting_verification" label="Checking" /> : late ? <Chip s="pending" label="Overdue" /> : null}
                       </span>
                     </Link>
@@ -185,7 +185,7 @@ export function PortalHome() {
                       <span className="block text-sm font-black">{formatInvoiceNo(b.invoice_no)}</span>
                       <span className="block truncate text-[11px] font-semibold text-black/55">{shortDate(b.created_at)} · {b.items?.length || 0} item{b.items?.length === 1 ? '' : 's'}</span>
                     </span>
-                    <span className="text-right"><span className="block text-sm font-black font-mono">{inr(b.total)}</span><Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} /></span>
+                    <span className="text-right"><span className="block text-sm font-black">{inr(b.total)}</span><Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} /></span>
                   </Link>
                 ))}
               </div>
@@ -228,7 +228,7 @@ export function PortalHome() {
                       <span className="block truncate text-[13px] font-bold">{p.kind === 'scheme' ? `Scheme ${p.invoice_no}` : formatInvoiceNo(p.invoice_no)}</span>
                       <span className="block text-[10px] font-semibold text-black/50">{shortDate(p.date)} · {(p.method || '').toUpperCase()}</span>
                     </span>
-                    <span className="text-right"><span className="block text-[13px] font-black font-mono">{inr(p.amount)}</span>{p.status !== 'verified' && <Chip s={p.status} label={PAYMENT_STATUS_LABELS[p.status]} />}</span>
+                    <span className="text-right"><span className="block text-[13px] font-black">{inr(p.amount)}</span>{p.status !== 'verified' && <Chip s={p.status} label={PAYMENT_STATUS_LABELS[p.status]} />}</span>
                   </div>
                 ))}
               </div>
@@ -263,7 +263,7 @@ export function PortalSchemes() {
             return (
               <Link key={s.id} to={`/customer/schemes/${s.id}`} className={`${card} block hover:border-black/30`}>
                 <div className="flex items-start justify-between gap-2"><div><p className="text-[11px] font-black text-black/50">{s.scheme_number}</p><h2 className="text-lg font-black">{s.scheme_name}</h2></div><Chip s={s.status} /></div>
-                <p className="mt-1 text-xs font-semibold font-mono">{inr(s.monthly_amount)} · {FREQ[s.frequency] || s.frequency}</p>
+                <p className="mt-1 text-xs font-semibold">{inr(s.monthly_amount)} · {FREQ[s.frequency] || s.frequency}</p>
                 <div className="mt-3 h-2.5 rounded-full bg-black/5"><div className="h-2.5 rounded-full bg-[#A88426]" style={{ width: `${pct}%` }} /></div>
                 <div className="mt-2 flex justify-between text-[11px] font-bold"><span>{s.installments_paid}/{s.total_installments} paid · {remaining(s)} left</span><span>{inr(s.total_paid)} saved</span></div>
                 <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-[#FAFAF7] p-2.5 text-[11px]">
@@ -331,7 +331,7 @@ export function PortalSchemeDetail() {
               {insts.map((i) => (
                 <tr key={i.id}>
                   <td className="py-2 pr-3 font-black">{i.installmentNumber}</td><td className="py-2 pr-3">{shortDate(i.dueDate)}</td>
-                  <td className="py-2 pr-3 font-bold font-mono">{inr(i.status === 'paid' ? i.amountPaid : i.amountDue)}</td><td className="py-2 pr-3">{i.paymentDate ? shortDate(i.paymentDate) : '—'}</td>
+                  <td className="py-2 pr-3 font-bold">{inr(i.status === 'paid' ? i.amountPaid : i.amountDue)}</td><td className="py-2 pr-3">{i.paymentDate ? shortDate(i.paymentDate) : '—'}</td>
                   <td className="py-2 pr-3">{(i.paymentMethod || '—').toUpperCase()}</td><td className="py-2 pr-3">{i.receiptNumber || '—'}</td>
                   <td className="py-2 pr-3"><Chip s={i.status === 'paid' ? 'verified' : i.dueDate < new Date().toISOString().slice(0, 10) && i.status === 'pending' ? 'pending' : 'active'} label={i.status === 'paid' ? 'Paid' : i.status === 'closed' ? 'Closed' : i.dueDate < new Date().toISOString().slice(0, 10) ? 'Overdue' : 'Upcoming'} /></td>
                   <td className="py-2">{i.status === 'paid' && <button type="button" onClick={() => setReceipt(i.id)} className="rounded-lg border border-black/15 px-2 py-1 text-[10px] font-black uppercase cursor-pointer">Receipt</button>}</td>
@@ -450,10 +450,10 @@ export function PortalBills() {
                         <p className="truncate font-bold" title={items.map((it) => it.name).join(', ')}>{items[0]?.name || '—'}</p>
                         {items.length > 1 && <p className="text-[11px] font-semibold text-black/50">+ {plural(items.length - 1, 'more item')}</p>}
                       </td>
-                      <td className="px-4 py-3 font-black font-mono">{inr(b.total)}</td>
-                      <td className="px-4 py-3 font-semibold text-emerald-700 font-mono">{inr(b.paid)}</td>
-                      <td className="px-4 py-3 font-mono">{inr(Number(b.advance_amount_used) + Number(b.scheme_amount_used))}</td>
-                      <td className={`px-4 py-3 font-black ${b.balance > 0 ? 'text-red-600' : 'text-black/40'} font-mono`}>{inr(b.balance)}</td>
+                      <td className="px-4 py-3 font-black">{inr(b.total)}</td>
+                      <td className="px-4 py-3 font-semibold text-emerald-700">{inr(b.paid)}</td>
+                      <td className="px-4 py-3">{inr(Number(b.advance_amount_used) + Number(b.scheme_amount_used))}</td>
+                      <td className={`px-4 py-3 font-black ${b.balance > 0 ? 'text-red-600' : 'text-black/40'}`}>{inr(b.balance)}</td>
                       <td className="px-4 py-3"><Chip s={b.pay_status} label={PAY_STATUS_LABELS[b.pay_status]} /></td>
                       <td className="px-4 py-3 text-right"><Link to={`/customer/bills/${b.id}`} className={`inline-flex whitespace-nowrap rounded-lg px-3 py-1.5 text-[10px] font-black uppercase ${b.balance > 0 && b.pay_status !== 'cancelled' ? 'bg-[var(--accent)] text-white' : 'border border-[#A88426] text-[#8A6A1E] hover:bg-[#A88426] hover:text-white'}`}>{b.balance > 0 && b.pay_status !== 'cancelled' ? 'View / Pay' : 'View'}</Link></td>
                     </tr>
@@ -529,14 +529,14 @@ export function PortalBillDetail() {
                     <p className="text-xs font-black">{shortDate(p.at)} <span className="ml-1 rounded-md bg-[#F3F4F6] px-1.5 py-0.5 text-[9px] font-black uppercase text-black/60">{p.method}</span></p>
                     {p.utr && <p className="truncate text-[11px] font-semibold text-black/50">UTR {p.utr}</p>}
                   </div>
-                  <p className="shrink-0 text-sm font-black text-emerald-700 font-mono">{inr(p.amount)}</p>
+                  <p className="shrink-0 text-sm font-black text-emerald-700">{inr(p.amount)}</p>
                 </li>
               ))}
             </ul>
           )}
           <div className="flex items-center justify-between border-t border-black/10 bg-[#F9FAFB] px-4 py-3 text-xs">
             <span className="font-black uppercase tracking-wider text-black/55">Balance</span>
-            <span className={`text-base font-black ${s.balance > 0 ? 'text-red-600' : 'text-emerald-700'} font-mono`}>{inr(s.balance)}</span>
+            <span className={`text-base font-black ${s.balance > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{inr(s.balance)}</span>
           </div>
         </aside>
       </div>
@@ -610,7 +610,7 @@ export function PortalPayUpi() {
             <div key={x.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0"><p className="text-sm font-black">{x.title}</p><p className="text-[11px] font-semibold text-black/60">{x.sub}</p></div>
               <div className="flex items-center gap-3">
-                <span className="text-base font-black font-mono">{inr(x.amount)}</span>
+                <span className="text-base font-black">{inr(x.amount)}</span>
                 {x.waiting ? <Chip s="awaiting_verification" label="Awaiting Verification" />
                   : <button type="button" disabled={busy === x.key} onClick={x.go} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white disabled:opacity-50 cursor-pointer"><QrCode className="h-4 w-4" /> {busy === x.key ? 'Opening…' : 'Scan & Pay'}</button>}
               </div>
@@ -694,7 +694,7 @@ export function PortalPayments() {
                 <tr key={i}>
                   <td className="p-3">{shortDate(p.date)}</td>
                   <td className="p-3 font-bold">{p.kind === 'scheme' ? <Link className="underline" to={`/customer/schemes/${p.scheme_id}`}>Scheme {p.invoice_no}</Link> : formatInvoiceNo(p.invoice_no)}</td>
-                  <td className="p-3 font-black font-mono">{inr(p.amount)}</td><td className="p-3">{(p.method || '—').toUpperCase()}</td><td className="p-3">{p.reference || '—'}</td>
+                  <td className="p-3 font-black">{inr(p.amount)}</td><td className="p-3">{(p.method || '—').toUpperCase()}</td><td className="p-3">{p.reference || '—'}</td>
                   <td className="p-3"><Chip s={p.status} label={PAYMENT_STATUS_LABELS[p.status] || p.status} />{p.reason && <span className="block text-[10px] text-red-700">{p.reason}</span>}</td>
                   <td className="p-3">{p.verified_at ? shortDate(p.verified_at) : '—'}</td>
                 </tr>
@@ -1000,7 +1000,7 @@ export function PortalProfile() {
                     <Link key={x.key} to={x.to} className="flex items-center gap-3 border-b border-black/5 py-2.5 hover:bg-black/[0.02]">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.04]"><x.icon className="h-4 w-4" /></span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-bold">{x.title}</span><span className="block truncate text-[10px] font-semibold text-black/50">{shortDate(x.date)} · {x.sub}</span></span>
-                      <b className={`text-[13px] ${x.tone} font-mono`}>{inr(x.amount)}</b>
+                      <b className={`text-[13px] ${x.tone}`}>{inr(x.amount)}</b>
                     </Link>
                   ))}
                 </div>

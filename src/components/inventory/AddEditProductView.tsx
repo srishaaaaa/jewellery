@@ -1940,12 +1940,12 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                                   Stone {idx + 1} · {d.type && !isDiamondKind(d.kind) ? d.type : STONE_KIND_LABELS[d.kind]}
                                   {d.count ? ` × ${d.count}` : ''}{d.carat ? ` · ${d.carat} ct` : ''}
                                 </span>
-                                <span className="font-black text-gray-900 font-mono">₹{stoneLineValue(d).toLocaleString('en-IN')}</span>
+                                <span className="font-black text-gray-900">₹{stoneLineValue(d).toLocaleString('en-IN')}</span>
                               </div>
                             ))}
                             <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px] bg-gray-50">
                               <span className="font-black text-gray-800">Total stone value</span>
-                              <span className="font-black text-gray-900 font-mono">₹{stoneTotal.value.toLocaleString('en-IN')}</span>
+                              <span className="font-black text-gray-900">₹{stoneTotal.value.toLocaleString('en-IN')}</span>
                             </div>
                           </div>
                         </div>
@@ -1954,7 +1954,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         <div className="rounded-xl border border-black/10 bg-white p-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-[11px] text-gray-800">
                           <div><p className="font-bold text-gray-600">Diamonds</p><p className="font-black">{stoneTotal.diamondCarat} ct · ₹{stoneTotal.diamondValue.toLocaleString('en-IN')}</p>
                             {stoneTotal.centreCarat > 0 && <p className="font-medium text-gray-600">Centre {stoneTotal.centreCarat} ct · Side {stoneTotal.sideCarat} ct</p>}</div>
-                          <div><p className="font-bold text-gray-600">Other stones</p><p className="font-black font-mono">₹{stoneTotal.gemstoneValue.toLocaleString('en-IN')}</p></div>
+                          <div><p className="font-bold text-gray-600">Other stones</p><p className="font-black">₹{stoneTotal.gemstoneValue.toLocaleString('en-IN')}</p></div>
                           <div>
                             <p className="font-bold text-gray-600">All stones weigh</p>
                             <p className="font-black">{stoneTotal.carat} ct = {caratToGrams(stoneTotal.carat).toFixed(3)} g</p>
@@ -1965,7 +1965,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                             )}
                           </div>
                           {isAdminUser && stoneTotal.cost > 0 && (
-                            <div><p className="font-bold text-gray-600">Stones cost (admin only)</p><p className="font-black font-mono">₹{stoneTotal.cost.toLocaleString('en-IN')}</p></div>
+                            <div><p className="font-bold text-gray-600">Stones cost (admin only)</p><p className="font-black">₹{stoneTotal.cost.toLocaleString('en-IN')}</p></div>
                           )}
                         </div>
                       )}
@@ -1982,7 +1982,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     <div className="rounded-xl border border-black/10 bg-white p-3 text-[11px] font-bold text-gray-700 space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold uppercase tracking-wider text-gray-600">Today's Calculated Price</span>
-                        <span className="text-base font-black text-gray-900 font-mono">{formatCurrency(jewelleryPreview.snapshot.unit_price)}</span>
+                        <span className="text-base font-black text-gray-900">{formatCurrency(jewelleryPreview.snapshot.unit_price)}</span>
                       </div>
                       <div className="flex justify-between gap-2">
                         <span>Metal value ({jewelleryPreview.snapshot.net_weight.toFixed(3)} g × {formatCurrency(jewelleryPreview.snapshot.rate_per_gram)}/g{jewelleryPreview.snapshot.rate_source === 'derived' ? ', from 24K rate' : ''})</span>

@@ -268,7 +268,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
             <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Total Outstanding</span>
             <div className="w-8 h-8 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center"><IndianRupee className="w-4 h-4" /></div>
           </div>
-          <div className="text-2xl font-black text-black font-mono">{formatCurrency(totalOutstanding)}</div>
+          <div className="text-2xl font-black text-black">{formatCurrency(totalOutstanding)}</div>
           <div className="text-[9px] text-black/50 font-semibold mt-1 uppercase tracking-wider">{items.length} invoice{items.length === 1 ? '' : 's'} to collect</div>
         </div>
         <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
@@ -276,7 +276,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
             <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Overdue</span>
             <div className="w-8 h-8 rounded-full bg-[#DC2626]/10 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-[#DC2626]" /></div>
           </div>
-          <div className="text-2xl font-black text-[#DC2626] font-mono">{formatCurrency(totalOverdue)}</div>
+          <div className="text-2xl font-black text-[#DC2626]">{formatCurrency(totalOverdue)}</div>
           <div className="text-[9px] text-[#000000] font-semibold mt-1">{overdueItems.length} bill{overdueItems.length === 1 ? '' : 's'} past the due date</div>
         </div>
         <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
@@ -311,7 +311,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                       <p className="text-[11px] text-gray-400 font-medium mt-0.5">{formatInvoiceNo(order.invoice_no)} · {order.phone}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="font-black text-gray-900 text-xs font-mono">{formatCurrency(order.total)}</p>
+                      <p className="font-black text-gray-900 text-xs">{formatCurrency(order.total)}</p>
                       {paidById[order.id] > 0 && <p className="text-[10px] font-bold text-emerald-700">Paid {formatCurrency(paidById[order.id])}</p>}
                       {paidById[order.id] > 0 && <p className="text-[10px] font-black text-red-600">Due {formatCurrency(balanceOf(order))}</p>}
                     </div>
@@ -401,7 +401,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                           )}
                         </div>
                       </td>
-                      <td className="p-3.5 text-right font-black text-gray-900 font-mono">
+                      <td className="p-3.5 text-right font-black text-gray-900">
                         {formatCurrency(order.total)}
                         {paidById[order.id] > 0 && <span className="block text-[10px] font-bold text-emerald-700">Paid {formatCurrency(paidById[order.id])}</span>}
                         {paidById[order.id] > 0 && <span className="block text-[10px] font-black text-red-600">Due {formatCurrency(balanceOf(order))}</span>}
@@ -455,7 +455,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                     <p className="font-black text-gray-900 text-xs">{order.customer_name}</p>
                     <p className="text-[11px] text-gray-400 font-medium mt-0.5">{formatInvoiceNo(order.invoice_no)} · {order.phone}</p>
                   </div>
-                  <p className="font-black text-gray-900 text-xs shrink-0 font-mono">{formatCurrency(order.total)}</p>
+                  <p className="font-black text-gray-900 text-xs shrink-0">{formatCurrency(order.total)}</p>
                 </div>
                 <div className="flex items-center flex-wrap gap-2">
                   <span className="text-[10px] font-bold text-gray-500">Sale: {formatDateDDMMYYYY(order.created_at)}</span>
@@ -498,7 +498,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                         {order.credit_paid_at ? formatDateDDMMYYYY(order.credit_paid_at) : '—'}
                       </span>
                     </td>
-                    <td className="p-3.5 text-right font-black text-gray-900 font-mono">{formatCurrency(order.total)}</td>
+                    <td className="p-3.5 text-right font-black text-gray-900">{formatCurrency(order.total)}</td>
                     <td className="p-3.5">
                       <ActionButtons order={order} onView={onView} onPrint={onPrint} onDownload={onDownload} onShare={onShare} onDelete={onDelete} />
                     </td>
@@ -524,7 +524,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                 {([['Bill Total', Number(settleFor.total), 'text-[#000000]'], ['Paid So Far', paidById[settleFor.id] || 0, 'text-emerald-700'], ['Balance', balanceOf(settleFor), 'text-red-600']] as const).map(([l, v, tone]) => (
                   <div key={l} className="rounded-xl border border-black/10 bg-[#FAFAFA] px-2 py-2.5">
                     <p className="text-[9px] font-black uppercase tracking-wider text-[#000000]/60">{l}</p>
-                    <p className={`mt-0.5 text-sm font-black ${tone} font-mono`}>{formatCurrency(v)}</p>
+                    <p className={`mt-0.5 text-sm font-black ${tone}`}>{formatCurrency(v)}</p>
                   </div>
                 ))}
               </div>
@@ -559,7 +559,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
                   {settleHistory.map((p) => (
                     <div key={p.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
                       <span className="min-w-0"><b>{formatDateDDMMYYYY(p.created_at)}</b> • {paymentModeLabel(p.payment_method)}{p.reference ? <span className="block truncate text-[10px] text-[#000000]/60">{p.reference}</span> : null}</span>
-                      <b className="shrink-0 font-mono">{formatCurrency(p.amount)}</b>
+                      <b className="shrink-0">{formatCurrency(p.amount)}</b>
                     </div>
                   ))}
                 </div>

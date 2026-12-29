@@ -863,7 +863,7 @@ export default function BillingAnalytics() {
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="font-bold text-[13px] text-[#000000] font-mono">{formatCurrency(toNumber(order.total, 0))}</p>
+                        <p className="font-bold text-[13px] text-[#000000]">{formatCurrency(toNumber(order.total, 0))}</p>
                         <span className={`inline-block mt-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${normalizeStatus(order.status) === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
                           {normalizeStatus(order.status) || 'pending'}
                         </span>
@@ -914,8 +914,8 @@ export default function BillingAnalytics() {
                         </td>
                         <td className="px-3 py-3">{order.coupon_code ? <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">{order.coupon_code}</span> : <span className="text-[#9BAB9A]">—</span>}</td>
                         <td className="px-3 py-3">{order.discount_amount > 0 ? <span className="font-bold text-green-700">-{formatCurrency(order.discount_amount)}</span> : <span className="text-[#9BAB9A]">—</span>}</td>
-                        <td className="px-3 py-3">{order.delivery_charge > 0 ? <span className="font-bold font-mono">{formatCurrency(order.delivery_charge)}</span> : <span className="text-[#9BAB9A]">—</span>}</td>
-                        <td className="whitespace-nowrap px-3 py-3 font-bold font-mono">{formatCurrency(toNumber(order.total, 0))}</td>
+                        <td className="px-3 py-3">{order.delivery_charge > 0 ? <span className="font-bold">{formatCurrency(order.delivery_charge)}</span> : <span className="text-[#9BAB9A]">—</span>}</td>
+                        <td className="whitespace-nowrap px-3 py-3 font-bold">{formatCurrency(toNumber(order.total, 0))}</td>
                         <td className="whitespace-nowrap px-3 py-3 text-[#000000]">{new Date(order.created_at).toLocaleDateString('en-IN')}</td>
                         <td className="px-3 py-3">
                           <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${normalizeStatus(order.status) === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
@@ -949,7 +949,7 @@ export default function BillingAnalytics() {
                           <p className="font-black text-[#000000]">{product.name}</p>
                           <p className="text-[11px] text-[#000000]">{product.variant || 'Variant not set'}</p>
                         </div>
-                        <p className="text-right text-[12px] font-black text-emerald-700 font-mono">{formatCurrency(product.revenue)}</p>
+                        <p className="text-right text-[12px] font-black text-emerald-700">{formatCurrency(product.revenue)}</p>
                       </div>
                       <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[#000000]">
                         <span>Qty: {Math.round(product.qty)}</span>
@@ -974,7 +974,7 @@ export default function BillingAnalytics() {
                           <p className="font-black text-[#000000]">{category.name}</p>
                           <p className="text-[11px] text-[#000000]">Qty sold: {Math.round(category.qty)}</p>
                         </div>
-                        <p className="text-[12px] font-black text-emerald-700 font-mono">{formatCurrency(category.revenue)}</p>
+                        <p className="text-[12px] font-black text-emerald-700">{formatCurrency(category.revenue)}</p>
                       </div>
                     </div>
                   ))}
@@ -995,7 +995,7 @@ export default function BillingAnalytics() {
                         <p className="text-[11px] text-[#000000]">Used {coupon.usage} time(s)</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-black text-[#000000] font-mono">{formatCurrency(coupon.discounts)}</p>
+                        <p className="font-black text-[#000000]">{formatCurrency(coupon.discounts)}</p>
                         <p className="text-[11px] text-[#000000]">Discounts given</p>
                       </div>
                     </div>

@@ -249,7 +249,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                     <div className="mt-1 h-1 w-full max-w-[160px] overflow-hidden rounded-full bg-black/5"><div className="h-full rounded-full bg-[#D4AF37]" style={{ width: `${total > 0 ? Math.max(3, (b.amount / total) * 100) : 0}%` }} /></div>
                   </td>
                   <td className={`${td} text-right`}>{Math.round(b.count)}</td>
-                  <td className={`${td} text-right font-black text-emerald-700 font-mono`}>{formatCurrency(b.amount)}</td>
+                  <td className={`${td} text-right font-black text-emerald-700`}>{formatCurrency(b.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -258,7 +258,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                 <tr className="border-t border-[#EBCDB6]">
                   <td className={`${td} font-black uppercase text-[10px] tracking-wider`}>Total</td>
                   <td className={`${td} text-right font-black`}>{Math.round(count)}</td>
-                  <td className={`${td} text-right font-black text-[#8A6A1E] font-mono`}>{formatCurrency(total)}</td>
+                  <td className={`${td} text-right font-black text-[#8A6A1E]`}>{formatCurrency(total)}</td>
                 </tr>
               </tfoot>
             )}
@@ -318,7 +318,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                     <td className={td}>{Math.round(b.count)}</td>
                     <td className={td}>{formatWeight(b.gross || 0)}</td>
                     <td className={td}>{formatWeight(b.net || 0)}</td>
-                    <td className={`${td} font-black text-emerald-700 font-mono`}>{formatCurrency(b.amount)}</td>
+                    <td className={`${td} font-black text-emerald-700`}>{formatCurrency(b.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -342,7 +342,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
             ] as const).map(([label, value]) => (
               <div key={label} className="rounded-xl border border-black/10 bg-white p-4">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
-                <p className={`mt-1 text-[17px] font-extrabold ${label === 'Discounts' ? 'text-red-600' : 'text-[#000000]'} font-mono`}>{formatCurrency(value)}</p>
+                <p className={`mt-1 text-[17px] font-extrabold ${label === 'Discounts' ? 'text-red-600' : 'text-[#000000]'}`}>{formatCurrency(value)}</p>
               </div>
             ))}
           </div>
@@ -370,7 +370,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                     <td className={td}>{g.pieces}</td>
                     <td className={td}>{formatWeight(g.gross)}</td>
                     <td className={td}>{formatWeight(g.net)}</td>
-                    <td className={`${td} font-black text-emerald-700 font-mono`}>{formatCurrency(g.value)}</td>
+                    <td className={`${td} font-black text-emerald-700`}>{formatCurrency(g.value)}</td>
                   </tr>
                 ))}
                 <tr className="bg-white">
@@ -379,7 +379,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                   <td className={`${td} font-black`}>{inventory.totals.pieces}</td>
                   <td className={`${td} font-black`}>{formatWeight(inventory.totals.gross)}</td>
                   <td className={`${td} font-black`}>{formatWeight(inventory.totals.net)}</td>
-                  <td className={`${td} font-black text-emerald-700 font-mono`}>{formatCurrency(inventory.totals.value)}</td>
+                  <td className={`${td} font-black text-emerald-700`}>{formatCurrency(inventory.totals.value)}</td>
                 </tr>
               </>}
             </tbody>
@@ -411,7 +411,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                   <td className={td}>{r.j.rate_per_gram > 0 ? `${formatCurrency(r.j.rate_per_gram)}/g` : '—'}</td>
                   <td className={td}>{formatCurrency(r.j.making_amount)}</td>
                   <td className={td}>{formatCurrency(r.j.wastage_amount)}</td>
-                  <td className={`${td} font-black text-emerald-700 font-mono`}>{formatCurrency(r.lineTotal)}</td>
+                  <td className={`${td} font-black text-emerald-700`}>{formatCurrency(r.lineTotal)}</td>
                 </tr>
               ))}
             </tbody>
@@ -439,7 +439,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                     <td className={td}>{new Date(r.effectiveFrom).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
                     <td className={`${td} font-bold`}>{METAL_LABELS[r.metalType]}</td>
                     <td className={td}>{purityText(r.purity)}</td>
-                    <td className={`${td} font-black font-mono`}>{formatCurrency(r.ratePerGram)}</td>
+                    <td className={`${td} font-black`}>{formatCurrency(r.ratePerGram)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -466,8 +466,8 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
                     <td className={`${td} font-bold`}>{s.customerName || s.phone}</td>
                     <td className={td}>{s.schemeNumber}</td>
                     <td className={td}>{formatCurrency(schemeTarget(s))}</td>
-                    <td className={`${td} text-emerald-700 font-bold font-mono`}>{formatCurrency(s.totalPaid)}</td>
-                    <td className={`${td} text-red-600 font-bold font-mono`}>{formatCurrency(schemeRemaining(s))}</td>
+                    <td className={`${td} text-emerald-700 font-bold`}>{formatCurrency(s.totalPaid)}</td>
+                    <td className={`${td} text-red-600 font-bold`}>{formatCurrency(schemeRemaining(s))}</td>
                     <td className={td}>{SCHEME_STATUS_LABELS[deriveSchemeStatus(s)]}</td>
                   </tr>
                 ))}
