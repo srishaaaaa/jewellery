@@ -24,6 +24,7 @@ import { DocumentPreviewModal } from '../components/invoice/InvoiceParts'
 import { SchemeReceiptSheet } from '../components/invoice/SchemeReceiptSheet'
 import { useNavigate } from 'react-router-dom'
 import { EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
+import { RowActions } from '../components/RowActions'
 import { PAYMENT_MODES, splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
 import { printDepositCertificate } from '../lib/schemeCertificate'
 import {
@@ -912,19 +913,22 @@ export default function Schemes() {
                       <span className={`inline-block whitespace-nowrap rounded-md border px-2 py-1 text-[10px] font-black uppercase tracking-wider ${STATUS_STYLES[status]}`}>{SCHEME_STATUS_LABELS[status]}</span>
                     </td>
                     <td className="px-4 py-3 align-middle">
-                      <div className="flex flex-nowrap items-center justify-end gap-1.5">
+                      <RowActions
+                        main={<>
                         <button type="button" onClick={() => { if (canCollect) void openCollect(s) }} tabIndex={canCollect ? 0 : -1} aria-hidden={!canCollect}
                           className={`h-8 w-[72px] shrink-0 rounded-lg text-[10px] font-black uppercase tracking-wider text-white transition-colors whitespace-nowrap ${canCollect ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer' : 'invisible'}`} title="Collect Installment">
                           Collect
                         </button>
+                        <button type="button" onClick={() => void openDetail(s)} title="View details" aria-label="View details" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}>
+                          <EyeIcon className="w-4 h-4" />
+                        </button>
                         <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'whatsapp')} title={s.installmentsPaid ? 'Send latest receipt on WhatsApp' : 'No payments yet'} aria-label="Send latest receipt on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`}>
                           <WhatsAppIcon className="w-4 h-4" />
                         </button>
+                        </>}
+                        more={<>
                         <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'print')} title={s.installmentsPaid ? 'View / print latest receipt' : 'No payments yet'} aria-label="Print latest receipt" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000] disabled:opacity-30 disabled:cursor-not-allowed`}>
                           <ReceiptText className="w-4 h-4" />
-                        </button>
-                        <button type="button" onClick={() => void openDetail(s)} title="View details" aria-label="View details" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}>
-                          <EyeIcon className="w-4 h-4" />
                         </button>
                         <button type="button" onClick={() => openEdit(s)} title="Edit scheme" aria-label="Edit scheme" className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`}>
                           <Edit2 className="w-4 h-4" />
@@ -935,7 +939,7 @@ export default function Schemes() {
                         <button type="button" disabled={!isAdmin} onClick={() => void deleteScheme(s)} title={isAdmin ? 'Delete scheme' : 'Only the admin can delete'} aria-label="Delete scheme" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`}>
                           <Trash2 className="w-4 h-4" />
                         </button>
-                      </div>
+                        </>} />
                     </td>
                   </tr>
                 )

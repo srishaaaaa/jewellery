@@ -3914,7 +3914,8 @@ export default function Dashboard() {
                             </p>
                           </div>
                           {/* Actions */}
-                          <div className="flex shrink-0 items-center gap-1.5 px-4 pb-3.5 sm:pb-0">
+                          <RowActions className="shrink-0 px-4 pb-3.5 sm:pb-0"
+                            main={<>
                             <button
                               type="button"
                               onClick={() => setSendingCoupon(coupon)}
@@ -3931,6 +3932,8 @@ export default function Dashboard() {
                             >
                               {coupon.is_active ? l('On', 'ஆன்') : l('Off', 'ஆஃப்')}
                             </button>
+                            </>}
+                            more={<>
                             <button
                               onClick={() => startEditCoupon(coupon)}
                               title="Edit"
@@ -3945,7 +3948,7 @@ export default function Dashboard() {
                             >
                               <Trash2 size={14} />
                             </button>
-                          </div>
+                            </>} />
                         </div>
                       </div>
                     )

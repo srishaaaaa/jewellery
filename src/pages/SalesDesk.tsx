@@ -14,6 +14,7 @@ import { cashLimitCheck, useAdminAuthStore, useSettingsStore } from '../store/st
 import { deskRows, printDeskReceipt, storeDeskDoc, type DeskReceipt } from '../lib/deskReceipt'
 import { useNavigate } from 'react-router-dom'
 import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
+import { RowActions } from '../components/RowActions'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { DetailDrawer, DrawerTable } from '../components/DetailDrawer'
 import { splitError, splitSummary, stripSplitNote, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
@@ -811,14 +812,12 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                     <td className="p-4 text-xs font-bold">{x.returnType === 'exchange' ? 'Exchange (credit)' : `Refund · ${formatPaymentMode(x.refundMethod)}`}</td>
                     <td className="p-4 font-black font-mono">{formatCurrency(x.refundAmount)}</td>
                     <td className="p-4">{statusChip(x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Pending approval', x.status === 'approved' ? 'green' : x.status === 'rejected' ? 'gray' : 'amber')}{x.approvedBy && <p className="mt-1 text-[10px] text-[#000000]">by {x.approvedBy}</p>}</td>
-                    <td className="p-4"><div className="flex items-center gap-1.5">
-                      {waBtn(returnDoc(x))}{editBtn('sales_returns', x.id, x.returnNumber, x.customerName, x.phone, x.reason)}{eyeBtn(returnDoc(x))}
-                      {isAdmin && x.status === 'pending' && <>
-                        <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Approve" onClick={() => void decideReturn(x, true)}><CheckCircle2 size={15} /></button>
-                        <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Reject" onClick={() => void decideReturn(x, false)}><XCircle size={15} /></button>
-                      </>}
-                      {deleteBtn(() => void deleteRecord('sales_returns', x.id, x.returnNumber, x.returnType === 'exchange' ? 'exchange' : 'return', x.status === 'approved' ? (x.returnType === 'exchange' ? 'Stock it put back is taken out again and its exchange credit is removed.' : 'Stock it put back is taken out again. Any refund already paid is not reversed.') : ''))}
-                    </div></td>
+                    <td className="p-4"><RowActions align="start"
+                      main={<>{eyeBtn(returnDoc(x))}{waBtn(returnDoc(x))}
+                        {isAdmin && x.status === 'pending' && <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Approve" onClick={() => void decideReturn(x, true)}><CheckCircle2 size={15} /></button>}</>}
+                      more={<>{editBtn('sales_returns', x.id, x.returnNumber, x.customerName, x.phone, x.reason)}
+                        {isAdmin && x.status === 'pending' && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Reject" onClick={() => void decideReturn(x, false)}><XCircle size={15} /></button>}
+                        {deleteBtn(() => void deleteRecord('sales_returns', x.id, x.returnNumber, x.returnType === 'exchange' ? 'exchange' : 'return', x.status === 'approved' ? (x.returnType === 'exchange' ? 'Stock it put back is taken out again and its exchange credit is removed.' : 'Stock it put back is taken out again. Any refund already paid is not reversed.') : ''))}</>} /></td>
                   </tr>
                 ))}
             </tbody>
@@ -840,12 +839,12 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                     <td className="p-4 text-xs font-mono">{formatCurrency(x.exchangeRate)}/g</td>
                     <td className="p-4 text-xs">Melting {x.meltingDeductionPercent}%<br />Other {formatCurrency(x.otherDeduction)}</td>
                     <td className="p-4 font-black font-mono">{formatCurrency(x.netValue)}</td>
-                    <td className="p-4"><div className="flex items-center gap-1.5">
-                      {waBtn(oldGoldDoc(x))}{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}{eyeBtn(oldGoldDoc(x))}
-                      {isAdmin && (x.source === 'billing'
+                    <td className="p-4"><RowActions align="start"
+                      main={<>{eyeBtn(oldGoldDoc(x))}{waBtn(oldGoldDoc(x))}</>}
+                      more={<>{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}
+                        {isAdmin && (x.source === 'billing'
                         ? <span className="text-[10px] font-semibold text-[#000000]" title="Part-payment on a bill: delete the bill to remove it">On bill</span>
-                        : deleteBtn(() => void deleteRecord('old_gold_exchanges', x.id, x.exchangeNumber, 'old gold purchase', x.settlement === 'credit' ? 'Its store credit is removed too (not allowed once the credit is used on a bill).' : '')))}
-                    </div></td>
+                        : deleteBtn(() => void deleteRecord('old_gold_exchanges', x.id, x.exchangeNumber, 'old gold purchase', x.settlement === 'credit' ? 'Its store credit is removed too (not allowed once the credit is used on a bill).' : '')))}</>} /></td>
                   </tr>
                 ))}
             </tbody>
@@ -863,11 +862,11 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                     <td className="p-4 font-black font-mono">{formatCurrency(x.amount)}<p className="text-[11px] font-semibold text-[#000000]">{formatPaymentMode(x.paymentMethod)}</p></td>
                     <td className="p-4 text-xs"><p>Used {formatCurrency(x.amountUsed)}</p><p className="font-black text-emerald-700">Balance {formatCurrency(x.balance)}</p></td>
                     <td className="p-4">{statusChip(x.status === 'active' ? 'Available' : x.status === 'used' ? 'Fully used' : 'Cancelled', x.status === 'active' ? 'green' : 'gray')}</td>
-                    <td className="p-4"><div className="flex items-center gap-1.5">
-                      {waBtn(advanceDoc(x), () => whatsappAdvance(x))}{editBtn('customer_advances', x.id, x.receiptNumber, x.customerName, x.phone, x.purpose)}{eyeBtn(advanceDoc(x), () => whatsappAdvance(x))}
-                      {isAdmin && x.status === 'active' && x.amountUsed === 0 && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Cancel / refund advance" onClick={() => void cancelAdvance(x)}><XCircle size={15} /></button>}
-                      {isAdmin && x.amountUsed === 0 && x.source !== 'old_gold' && deleteBtn(() => void deleteRecord('customer_advances', x.id, x.receiptNumber, 'advance', x.status === 'active' ? 'Only delete an advance entered by mistake. To give money back, use Cancel / refund instead.' : ''))}
-                    </div></td>
+                    <td className="p-4"><RowActions align="start"
+                      main={<>{eyeBtn(advanceDoc(x), () => whatsappAdvance(x))}{waBtn(advanceDoc(x), () => whatsappAdvance(x))}</>}
+                      more={<>{editBtn('customer_advances', x.id, x.receiptNumber, x.customerName, x.phone, x.purpose)}
+                        {isAdmin && x.status === 'active' && x.amountUsed === 0 && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Cancel / refund advance" onClick={() => void cancelAdvance(x)}><XCircle size={15} /></button>}
+                        {isAdmin && x.amountUsed === 0 && x.source !== 'old_gold' && deleteBtn(() => void deleteRecord('customer_advances', x.id, x.receiptNumber, 'advance', x.status === 'active' ? 'Only delete an advance entered by mistake. To give money back, use Cancel / refund instead.' : ''))}</>} /></td>
                   </tr>
                 ))}
             </tbody>
@@ -890,11 +889,11 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                         {(Object.keys(REPAIR_STATUS_LABELS) as RepairStatus[]).map((k) => <option key={k} value={k}>{REPAIR_STATUS_LABELS[k]}</option>)}
                       </select>
                     </td>
-                    <td className="p-4"><div className="flex items-center gap-1.5">
-                      {waBtn(repairDoc(x), () => whatsappRepair(x))}{editBtn('repairs', x.id, x.repairNumber, x.customerName, x.phone, x.notes)}{eyeBtn(repairDoc(x), () => whatsappRepair(x))}
-                      <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Update charges" onClick={() => { setRepairEdit(x); setRepairEditForm({ charge: String(x.repairCharge), advance: String(x.advancePaid), expectedDate: x.expectedDate || '', assignedTo: x.assignedTo }); setModalError('') }}><Wallet size={15} /></button>
-                      {deleteBtn(() => void deleteRecord('repairs', x.id, x.repairNumber, 'repair'))}
-                    </div></td>
+                    <td className="p-4"><RowActions align="start"
+                      main={<>{eyeBtn(repairDoc(x), () => whatsappRepair(x))}{waBtn(repairDoc(x), () => whatsappRepair(x))}
+                        <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Update charges" onClick={() => { setRepairEdit(x); setRepairEditForm({ charge: String(x.repairCharge), advance: String(x.advancePaid), expectedDate: x.expectedDate || '', assignedTo: x.assignedTo }); setModalError('') }}><Wallet size={15} /></button></>}
+                      more={<>{editBtn('repairs', x.id, x.repairNumber, x.customerName, x.phone, x.notes)}
+                        {deleteBtn(() => void deleteRecord('repairs', x.id, x.repairNumber, 'repair'))}</>} /></td>
                   </tr>
                 ))}
             </tbody>

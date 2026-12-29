@@ -16,6 +16,7 @@ import { splitError, splitSummary, type PaymentMode, type SplitAmounts } from '.
 import { PrintSettingsModal } from '../components/invoice/PrintSettingsModal'
 import { thermalWidth, type PrintPrefs } from '../lib/printPrefs'
 import { DocIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
+import { RowActions } from '../components/RowActions'
 import { printAdvanceReceipt } from '../lib/advanceReceipt'
 import { cashLimitCheck, gstCashBlocked, useAdminAuthStore, useProductStore, useSettingsStore } from '../store/store'
 import { auditService } from '../services/auditService'
@@ -395,21 +396,24 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
                 </button>
               )}
             </div>
-            <div className="flex items-center justify-end gap-1.5 flex-nowrap">
-              <button type="button" onClick={() => shareReceipt(order)} title="Send on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
-                <WhatsAppIcon className="w-4 h-4" />
-              </button>
-              <button type="button" onClick={() => setPreviewOrder(order)} title={order.status === 'completed' ? 'Open advance order bill' : 'Open advance receipt'} className={`${actionBtn} bg-[var(--accent-a10)] hover:bg-[var(--accent-a20)] text-[var(--accent)]`}>
-                <DocIcon className="w-4 h-4" />
-              </button>
+            <RowActions
+              main={<>
               <button type="button" onClick={() => setSelected(order)} title="View details" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}>
                 <Eye className="w-4 h-4" />
+              </button>
+              <button type="button" onClick={() => shareReceipt(order)} title="Send on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
+                <WhatsAppIcon className="w-4 h-4" />
               </button>
               {isOpen(order) && (
                 <button type="button" onClick={() => openReceive(order)} title="Receive balance" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
                   <IndianRupee className="w-4 h-4" />
                 </button>
               )}
+              </>}
+              more={<>
+              <button type="button" onClick={() => setPreviewOrder(order)} title={order.status === 'completed' ? 'Open advance order bill' : 'Open advance receipt'} className={`${actionBtn} bg-[var(--accent-a10)] hover:bg-[var(--accent-a20)] text-[var(--accent)]`}>
+                <DocIcon className="w-4 h-4" />
+              </button>
               {isOpen(order) && (
                 <button type="button" onClick={() => cancelOrder(order)} title="Cancel" className={`${actionBtn} bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 text-[#D97706]`}>
                   <X className="w-4 h-4" />
@@ -420,7 +424,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
-            </div>
+              </>} />
           </div>
         )
       })}

@@ -35,6 +35,7 @@ import { getErrorMessage } from '../../lib/errorMessage'
 import { lowStockLimit } from '../../lib/stockLevels'
 import { useMetalRateStore } from '../../store/metalRateStore'
 import { currentProductPrice } from '../../lib/jewelleryProduct'
+import { RowActions } from '../RowActions'
 import { formatWeight, ITEM_STATUS_LABELS, metalLabel, usesMetalRate } from '../../lib/jewellery'
 
 type InventoryTab = 'stock' | 'products' | 'analytics'
@@ -500,7 +501,8 @@ export const InventoryTable: React.FC = () => {
 
                         {/* Actions */}
                         <td className="px-3 py-3 whitespace-nowrap text-right">
-                          <div className="flex flex-nowrap items-center justify-end gap-1.5">
+                          <RowActions
+                            main={<>
                             {/* Adjust Stock (Admin Only) */}
                             {role === 'admin' && (
                               <button
@@ -524,24 +526,22 @@ export const InventoryTable: React.FC = () => {
                               <History className="w-3 h-3" />
                               History
                             </button>
-
-                            {/* Print Barcode (reserves identical spacing when item has no barcode) */}
+                            </>}
+                            more={<>
+                            {/* Print Barcode */}
+                            {item.barcode && (
                             <button
                               type="button"
                               disabled={!item.barcode}
                               onClick={() => item.barcode && setPrintModalItem(item)}
-                              className={`text-[10px] font-bold px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1 border ${
-                                item.barcode
-                                  ? 'text-black/70 hover:text-[var(--accent)] hover:bg-[var(--accent-a10)] border-black/15'
-                                  : 'invisible pointer-events-none border-transparent'
-                              }`}
+                              className={`text-[10px] font-bold px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1 border text-black/70 hover:text-[var(--accent)] hover:bg-[var(--accent-a10)] border-black/15`}
                               title={item.barcode ? 'Print Barcode Labels' : undefined}
                               aria-hidden={!item.barcode}
                             >
                               <Printer className="w-3 h-3" />
                               Barcode
                             </button>
-
+                            )}
                             {/* Delete Product / Variant (Admin Only) */}
                             {role === 'admin' && (
                               <button
@@ -554,7 +554,7 @@ export const InventoryTable: React.FC = () => {
                                 Delete
                               </button>
                             )}
-                          </div>
+                            </>} />
                         </td>
                       </tr>
                     ))}
