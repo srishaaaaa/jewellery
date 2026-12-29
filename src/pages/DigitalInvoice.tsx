@@ -8,7 +8,6 @@ import { PrintSettingsModal } from '../components/invoice/PrintSettingsModal'
 import { printSheet, thermalWidth } from '../lib/printPrefs'
 import { printThermalReceipt } from '../lib/thermalPrint'
 import { invoicePdfFile } from '../lib/invoicePdf'
-import { uploadInvoicePdf } from '../lib/storage'
 import { isUuid, normalizeStructuredOrderItem, formatInvoiceNo, formatPaymentMode } from '../lib/retail'
 import { buildProfessionalWhatsAppMessage } from '../lib/whatsappMessage'
 import { toWhatsAppUrl } from '../lib/phone'
@@ -287,16 +286,8 @@ export default function DigitalInvoice() {
 
     const file = await invoicePdfFile(buildPdfData())
 
-    let downloadLink = ''
-    try {
-      downloadLink = await uploadInvoicePdf(file, invoice.invoice_no)
-    } catch (err) {
-      console.warn('Failed to upload invoice PDF:', err)
-    }
-
-    const whatsappMessage = downloadLink
-      ? `${message}\n\n📄 Download Invoice: ${downloadLink}`
-      : `${message}\n\nThe PDF was downloaded. Please attach it in this chat before sending.`
+    // The message already carries the live invoice link: no PDF is stored anywhere
+    const whatsappMessage = message
 
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
       try {
@@ -305,13 +296,6 @@ export default function DigitalInvoice() {
         return
       } catch { /* fall through to the pre-opened tab below */ }
     }
-
-    const downloadUrl = URL.createObjectURL(file)
-    const link = document.createElement('a')
-    link.href = downloadUrl
-    link.download = file.name
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)
 
     const waUrl = toWhatsAppUrl(invoice.phone, whatsappMessage)
     if (whatsappWindow) whatsappWindow.location.href = waUrl

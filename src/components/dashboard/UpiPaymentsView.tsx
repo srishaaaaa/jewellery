@@ -73,7 +73,7 @@ export default function UpiPaymentsView() {
     let live = true
     const run = () => { if (live) void load() }
     run()
-    const t = window.setInterval(run, 30000)
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') run() }, 2 * 60 * 1000)
     return () => { live = false; window.clearInterval(t) }
   }, [load])
 

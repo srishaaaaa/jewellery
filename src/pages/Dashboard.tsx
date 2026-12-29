@@ -1563,12 +1563,7 @@ export default function Dashboard() {
     }
   }, [sidebarCollapsed])
 
-  // Auto-refresh analytics data every 30 seconds
-  useEffect(() => {
-    if (tab !== 'pos_analytics' || (posAnalyticsTab !== 'today' && posAnalyticsTab !== 'products' && posAnalyticsTab !== 'categories' && posAnalyticsTab !== 'coupons' && posAnalyticsTab !== 'jewellery')) return
-    const interval = setInterval(() => { void loadData() }, 30000)
-    return () => clearInterval(interval)
-  }, [tab, posAnalyticsTab, loadData])
+  // Analytics needs no timer: the live channel above reloads it whenever a bill, product or expense changes.
 
 
   const [outstandingCreditCount, setOutstandingCreditCount] = useState(0)

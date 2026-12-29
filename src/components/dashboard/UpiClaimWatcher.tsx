@@ -55,7 +55,8 @@ export function UpiClaimWatcher({ onCount, onOpen }: { onCount: (n: number) => v
       }
     }
     void check()
-    const t = window.setInterval(() => void check(), 30000)
+    // Live updates bring new claims at once; this slow check only covers a dropped connection.
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') void check() }, 5 * 60 * 1000)
     const channel = supabase.channel('upi-claims-watch')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'upi_payment_claims' }, () => void check())
       .subscribe()

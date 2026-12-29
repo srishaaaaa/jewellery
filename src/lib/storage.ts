@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
+import { compressImage, LONG_CACHE } from './compressImage'
 
 const PRODUCT_IMAGE_BUCKET = 'product-images'
-const INVOICE_BUCKET = 'invoices'
 
 const sanitizeFileName = (name: string) =>
   name
@@ -9,14 +9,16 @@ const sanitizeFileName = (name: string) =>
     .replace(/[^a-z0-9.\-_]/g, '-')
     .replace(/-+/g, '-')
 
-export const uploadProductImage = async (file: File) => {
+export const uploadProductImage = async (original: File) => {
+  const file = await compressImage(original, 1200)
+  if (file.size > 2 * 1024 * 1024) throw new Error('The image must be under 2 MB.')
   const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
   const safeName = sanitizeFileName(file.name.replace(/\.[^/.]+$/, ''))
   const filePath = `products/${Date.now()}-${safeName}.${ext}`
 
   const { error: uploadError } = await supabase.storage
     .from(PRODUCT_IMAGE_BUCKET)
-    .upload(filePath, file, { upsert: false })
+    .upload(filePath, file, { upsert: false, contentType: file.type, cacheControl: LONG_CACHE })
 
   if (uploadError) {
     throw uploadError
@@ -24,29 +26,6 @@ export const uploadProductImage = async (file: File) => {
 
   const { data } = supabase.storage
     .from(PRODUCT_IMAGE_BUCKET)
-    .getPublicUrl(filePath)
-
-  return data.publicUrl
-}
-
-export const uploadInvoicePdf = async (file: File, invoiceNo: string): Promise<string> => {
-  const safeInvoiceNo = sanitizeFileName(invoiceNo)
-  // The random part keeps a public file address from being worked out from the invoice number and date.
-  const filePath = `invoices/${safeInvoiceNo}-${crypto.randomUUID()}.pdf`
-
-  const { error: uploadError } = await supabase.storage
-    .from(INVOICE_BUCKET)
-    .upload(filePath, file, { upsert: false, contentType: 'application/pdf' })
-
-  if (uploadError) {
-    if (uploadError.message.includes('Bucket not found') || uploadError.message.includes('not found')) {
-      throw new Error('Invoice storage bucket not found. Please create "invoices" bucket in Supabase Storage.')
-    }
-    throw uploadError
-  }
-
-  const { data } = supabase.storage
-    .from(INVOICE_BUCKET)
     .getPublicUrl(filePath)
 
   return data.publicUrl

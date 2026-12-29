@@ -23,8 +23,6 @@ import { barcodeService } from '../services/barcodeService'
 import { normalizeBarcode } from '../lib/barcode'
 import { Invoice } from '../components/Invoice'
 import CatalogModal from '../components/CatalogModal'
-import { invoicePdfFile } from '../lib/invoicePdf'
-import { uploadInvoicePdf } from '../lib/storage'
 import { createOrderWithStock } from '../services/orderService'
 import { ModalPortal } from '../components/ModalPortal'
 import SalesDesk from './SalesDesk'
@@ -123,7 +121,6 @@ type InvoiceSnap = {
   balanceReturned: number
   paymentMode: string
   paymentMethod?: string
-  invoicePdfUrl?: string
   isCredit?: boolean
   creditDueDate?: string
   schemeNumber?: string
@@ -1612,7 +1609,6 @@ export default function Pos(props: PosProps = {}) {
         customerGstin: customerGstin.trim().toUpperCase() || undefined,
       }
       setInvoice(createdInvoice)
-      void persistInvoicePdf(createdInvoice)
       // Loose stones sold on this bill leave the loose stock (logged against the invoice)
       for (const it of billItems) {
         if (!it.looseStone) continue
@@ -1727,46 +1723,6 @@ export default function Pos(props: PosProps = {}) {
       exchangeAmount: inv.exchangeAmount,
     })
     window.open(toWhatsAppUrl(inv.phone || customer.phone || '', message), '_blank', 'noopener,noreferrer')
-  }
-
-  const persistInvoicePdf = async (inv: InvoiceSnap) => {
-    try {
-      const file = await invoicePdfFile({
-        invoiceNo: inv.invoiceNo,
-        date: inv.date,
-        customerName: inv.customerName,
-        phone: inv.phone,
-        address: inv.address,
-        items: inv.items.map(item => ({ name: item.name, qty: item.qty, unit: item.selectedUnit, price: Number(item.basePrice) || 0, line_total: item.lineTotal, special_offer_note: item.specialOfferNote, special_offer_cost: item.specialOfferCost, jewellery: item.jewellery || null })),
-        subtotal: inv.subtotal,
-        shipping: inv.shipping,
-        schemeNumber: inv.schemeNumber,
-        schemeDiscount: inv.schemeDiscount,
-        schemeAmountUsed: inv.schemeAmountUsed,
-        schemeBalanceAfter: inv.schemeBalanceAfter,
-        advanceAmountUsed: inv.advanceAmountUsed,
-        exchangeAmount: inv.exchangeAmount,
-        customerGstin: inv.customerGstin,
-        customerPan: inv.customerPan,
-        splitDetails: inv.splitDetails,
-        schemeGramsUsed: inv.schemeGramsUsed,
-        schemeGoldRate: inv.schemeGoldRate,
-        discountAmount: inv.couponDiscount,
-        manualDiscountAmount: inv.manualDiscountAmount,
-        gstAmount: inv.gstAmount,
-        couponCode: inv.couponCode,
-        paymentMode: inv.paymentMode,
-        total: inv.total,
-        isCredit: inv.isCredit,
-        creditDueDate: inv.creditDueDate,
-      })
-      // Upload PDF and save its URL — total fields already saved immediately after RPC
-      const url = await uploadInvoicePdf(file, inv.invoiceNo)
-      await supabase.from('orders').update({ invoice_pdf_url: url }).eq('id', inv.id)
-      setInvoice(current => current?.id === inv.id ? { ...current, invoicePdfUrl: url } : current)
-    } catch (err) {
-      console.warn('Invoice PDF could not be stored:', err)
-    }
   }
 
   const printReceipt = (inv: InvoiceSnap, paperWidth: 58 | 80 = 80) => {

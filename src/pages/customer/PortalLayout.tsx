@@ -79,7 +79,8 @@ export default function PortalLayout() {
     let live = true
     const run = () => { if (live) void refresh() }
     run()
-    const t = window.setInterval(run, 30000)
+    // The shop's live signal reloads at once; this slow check only covers a dropped connection.
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') run() }, 5 * 60 * 1000)
     const onFocus = () => run()
     window.addEventListener('focus', onFocus)
     void syncPushOwner()
@@ -87,7 +88,7 @@ export default function PortalLayout() {
   }, [session, refresh])
 
   // Instant reload when the shop does something for this customer. The signal holds no data; if it
-  // cannot connect, the 30-second check above still catches everything.
+  // cannot connect, the 5-minute check above (and returning to the tab) still catches everything.
   const liveTopic = data?.live_topic
   useEffect(() => {
     if (!liveTopic) return

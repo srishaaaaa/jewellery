@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { compressImage, LONG_CACHE } from '../lib/compressImage'
 import { CARAT_TO_GRAMS, isDiamondKind, type StoneDetails, type StonePriceBasis } from '../lib/jewellery'
 import { useAdminAuthStore } from '../store/store'
 
@@ -371,11 +372,12 @@ export const certificateService = {
     if (error) throw toError(error, 'Unable to load certificates')
     return (data || []).map((r) => mapCert(r as Record<string, unknown>))
   },
-  async uploadFile(file: File): Promise<string> {
-    if (file.size > 10 * 1024 * 1024) throw new Error('The file must be under 10 MB.')
-    if (!/^(image\/|application\/pdf)/.test(file.type)) throw new Error('Upload a PDF or an image.')
+  async uploadFile(original: File): Promise<string> {
+    if (!/^(image\/|application\/pdf)/.test(original.type)) throw new Error('Upload a PDF or an image.')
+    const file = await compressImage(original, 1600)
+    if (file.size > 5 * 1024 * 1024) throw new Error('The file must be under 5 MB.')
     const path = `${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`
-    const { error } = await supabase.storage.from('certificates').upload(path, file, { upsert: false, contentType: file.type })
+    const { error } = await supabase.storage.from('certificates').upload(path, file, { upsert: false, contentType: file.type, cacheControl: LONG_CACHE })
     if (error) throw new Error(/bucket/i.test(error.message) ? 'Certificate storage needs the database update: run supabase/migrations/jewellery_pos.sql again.' : error.message)
     return supabase.storage.from('certificates').getPublicUrl(path).data.publicUrl
   },

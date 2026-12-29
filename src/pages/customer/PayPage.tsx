@@ -6,6 +6,7 @@ import { UpiQr } from '../../components/UpiQr'
 import { BRAND_LOGO } from '../../lib/brand'
 import { formatInvoiceNo } from '../../lib/retail'
 import { inr } from '../../lib/customerPortal'
+import { compressImage } from '../../lib/compressImage'
 
 type LinkInfo = {
   state: 'open' | 'expired' | 'revoked' | 'paid' | 'not_found' | 'no_upi'
@@ -48,7 +49,7 @@ export default function PayPage() {
       setInfo(data as LinkInfo)
     })
     void load()
-    const t = window.setInterval(() => void load(), 60000)
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') void load() }, 60000)
     return () => { live = false; window.clearInterval(t) }
   }, [token])
 
@@ -63,8 +64,9 @@ export default function PayPage() {
     try {
       let path = ''
       if (file) {
-        path = `${token.slice(0, 12)}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`
-        const up = await supabase.storage.from('payment-proofs').upload(path, file, { contentType: file.type, upsert: false })
+        const small = await compressImage(file, 1400)
+        path = `${token.slice(0, 12)}/${Date.now()}-${small.name.replace(/[^\w.-]+/g, '_')}`
+        const up = await supabase.storage.from('payment-proofs').upload(path, small, { contentType: small.type, upsert: false })
         if (up.error) path = ''
       }
       const { error: err } = await supabase.rpc('submit_payment_claim', {

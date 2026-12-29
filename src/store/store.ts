@@ -3,6 +3,7 @@ import { DEFAULT_ALERT_SETTINGS, normalizeAlertSettings, type AlertSettings } fr
 import { persist } from 'zustand/middleware'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { getErrorMessage } from '../lib/errorMessage'
+import { compressImage, LONG_CACHE } from '../lib/compressImage'
 import { supabase } from '../lib/supabase'
 import { fetchAllCategories, fetchAllProducts } from '../services/productService'
 import { fetchAllVariants, type ProductVariant } from '../services/variantService'
@@ -703,13 +704,15 @@ export const useSettingsStore = create<SettingsState>()((set) => ({
     }
     return { error: null }
   },
-  uploadLogo: async (file) => {
+  uploadLogo: async (original) => {
     if (!isSupabaseConfigured) {
       return { url: null, error: 'Supabase is required to upload a logo' }
     }
+    const file = await compressImage(original, 600, 0.9)
+    if (file.size > 1024 * 1024) return { url: null, error: 'The logo must be under 1 MB.' }
     const ext = file.name.split('.').pop() || 'png'
     const path = `logo-${Date.now()}.${ext}`
-    const { error: uploadError } = await supabase.storage.from('branding').upload(path, file, { upsert: true })
+    const { error: uploadError } = await supabase.storage.from('branding').upload(path, file, { upsert: true, contentType: file.type, cacheControl: LONG_CACHE })
     if (uploadError) return { url: null, error: uploadError.message }
     const { data: pub } = supabase.storage.from('branding').getPublicUrl(path)
     const url = pub.publicUrl
