@@ -102,7 +102,7 @@ export function DropdownEnhancer() {
     >
       {entries.map((entry, i) =>
         entry.kind === 'group' ? (
-          <div key={`g${i}`} className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">{entry.label}</div>
+          <div key={`g${i}`} className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">{entry.label}</div>
         ) : (
           <button
             key={`o${i}`}

@@ -53,7 +53,7 @@ export function UnitSelect({ value, onChange, className = '' }: {
         >
           {UNIT_GROUPS.map((group) => (
             <div key={group}>
-              <div className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">{group}</div>
+              <div className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">{group}</div>
               {UNIT_OPTIONS.filter((o) => o.group === group).map((o) => {
                 const isSel = o.value === value
                 return (

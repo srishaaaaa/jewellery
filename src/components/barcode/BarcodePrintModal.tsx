@@ -445,7 +445,7 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
           {/* Barcode Info Card */}
           <div className="bg-white border border-[#E8D399] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#B48811]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#B48811]">
                 Product / SKU
               </span>
               <h3 className="text-base sm:text-lg font-black text-[#000000] leading-tight">{productName}</h3>

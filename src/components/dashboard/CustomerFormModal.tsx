@@ -9,7 +9,7 @@ import { customerService, isValidAadhaar, isValidPan, normalizeAadhaar, type Cus
 
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label>
+  return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span>{children}</label>
 }
 
 /**

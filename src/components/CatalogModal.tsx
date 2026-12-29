@@ -191,14 +191,14 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
             <form onSubmit={saveEdit} className="p-6 flex flex-col gap-4">
               {editError && <div className="text-red-500 text-sm font-bold bg-red-50 p-3 rounded-xl">{editError}</div>}
               <div>
-                <label className="block text-[10px] font-black text-[#000000] tracking-wider uppercase mb-1.5">Item Name</label>
+                <label className="block text-[9px] font-black text-black tracking-wider uppercase mb-1.5">Item Name</label>
                 <input type="text" value={editForm.name}
                   onChange={e => setEditForm({...editForm, name: e.target.value})}
                   className="w-full px-4 py-3 bg-white border border-black/10 rounded-xl focus:outline-none focus:border-[var(--accent)] text-[13px] font-bold" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="relative z-50">
-                  <label className="block text-[10px] font-black text-[#000000] tracking-wider uppercase mb-1.5">Category</label>
+                  <label className="block text-[9px] font-black text-black tracking-wider uppercase mb-1.5">Category</label>
                   <select value={editForm.category}
                     onChange={e => setEditForm({...editForm, category: e.target.value})}
                     className="w-full min-w-0 h-12 px-4 py-3 bg-white border border-black/10 rounded-xl focus:outline-none focus:border-[var(--accent)] text-[13px] font-bold touch-manipulation appearance-none">
@@ -210,7 +210,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-[#000000] tracking-wider uppercase mb-1.5">Price (₹)</label>
+                  <label className="block text-[9px] font-black text-black tracking-wider uppercase mb-1.5">Price (₹)</label>
                   {usesMetalRate(editingProduct.metalType, editingProduct.metalName) ? (
                     <div className="w-full px-4 py-3 bg-white border border-black/10 rounded-xl text-[12px] font-bold text-[#000000]">
                       Calculated from the metal rate
@@ -223,7 +223,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-black text-[#000000] tracking-wider uppercase mb-1.5">Metal Type</label>
+                <label className="block text-[9px] font-black text-black tracking-wider uppercase mb-1.5">Metal Type</label>
                 {usesMetalRate(editingProduct.metalType, editingProduct.metalName) ? (
                   <div className="w-full px-4 py-3 bg-white border border-black/10 rounded-xl text-[12px] font-bold text-[#000000]">
                     {metalLabel(editingProduct.metalType, editingProduct.purity, editingProduct.metalName)}: change it in Inventory
@@ -296,7 +296,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
                 </div>
               ) : groups.map(([groupName, groupItems]) => (
                 <div key={groupName}>
-                  <div className="sticky top-0 z-10 border-y border-black/[0.06] bg-[#F4F4F2] px-5 py-2 text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">
+                  <div className="sticky top-0 z-10 border-y border-black/[0.06] bg-[#F4F4F2] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426]">
                     {groupName}
                   </div>
                   {groupItems.map(product => {

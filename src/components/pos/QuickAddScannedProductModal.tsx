@@ -115,7 +115,7 @@ export const QuickAddScannedProductModal: React.FC<QuickAddScannedProductModalPr
           </p>
 
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-600 mb-1">Product Name *</label>
+            <label className="block text-[9px] font-black uppercase tracking-wider text-gray-600 mb-1">Product Name *</label>
             <input
               autoFocus
               type="text"
@@ -128,7 +128,7 @@ export const QuickAddScannedProductModal: React.FC<QuickAddScannedProductModalPr
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-600 mb-1">Selling Price (₹) *</label>
+              <label className="block text-[9px] font-black uppercase tracking-wider text-gray-600 mb-1">Selling Price (₹) *</label>
               <input
                 type="number"
                 min="0"
@@ -140,7 +140,7 @@ export const QuickAddScannedProductModal: React.FC<QuickAddScannedProductModalPr
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-600 mb-1">Opening Stock</label>
+              <label className="block text-[9px] font-black uppercase tracking-wider text-gray-600 mb-1">Opening Stock</label>
               <input
                 type="number"
                 min="0"
@@ -152,7 +152,7 @@ export const QuickAddScannedProductModal: React.FC<QuickAddScannedProductModalPr
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-600 mb-1">Category</label>
+            <label className="block text-[9px] font-black uppercase tracking-wider text-gray-600 mb-1">Category</label>
             {categories.length > 0 ? (
               <select
                 value={category}

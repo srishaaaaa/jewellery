@@ -179,7 +179,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Store Settings</h2>
-          <p className="text-xs text-[#000000] mt-1">Shop profile used across invoices, receipts and the app header.</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">Shop profile used across invoices, receipts and the app header.</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -452,7 +452,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
                   </div>
                 </Field>
                 <div className="mt-4 rounded-xl p-4 text-white" style={{ backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(form.accentColor) ? form.accentColor : BRAND_ACCENT }}>
-                  <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Card Preview</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Card Preview</p>
                   <p className="text-xs font-bold mt-0.5">Selected colour + white stays the app theme.</p>
                 </div>
                 <p className="mt-3 text-[11px] text-[#9CA3AF]">

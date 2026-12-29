@@ -1098,7 +1098,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       <span className="rounded-full bg-[#FBF3DE] px-2 py-0.5 text-[10px] text-[#8A6A1E]">{queue.length}</span>
                     </h3>
                     {queue.length > 0 && (
-                      <label className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-black cursor-pointer">
+                      <label className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-black cursor-pointer">
                         <input
                           type="checkbox"
                           checked={queue.every((it) => it.selected)}

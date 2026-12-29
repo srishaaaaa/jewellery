@@ -864,10 +864,10 @@ export default function Schemes() {
       <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-black/10 bg-[#F9FAFB]">
+            <thead className="border-b border-black/10 bg-white">
               <tr>
                 {['Scheme', 'Customer', 'Installment', 'Paid / Balance', 'Next Due', 'Benefit', 'Status', 'Actions'].map((h, i) => (
-                  <th key={h} className={`whitespace-nowrap px-4 py-3 text-[10px] font-black uppercase tracking-wider text-black/60 ${i === 7 ? 'text-right' : 'text-left'}`}>{h}</th>
+                  <th key={h} className={`whitespace-nowrap px-4 py-3 text-[11px] font-black uppercase tracking-wider text-black ${i === 7 ? 'text-right' : 'text-left'}`}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -948,8 +948,8 @@ export default function Schemes() {
       <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs whitespace-nowrap">
-            <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
-              <tr>{['Date', 'Receipt No', 'Scheme / Customer', 'Installment', 'Amount', 'Gold', 'Method', 'Received By', 'Notes', 'Receipt'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr>
+            <thead className="text-[11px] font-black uppercase tracking-wider text-black bg-white">
+              <tr>{['Date', 'Receipt No', 'Scheme / Customer', 'Installment', 'Amount', 'Gold', 'Method', 'Received By', 'Notes', 'Receipt'].map((h) => <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-black/5">
               {paymentsLoading ? (
@@ -960,16 +960,16 @@ export default function Schemes() {
                 const s = schemesById.get(p.schemeId)
                 return (
                   <tr key={p.id} className="hover:bg-emerald-50/30 transition-colors">
-                    <td className="px-4 py-3.5 text-xs font-semibold text-[#000000]">{p.paymentDate ? new Date(p.paymentDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
-                    <td className="px-4 py-3.5 font-black text-emerald-700">{p.receiptNumber}</td>
-                    <td className="px-4 py-3.5 text-xs"><span className="font-bold text-[#000000]">{s?.schemeNumber || '—'}</span>{s?.customerName ? <span className="text-[#000000]"> · {s.customerName}</span> : null}{s?.phone ? <span className="text-[#000000]/60"> • {s.phone}</span> : null}</td>
-                    <td className="px-4 py-3.5 text-xs font-bold">{p.installmentNumber}{s ? ` of ${s.totalInstallments}` : ''}</td>
-                    <td className="px-4 py-3.5 font-black text-[#000000] font-mono">{formatCurrency(p.amountPaid)}</td>
-                    <td className="px-4 py-3.5 text-xs">{p.goldGrams != null && p.goldRate ? <><span className="font-black text-amber-700">{p.goldGrams.toFixed(3)} g</span><span className="text-[#000000]"> @ {formatCurrency(p.goldRate)}/g{p.goldPurity ? ` ${p.goldPurity}` : ''}</span></> : '—'}</td>
-                    <td className="px-4 py-3.5 text-xs">{paymentMethodLabel(p.paymentMethod)}</td>
-                    <td className="px-4 py-3.5 text-xs text-[#000000]">{p.createdBy || '—'}</td>
-                    <td className="px-4 py-3.5 text-xs text-[#000000] max-w-[200px] truncate" title={p.notes}>{p.notes || '—'}</td>
-                    <td className="px-4 py-3.5">
+                    <td className="p-4 text-xs font-semibold text-[#000000]">{p.paymentDate ? new Date(p.paymentDate).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+                    <td className="p-4 font-black text-emerald-700">{p.receiptNumber}</td>
+                    <td className="p-4 text-xs"><span className="font-bold text-[#000000]">{s?.schemeNumber || '—'}</span>{s?.customerName ? <span className="text-[#000000]"> · {s.customerName}</span> : null}{s?.phone ? <span className="text-[#000000]/60"> • {s.phone}</span> : null}</td>
+                    <td className="p-4 text-xs font-bold">{p.installmentNumber}{s ? ` of ${s.totalInstallments}` : ''}</td>
+                    <td className="p-4 font-black text-[#000000] font-mono">{formatCurrency(p.amountPaid)}</td>
+                    <td className="p-4 text-xs">{p.goldGrams != null && p.goldRate ? <><span className="font-black text-amber-700">{p.goldGrams.toFixed(3)} g</span><span className="text-[#000000]"> @ {formatCurrency(p.goldRate)}/g{p.goldPurity ? ` ${p.goldPurity}` : ''}</span></> : '—'}</td>
+                    <td className="p-4 text-xs">{paymentMethodLabel(p.paymentMethod)}</td>
+                    <td className="p-4 text-xs text-[#000000]">{p.createdBy || '—'}</td>
+                    <td className="p-4 text-xs text-[#000000] max-w-[200px] truncate" title={p.notes}>{p.notes || '—'}</td>
+                    <td className="p-4">
                       {s && <div className="flex items-center gap-1.5">
                         <button type="button" onClick={() => void reprintFromHistory(p, 'whatsapp')} title="Send receipt on WhatsApp" aria-label="Send receipt on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}><WhatsAppIcon className="w-4 h-4" /></button>
                         <button type="button" onClick={() => void reprintFromHistory(p, 'print')} title="View / print receipt" aria-label="View receipt" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}><ReceiptText className="w-4 h-4" /></button>
@@ -1107,7 +1107,7 @@ export default function Schemes() {
             <p className="text-sm text-[#000000]">{collectInstallments.length ? 'All installments are paid.' : 'Loading installments…'}</p>
           ) : <>
             <div className="rounded-xl bg-emerald-50 py-4 text-center">
-              <p className="text-[11px] font-black uppercase tracking-widest text-emerald-600">
+              <p className="text-[11px] font-black uppercase tracking-wider text-emerald-600">
                 {collectSelected.length > 1
                   ? `Installments ${collectSelected[0].installmentNumber}–${collectSelected[collectSelected.length - 1].installmentNumber} of ${collectScheme.totalInstallments}`
                   : `Installment ${nextInstallment.installmentNumber} of ${collectScheme.totalInstallments}`}
@@ -1122,7 +1122,7 @@ export default function Schemes() {
             {pendingInstallments.length > 1 && (
               <div className="rounded-xl border border-black/10 p-3 space-y-3">
                 <div>
-                  <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">How many installments?</p>
+                  <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#000000]">How many installments?</p>
                   <div className="flex flex-wrap gap-1.5">
                     {[1, 2, 3, 6, 12].filter((n) => n <= pendingInstallments.length).concat(pendingInstallments.length > 12 || ![1, 2, 3, 6, 12].includes(pendingInstallments.length) ? [pendingInstallments.length] : []).map((n) => (
                       <button key={n} type="button" onClick={() => { setCollectCount(n); setCollectAmountText('') }}
@@ -1170,7 +1170,7 @@ export default function Schemes() {
             <Field label="Notes"><input className={inputClass} value={collectNotes} onChange={(e) => setCollectNotes(e.target.value)} placeholder="Optional (e.g. UPI ref no.)" /></Field>
             {previousPayments.length > 0 && (
               <div>
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Previous payments</p>
+                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#000000]">Previous payments</p>
                 <div className="max-h-32 overflow-y-auto space-y-1">
                   {previousPayments.slice().reverse().map((p) => (
                     <div key={p.id} className="flex justify-between rounded-lg bg-black/[0.03] px-3 py-1.5 text-xs"><span className="font-bold">#{p.installmentNumber} • {fmtDate(p.paymentDate)} • {paymentMethodLabel(p.paymentMethod)}{p.goldGrams ? ` • ${p.goldGrams.toFixed(3)} g` : ''}</span><span className="font-black font-mono">{formatCurrency(p.amountPaid)}</span></div>
@@ -1454,7 +1454,7 @@ export default function Schemes() {
           </div>
           <div className="mt-2 overflow-x-auto rounded-xl border border-black/10">
             <table className="w-full text-left text-xs whitespace-nowrap">
-              <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]"><tr>{['#', 'Due', 'Amount', 'Status', 'Paid On', 'Method', 'Gold Rate', 'Gold (g)', 'Receipt', ''].map((h) => <th key={h} className="px-4 py-3 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+              <thead className="text-[11px] font-black uppercase tracking-wider text-black bg-white"><tr>{['#', 'Due', 'Amount', 'Status', 'Paid On', 'Method', 'Gold Rate', 'Gold (g)', 'Receipt', ''].map((h) => <th key={h} className="px-4 py-3 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-black/5">
                 {listed.length === 0 && <tr><td colSpan={10} className="px-4 py-6 text-center text-black/50">Nothing here.</td></tr>}
                 {listed.slice(0, instShown).map((i) => (

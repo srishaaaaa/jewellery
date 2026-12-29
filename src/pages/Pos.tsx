@@ -2068,7 +2068,7 @@ export default function Pos(props: PosProps = {}) {
             {showMoreDetails && (
               <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
                 <fieldset className="min-w-0 space-y-3 rounded-xl border border-black/10 p-3">
-                  <legend className="px-1 text-[10px] font-black uppercase tracking-[0.15em] text-[var(--accent)]">Personal</legend>
+                  <legend className="px-1 text-[10px] font-black uppercase tracking-wider text-[var(--accent)]">Personal</legend>
                   <div className="min-w-0"><span className={posLabel}>Birthday</span><DateInputDDMMYYYY value={customerBirthday} onChange={setCustomerBirthday} placeholder="DD/MM/YYYY" className="!h-10 !rounded-lg !px-3 !py-0" /></div>
                   <div className="min-w-0"><span className={posLabel}>Anniversary</span><DateInputDDMMYYYY value={customerAnniversary} onChange={setCustomerAnniversary} placeholder="DD/MM/YYYY" className="!h-10 !rounded-lg !px-3 !py-0" /></div>
                   <label className="block min-w-0">
@@ -2077,7 +2077,7 @@ export default function Pos(props: PosProps = {}) {
                   </label>
                 </fieldset>
                 <fieldset className="min-w-0 space-y-3 rounded-xl border border-black/10 p-3">
-                  <legend className="px-1 text-[10px] font-black uppercase tracking-[0.15em] text-[var(--accent)]">Bill</legend>
+                  <legend className="px-1 text-[10px] font-black uppercase tracking-wider text-[var(--accent)]">Bill</legend>
                   <label className="block min-w-0">
                     <span className={posLabel}>Billing date &amp; time</span>
                     <input id="pos-billing-date" type="datetime-local" value={billingDate} onChange={e => setBillingDate(e.target.value)} className={`${posField} cursor-pointer`} title="Leave blank for now" />
@@ -2093,7 +2093,7 @@ export default function Pos(props: PosProps = {}) {
                   </label>
                 </fieldset>
                 <fieldset className="min-w-0 space-y-3 rounded-xl border border-black/10 p-3">
-                  <legend className="px-1 text-[10px] font-black uppercase tracking-[0.15em] text-[var(--accent)]">ID &amp; tax</legend>
+                  <legend className="px-1 text-[10px] font-black uppercase tracking-wider text-[var(--accent)]">ID &amp; tax</legend>
                   <label className="block min-w-0">
                     <span className={posLabel}>Customer GSTIN</span>
                     <input type="text" value={customerGstin} maxLength={15} onChange={e => setCustomerGstin(e.target.value.toUpperCase())} placeholder="For business customers" className={posField} />
@@ -2138,7 +2138,7 @@ export default function Pos(props: PosProps = {}) {
             </div>
 
             {/* Table Header */}
-            <div className="hidden md:grid grid-cols-[1fr_100px_120px_40px] gap-4 mx-4 sm:mx-6 pb-3 pt-4 border-b border-black/10 text-[9px] font-black text-[#000000] uppercase tracking-[0.15em]">
+            <div className="hidden md:grid grid-cols-[1fr_100px_120px_40px] gap-4 mx-4 sm:mx-6 pb-3 pt-4 border-b border-black/10 text-[9px] font-black text-[#000000] uppercase tracking-wider">
               <span className="pl-2">Item Name / Jewellery Details</span>
               <span className="text-center">Price (₹)</span>
               <span className="text-center">Qty</span>
@@ -2597,7 +2597,7 @@ export default function Pos(props: PosProps = {}) {
                           {(['value', 'grams'] as const).map((m) => (
                             <button key={m} type="button" disabled={m === 'grams' && !canRedeemByGrams}
                               onClick={() => { setSchemeMode(m); setSchemeUseAmount(String(Math.min(m === 'grams' ? schemeGramValue : schemeBalance(appliedScheme), Math.max(0, total)))) }}
-                              className={`h-8 rounded-lg border-2 text-[10px] font-bold uppercase tracking-[0.15em] transition-colors disabled:opacity-40 ${schemeMode === m && (m === 'value' || canRedeemByGrams) ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white text-[#000000] border-black/10'}`}>
+                              className={`h-8 rounded-lg border-2 text-[10px] font-bold uppercase tracking-wider transition-colors disabled:opacity-40 ${schemeMode === m && (m === 'value' || canRedeemByGrams) ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white text-[#000000] border-black/10'}`}>
                               {m === 'value' ? `By value ${formatCurrency(schemeBalance(appliedScheme))}` : `By grams ${schemeGramsLeft(appliedScheme).toFixed(3)} g`}
                             </button>
                           ))}
@@ -2709,7 +2709,7 @@ export default function Pos(props: PosProps = {}) {
               {/* Old gold taken in exchange */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.14em] text-[#000000]/70">Old Gold Exchange</label>
+                  <label className="block text-[9px] font-black uppercase tracking-[0.14em] text-black/70">Old Gold Exchange</label>
                   <button type="button" onClick={() => { setOldGoldForm(EMPTY_OLD_GOLD); setOldGoldOpen(true) }} className="h-7 px-2.5 bg-[var(--accent-a5)] text-[var(--accent)] border border-[var(--accent-a30)] hover:bg-[var(--accent-a10)] rounded-lg text-[10px] font-black">+ Add</button>
                 </div>
                 {oldGoldEntries.length === 0 ? (
@@ -2898,7 +2898,7 @@ export default function Pos(props: PosProps = {}) {
                     : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50'
                 }`}
               >
-                <span className="text-[10px] font-bold uppercase tracking-[0.15em]">Bill on Credit (Pay Later)</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider">Bill on Credit (Pay Later)</span>
                 <span className={`text-[9px] font-black px-2 py-0.5 rounded-full ${paymentType === 'credit' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700'}`}>
                   {paymentType === 'credit' ? 'ON' : 'OFF'}
                 </span>
@@ -2909,7 +2909,7 @@ export default function Pos(props: PosProps = {}) {
               <div>
                 {paymentType === 'credit' ? (
                   <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
-                    <label className="block text-[10px] font-black text-amber-900 tracking-wider uppercase mb-0.5">
+                    <label className="block text-[9px] font-black text-amber-900 tracking-wider uppercase mb-0.5">
                       Credit Sale — Due Date <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -2925,7 +2925,7 @@ export default function Pos(props: PosProps = {}) {
                   </div>
                 ) : paymentType === 'split' ? (
                 <div className="space-y-2 rounded-xl border border-black/10 bg-[#FAFAFA] p-3">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.14em] text-[#000000]/70">
+                  <label className="block text-[9px] font-black uppercase tracking-[0.14em] text-black/70">
                     Split Payment (₹)
                   </label>
                   {mixedParts.map((part, idx) => (
@@ -3104,7 +3104,7 @@ export default function Pos(props: PosProps = {}) {
                   <label className="block col-span-2 sm:col-span-1"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Tested purity %</span><input type="number" min="0" max="100" step="0.01" value={oldGoldForm.testedPurity} onChange={e => setOldGoldForm(f => ({ ...f, testedPurity: e.target.value }))} placeholder="e.g. 91.6" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">Weight</p>
+                  <p className="mb-2 text-[11px] font-black uppercase tracking-wider text-[#A88426]">Weight</p>
                   <div className="grid grid-cols-3 gap-3">
                     <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Gross (g) *</span><input type="number" min="0" step="0.001" value={oldGoldForm.grossWeight} onChange={e => setOldGoldForm(f => ({ ...f, grossWeight: e.target.value }))} placeholder="0.000" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
                     <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Stone (g)</span><input type="number" min="0" step="0.001" value={oldGoldForm.stoneWeight} onChange={e => setOldGoldForm(f => ({ ...f, stoneWeight: e.target.value }))} placeholder="0.000" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
@@ -3112,7 +3112,7 @@ export default function Pos(props: PosProps = {}) {
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">Value</p>
+                  <p className="mb-2 text-[11px] font-black uppercase tracking-wider text-[#A88426]">Value</p>
                   <div className="grid grid-cols-3 gap-3">
                     <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Melting %</span><input type="number" min="0" max="100" step="0.01" value={oldGoldForm.meltingDeduction} onChange={e => setOldGoldForm(f => ({ ...f, meltingDeduction: e.target.value }))} placeholder="0" className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
                     <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#000000]">Rate ₹/g</span><input type="number" min="0" step="0.01" value={oldGoldForm.exchangeRate} onChange={e => setOldGoldForm(f => ({ ...f, exchangeRate: e.target.value }))} placeholder={suggestedOldGoldRate ? String(suggestedOldGoldRate) : 'Rate'} className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] placeholder:text-black/35 placeholder:font-normal" /></label>
@@ -3150,8 +3150,8 @@ export default function Pos(props: PosProps = {}) {
               <button type="button" onClick={() => setQuoteOpen(false)} className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 shrink-0"><X size={20} /></button>
             </div>
             <p className="text-xs font-semibold text-[#000000]">Customer: {customer.name || '—'} {customer.phone ? `• ${customer.phone}` : ''}</p>
-            <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Valid until</span><input type="date" value={quoteValidUntil} min={toLocalDateStr(new Date())} onChange={e => setQuoteValidUntil(e.target.value)} className="h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold outline-none focus:border-[var(--accent)]" /></label>
-            <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Notes</span><input value={quoteNotes} onChange={e => setQuoteNotes(e.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" placeholder="Optional" /></label>
+            <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Valid until</span><input type="date" value={quoteValidUntil} min={toLocalDateStr(new Date())} onChange={e => setQuoteValidUntil(e.target.value)} className="h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold outline-none focus:border-[var(--accent)]" /></label>
+            <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Notes</span><input value={quoteNotes} onChange={e => setQuoteNotes(e.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" placeholder="Optional" /></label>
             {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
             <div className="flex gap-3"><button type="button" onClick={() => setQuoteOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" disabled={saving} onClick={() => void saveQuotation()} className="flex-[1.5] rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save Quotation'}</button></div>
           </div>
@@ -3175,13 +3175,13 @@ export default function Pos(props: PosProps = {}) {
               <div className="mt-2 max-h-16 sm:max-h-24 space-y-1 overflow-y-auto border-t border-violet-200 pt-2">{billItems.map(item => <div key={item.id} className="flex justify-between gap-3 text-xs"><span className="break-words">{item.qty}× {item.name}</span><span className="font-bold font-mono">{formatCurrency(item.lineTotal)}</span></div>)}</div>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Deposit received *</span><input required autoFocus type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()} min="0.01" max={Math.max(0, total - 0.01)} step="0.01" value={depositForm.amount} onChange={e => setDepositForm({...depositForm, amount:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-600"/></label>
-              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Remaining balance</span><div className="rounded-xl bg-red-50 px-3 py-2.5 text-sm font-black text-red-700 font-mono">{formatCurrency(Math.max(0,total-Number(depositForm.amount||0)))}</div></label>
-              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Expected delivery *</span><input required type="date" value={depositForm.expectedDeliveryDate} onChange={e => setDepositForm({...depositForm, expectedDeliveryDate:e.target.value})} className="block h-[42px] w-full min-w-0 max-w-full appearance-none rounded-xl border bg-white px-3 py-2.5 text-left text-sm font-bold outline-none focus:border-violet-600"/></label>
-              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Payment method *</span><select value={depositForm.paymentMethod} onChange={e => setDepositForm({...depositForm,paymentMethod:e.target.value as AdvancePaymentMethod})} className="h-[42px] w-full rounded-xl border bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-600 touch-manipulation"><option value="cash">Cash</option><option value="upi">QR</option><option value="card">Card</option></select></label>
-              <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Delivery address</span><textarea value={depositForm.address} onChange={e => setDepositForm({...depositForm,address:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-violet-600" rows={2}/></label>
-              <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Reference Number</span><input value={depositForm.referenceNumber} onChange={e => setDepositForm({...depositForm,referenceNumber:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-violet-600" placeholder="e.g. PO-001, booking ref (optional)"/></label>
-              <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Remarks</span><textarea value={depositForm.remarks} onChange={e => setDepositForm({...depositForm,remarks:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-violet-600" rows={2}/></label>
+              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Deposit received *</span><input required autoFocus type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()} min="0.01" max={Math.max(0, total - 0.01)} step="0.01" value={depositForm.amount} onChange={e => setDepositForm({...depositForm, amount:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-600"/></label>
+              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Remaining balance</span><div className="rounded-xl bg-red-50 px-3 py-2.5 text-sm font-black text-red-700 font-mono">{formatCurrency(Math.max(0,total-Number(depositForm.amount||0)))}</div></label>
+              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Expected delivery *</span><input required type="date" value={depositForm.expectedDeliveryDate} onChange={e => setDepositForm({...depositForm, expectedDeliveryDate:e.target.value})} className="block h-[42px] w-full min-w-0 max-w-full appearance-none rounded-xl border bg-white px-3 py-2.5 text-left text-sm font-bold outline-none focus:border-violet-600"/></label>
+              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Payment method *</span><select value={depositForm.paymentMethod} onChange={e => setDepositForm({...depositForm,paymentMethod:e.target.value as AdvancePaymentMethod})} className="h-[42px] w-full rounded-xl border bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-600 touch-manipulation"><option value="cash">Cash</option><option value="upi">QR</option><option value="card">Card</option></select></label>
+              <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Delivery address</span><textarea value={depositForm.address} onChange={e => setDepositForm({...depositForm,address:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-violet-600" rows={2}/></label>
+              <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Reference Number</span><input value={depositForm.referenceNumber} onChange={e => setDepositForm({...depositForm,referenceNumber:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-violet-600" placeholder="e.g. PO-001, booking ref (optional)"/></label>
+              <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Remarks</span><textarea value={depositForm.remarks} onChange={e => setDepositForm({...depositForm,remarks:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-violet-600" rows={2}/></label>
             </div>
             {error && <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
             </div>

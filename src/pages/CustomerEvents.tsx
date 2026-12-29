@@ -234,7 +234,7 @@ export default function CustomerEvents() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Birthdays &amp; Anniversaries</h2>
-          <p className="mt-1 text-xs font-semibold text-[#000000]">
+          <p className="text-xs text-black/70 font-semibold mt-1">
             Keep track of customer birthdays and anniversaries, and send them a wish when the day comes.
           </p>
         </div>
@@ -260,7 +260,7 @@ export default function CustomerEvents() {
           <div key={label} className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
                 <p className="mt-2 text-2xl font-black text-[#000000]">{value}</p>
               </div>
               <div className={`rounded-xl p-3 ${color}`}><Icon size={21} /></div>
@@ -354,13 +354,13 @@ export default function CustomerEvents() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-t border-black/10 text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
+              <thead className="border-t border-black/10 text-[10px] font-bold uppercase tracking-wider text-[#000000] bg-[#F9FAFB]">
                 <tr>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">#</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Name</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Phone</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Date</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Actions</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">#</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Name</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Phone</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Date</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5">
@@ -368,15 +368,15 @@ export default function CustomerEvents() {
                   const isBirthdayToday = isTodayMonthDay(c.birthday)
                   return (
                     <tr key={c.id} className={`transition-colors ${isBirthdayToday ? 'bg-pink-50/60 hover:bg-pink-50' : 'hover:bg-emerald-50/30'}`}>
-                      <td className="px-4 py-3.5 text-[#9CA3AF]">{idx + 1}</td>
-                      <td className="px-4 py-3.5 font-bold text-[#000000]">{c.name || '—'}</td>
-                      <td className="px-4 py-3.5 text-[#000000]">{formatPhoneDisplay(c.phone)}</td>
-                      <td className="px-4 py-3.5">
+                      <td className="p-4 text-[#9CA3AF]">{idx + 1}</td>
+                      <td className="p-4 font-bold text-[#000000]">{c.name || '—'}</td>
+                      <td className="p-4 text-[#000000]">{formatPhoneDisplay(c.phone)}</td>
+                      <td className="p-4">
                         <span className={isBirthdayToday ? 'inline-flex items-center gap-1 rounded-full bg-pink-100 px-2.5 py-1 text-[10px] font-black text-pink-700' : 'text-[#000000]'}>
                           {isBirthdayToday && <Cake size={11} />} {formatMonthDay(c.birthday)}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="p-4">
                         <div className="flex items-center gap-1.5">
                           {isBirthdayToday && (
                             <button
@@ -443,13 +443,13 @@ export default function CustomerEvents() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-t border-black/10 text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
+              <thead className="border-t border-black/10 text-[10px] font-bold uppercase tracking-wider text-[#000000] bg-[#F9FAFB]">
                 <tr>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">#</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Name</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Phone</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Date</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Actions</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">#</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Name</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Phone</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Date</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5">
@@ -457,15 +457,15 @@ export default function CustomerEvents() {
                   const isAnniversaryToday = isTodayMonthDay(c.anniversary)
                   return (
                     <tr key={c.id} className={`transition-colors ${isAnniversaryToday ? 'bg-rose-50/60 hover:bg-rose-50' : 'hover:bg-emerald-50/30'}`}>
-                      <td className="px-4 py-3.5 text-[#9CA3AF]">{idx + 1}</td>
-                      <td className="px-4 py-3.5 font-bold text-[#000000]">{c.name || '—'}</td>
-                      <td className="px-4 py-3.5 text-[#000000]">{formatPhoneDisplay(c.phone)}</td>
-                      <td className="px-4 py-3.5">
+                      <td className="p-4 text-[#9CA3AF]">{idx + 1}</td>
+                      <td className="p-4 font-bold text-[#000000]">{c.name || '—'}</td>
+                      <td className="p-4 text-[#000000]">{formatPhoneDisplay(c.phone)}</td>
+                      <td className="p-4">
                         <span className={isAnniversaryToday ? 'inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-black text-rose-700' : 'text-[#000000]'}>
                           {isAnniversaryToday && <Heart size={11} />} {formatMonthDay(c.anniversary)}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="p-4">
                         <div className="flex items-center gap-1.5">
                           {isAnniversaryToday && (
                             <button

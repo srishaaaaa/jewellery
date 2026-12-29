@@ -357,14 +357,14 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
           {/* Desktop table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-black/10 text-xs font-bold text-gray-700 bg-[#F9FAFB]">
+              <thead className="border-b border-black/10 text-xs font-black text-gray-700 bg-white">
                 <tr>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Invoice</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Customer</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Sale Date</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Due Date</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Amount</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Actions</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Invoice</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Customer</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Sale Date</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Due Date</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Amount</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -474,14 +474,14 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
           {/* Desktop table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-black/10 text-xs font-bold text-gray-700 bg-[#F9FAFB]">
+              <thead className="border-b border-black/10 text-xs font-black text-gray-700 bg-white">
                 <tr>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Invoice</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Customer</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Sale Date</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Paid On</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Amount</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Actions</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Invoice</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Customer</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Sale Date</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Paid On</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Amount</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

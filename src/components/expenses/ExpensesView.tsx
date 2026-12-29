@@ -347,10 +347,10 @@ export const ExpensesView: React.FC = () => {
                 <thead className="bg-[#FAFAFA] border-b border-black/10 select-none">
                   <tr>
                     {['Date', 'Expense', 'Category', 'Paid via'].map(h => (
-                      <th key={h} className="p-3 text-[10px] font-black text-[#000000] uppercase tracking-wider">{h}</th>
+                      <th key={h} className="p-3 text-[11px] font-black text-black uppercase tracking-wider">{h}</th>
                     ))}
-                    <th className="p-3 text-[10px] font-black text-[#000000] uppercase tracking-wider text-right">Amount</th>
-                    <th className="p-3 text-[10px] font-black text-[#000000] uppercase tracking-wider text-right">Actions</th>
+                    <th className="p-3 text-[11px] font-black text-black uppercase tracking-wider text-right">Amount</th>
+                    <th className="p-3 text-[11px] font-black text-black uppercase tracking-wider text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>

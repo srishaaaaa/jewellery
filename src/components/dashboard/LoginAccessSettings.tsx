@@ -14,7 +14,7 @@ const PANELS: Array<[string, string]> = [
 
 type StaffRow = { id?: string; name: string; login_id: string; passcode: string; panels: string[]; active: boolean; has_passcode?: boolean }
 
-const label = 'block text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]/60 mb-2'
+const label = 'block text-[10px] font-black uppercase tracking-wider text-[#000000]/60 mb-2'
 const input = 'w-full h-11 rounded-xl border border-black/10 bg-white pl-10 pr-11 text-sm font-semibold text-[#000000] outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25'
 const plainInput = 'w-full h-11 rounded-xl border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25'
 const blackBtn = 'inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-[var(--accent-dark)] disabled:opacity-50 cursor-pointer'

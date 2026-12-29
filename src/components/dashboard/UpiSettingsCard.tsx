@@ -5,7 +5,7 @@ import { isValidUpiId } from '../../lib/upi'
 import { loadUpiConfig } from '../../lib/upiConfig'
 import { UpiQr } from '../UpiQr'
 
-const label = 'block text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]/60 mb-2'
+const label = 'block text-[10px] font-black uppercase tracking-wider text-[#000000]/60 mb-2'
 const input = 'w-full rounded-xl border border-black/10 bg-white px-3 py-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37]'
 type SavedUpi = { id: string; name: string }
 const DAY_OPTIONS: Array<[number, string]> = [[7, '7 days before'], [3, '3 days before'], [1, '1 day before'], [0, 'On the due date'], [-1, 'When overdue']]

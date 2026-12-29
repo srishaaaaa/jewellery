@@ -21,7 +21,7 @@ import {
 } from '../services/purchaseService'
 import { useCustomMetals } from '../lib/customMetals'
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 const cellInput = 'w-full h-[38px] rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-[#000000] outline-none focus:border-[#D4AF37] disabled:bg-black/[0.03] placeholder:text-black/35 placeholder:font-normal'
 const fmtDate = (iso: string | null | undefined) => {
@@ -325,7 +325,7 @@ export default function Purchases() {
   const statCard = (label: string, value: string, hint: string, Icon: typeof FileText, tone: string) => (
     <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[10px] font-black uppercase tracking-[0.15em] text-[#A88426]">{label}</p>
+        <p className="truncate text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="h-4 w-4" /></span>
       </div>
       <p className="mt-1 truncate text-2xl font-black tabular-nums text-[#000000]">{value}</p>
@@ -455,7 +455,7 @@ export default function Purchases() {
                   <div className="space-y-3 border-t border-black/10 bg-[#FAFAF7] px-4 py-4">
                     <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/60"><tr>{['Item', 'Metal / Purity', 'Gross', 'Net', 'Rate', 'Making + Other', 'Pcs', 'Amount'].map((h, k) => <th key={h} className={`px-3 py-2.5 whitespace-nowrap ${k >= 2 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
+                        <thead className="bg-white text-[11px] font-black uppercase tracking-wider text-black"><tr>{['Item', 'Metal / Purity', 'Gross', 'Net', 'Rate', 'Making + Other', 'Pcs', 'Amount'].map((h, k) => <th key={h} className={`px-3 py-2.5 whitespace-nowrap ${k >= 2 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
                         <tbody className="divide-y divide-black/5">
                           {p.items.map((i, k) => {
                             const t = normalizeMetalType(i.metal_type)
@@ -499,7 +499,7 @@ export default function Purchases() {
       const sForm = supplierEdit ?? { form: emptySupplier }
       const setSField = (key: keyof SupplierInput, v: string) => setSupplierEdit((cur) => ({ ...(cur ?? {}), form: { ...(cur?.form ?? emptySupplier), [key]: v } }))
       const sField = 'w-full h-10 rounded-xl border border-black/10 bg-[#FAFAF7] px-3 text-sm font-semibold text-[#000000] outline-none transition-colors focus:border-[#D4AF37] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/20 placeholder:font-normal placeholder:text-black/35'
-      const sLabel = 'mb-1.5 block text-[10px] font-black uppercase tracking-[0.15em] text-black/55'
+      const sLabel = 'mb-1.5 block text-[10px] font-black uppercase tracking-wider text-black/55'
       return (
         <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
           {/* Add / edit supplier */}
@@ -613,7 +613,7 @@ export default function Purchases() {
             {lines.map((l, idx) => (
               <div key={idx} className="rounded-xl border border-black/10 bg-[#FAFAF7] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-black uppercase tracking-[0.15em] text-[#A88426]">Item {idx + 1}</p>
+                  <p className="text-[11px] font-black uppercase tracking-wider text-[#A88426]">Item {idx + 1}</p>
                   {lines.length > 1 && <button type="button" onClick={() => setLines((cur) => cur.filter((_, i) => i !== idx))} className="text-xs font-black text-red-600">Remove</button>}
                 </div>
                 <div className="grid gap-x-3 gap-y-3 grid-cols-2 sm:grid-cols-4 items-end">
@@ -691,7 +691,7 @@ export default function Purchases() {
                     <dd className={`text-lg font-black tabular-nums ${purchaseTotal - n(pForm.paid) > 0 ? 'text-red-600' : 'text-emerald-700'} font-mono`}>{formatCurrency(Math.max(0, purchaseTotal - n(pForm.paid)))}</dd>
                   </div>
                 </dl>
-                <label className="mt-5 block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Notes</span>
+                <label className="mt-5 block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Notes</span>
                   <textarea rows={2} className={`${inputClass} resize-none`} value={pForm.notes} onChange={(e) => setPForm((f) => ({ ...f, notes: e.target.value }))} placeholder="Any remarks…" />
                 </label>
                 <button disabled={saving} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#A88426] text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] disabled:opacity-50 cursor-pointer">
@@ -719,7 +719,7 @@ export default function Purchases() {
         {modalError && <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
         <div className="mt-4 overflow-x-auto rounded-xl border border-black/10">
           <table className="w-full text-left text-xs">
-            <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]"><tr>{['Item', 'Metal', 'Gross / Stone / Net', 'Rate', 'Making + Other', 'Pcs', 'Amount'].map((h) => <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+            <thead className="text-[11px] font-black uppercase tracking-wider text-black bg-white"><tr>{['Item', 'Metal', 'Gross / Stone / Net', 'Rate', 'Making + Other', 'Pcs', 'Amount'].map((h) => <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {detail.items.map((i, k) => (
                 <tr key={k}>

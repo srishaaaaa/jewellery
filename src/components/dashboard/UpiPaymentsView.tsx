@@ -132,7 +132,7 @@ export default function UpiPaymentsView() {
       <div className="flex flex-col gap-4">
         <div>
           <h2 className="flex items-center gap-3 text-[28px] font-black tracking-tight text-[#000000]"><QrCode className="w-7 h-7 text-[#A88426]" /> UPI Payments</h2>
-          <p className="mt-1 text-xs font-semibold text-[#000000]">"Customer says paid by UPI" claims. Check your UPI app or bank statement before confirming — a claim, screenshot or QR scan is not proof of payment.</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">"Customer says paid by UPI" claims. Check your UPI app or bank statement before confirming — a claim, screenshot or QR scan is not proof of payment.</p>
         </div>
         <PeriodBar preset={period} from={range.from} to={range.to} onPreset={setPeriod}
           onFrom={(v) => { setFrom(v); setTo(range.to); setPeriod('custom') }} onTo={(v) => { setTo(v); setFrom(range.from); setPeriod('custom') }}
@@ -153,7 +153,7 @@ export default function UpiPaymentsView() {
       {(tab === 'pending' || tab === 'verified' || tab === 'rejected') && (
         <div className="overflow-x-auto rounded-xl border border-black/10 bg-white shadow-sm">
           <table className="w-full min-w-[900px] text-left text-xs">
-            <thead className="bg-[#F9FAFB] text-[10px] font-bold uppercase tracking-widest"><tr>{['Submitted', 'Customer', 'Invoice', 'Claimed', 'UTR / reference', 'Proof', tab === 'pending' ? 'Bill balance' : 'Checked', 'Actions'].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
+            <thead className="bg-white text-[11px] font-black uppercase tracking-wider"><tr>{['Submitted', 'Customer', 'Invoice', 'Claimed', 'UTR / reference', 'Proof', tab === 'pending' ? 'Bill balance' : 'Checked', 'Actions'].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {shownClaims.length === 0 ? <tr><td colSpan={8} className="p-8 text-center font-semibold text-[#000000]/60">{loading ? 'Loading…' : 'Nothing here.'}</td></tr> : shownClaims.map((c) => (
                 <tr key={c.id}>
@@ -182,7 +182,7 @@ export default function UpiPaymentsView() {
       {tab === 'links' && (
         <div className="overflow-x-auto rounded-xl border border-black/10 bg-white shadow-sm">
           <table className="w-full min-w-[820px] text-left text-xs">
-            <thead className="bg-[#F9FAFB] text-[10px] font-bold uppercase tracking-widest"><tr>{['Created', 'Customer', 'Invoice', 'Amount', 'Expires', 'Status', 'Actions'].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
+            <thead className="bg-white text-[11px] font-black uppercase tracking-wider"><tr>{['Created', 'Customer', 'Invoice', 'Amount', 'Expires', 'Status', 'Actions'].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {links.filter((l) => match(l.orders) && inRange(l.created_at.slice(0, 10), range.from, range.to)).map((l) => {
                 const st = linkState(l)
@@ -208,7 +208,7 @@ export default function UpiPaymentsView() {
       {tab === 'registrations' && (
         <div className="overflow-x-auto rounded-xl border border-black/10 bg-white shadow-sm">
           <table className="w-full min-w-[600px] text-left text-xs">
-            <thead className="bg-[#F9FAFB] text-[10px] font-bold uppercase tracking-widest"><tr>{['Asked on', 'Mobile', 'Name given', 'Status', 'Actions'].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
+            <thead className="bg-white text-[11px] font-black uppercase tracking-wider"><tr>{['Asked on', 'Mobile', 'Name given', 'Status', 'Actions'].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {regs.length === 0 ? <tr><td colSpan={5} className="p-8 text-center text-[#000000]/60">No requests.</td></tr> : regs.map((r) => (
                 <tr key={r.id}>

@@ -575,7 +575,7 @@ export default function ImageMappingTool() {
                 {/* Product search + select */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#000000] mb-1.5">
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                       Search Product
                     </label>
                     <div className="relative">
@@ -591,7 +591,7 @@ export default function ImageMappingTool() {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#000000] mb-1.5">
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                       Select Product <span className="text-red-400">*</span>
                     </label>
                     <div className="relative">
@@ -617,7 +617,7 @@ export default function ImageMappingTool() {
                   {/* Variant selector — only when product has variants */}
                   {selectedProductVariants.length > 0 && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-widest text-[#000000] mb-1.5">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
                         Select Variant <span className="text-[#9BAB9A]">(optional — leave blank to map to product)</span>
                       </label>
                       <div className="relative">

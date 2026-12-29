@@ -296,7 +296,7 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
             <div className="bg-white border border-[var(--accent-a40)] rounded-xl p-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-dark)] flex items-center gap-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-dark)] flex items-center gap-1">
                     <Package size={12} /> Product
                   </div>
                   <div className="text-sm sm:text-[15px] font-black text-black break-words mt-1 leading-snug">

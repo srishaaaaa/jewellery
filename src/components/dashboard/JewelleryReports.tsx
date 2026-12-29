@@ -220,7 +220,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
     </button>
   )
 
-  const th = 'px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap'
+  const th = 'px-4 py-4 text-[11px] font-black uppercase tracking-wider text-black whitespace-nowrap'
   const td = 'px-3 py-2.5 text-[12px] text-[#000000] whitespace-nowrap'
 
   /** A card with one breakdown table; each row carries a share bar and the table ends in a total. */
@@ -238,7 +238,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
         </div>
         <div className={`flex-1 overflow-auto rounded-xl border border-black/10 ${tall ? 'max-h-[560px]' : 'max-h-[300px]'}`}>
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-[#F9FAFB]"><tr>{[keyHeader, countHeader, 'Amount'].map((h, k) => <th key={h} className={`${th} ${k ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
+            <thead className="sticky top-0 z-10 bg-white"><tr>{[keyHeader, countHeader, 'Amount'].map((h, k) => <th key={h} className={`${th} ${k ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {list.length === 0 ? (
                 <tr><td colSpan={3} className="px-4 py-8 text-center text-xs text-black/50">No sales in this period.</td></tr>
@@ -308,7 +308,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
           </div>
           <div className="flex-1 overflow-x-auto rounded-xl border border-black/10">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F9FAFB]"><tr>{['Metal', 'Pieces', 'Gross Wt', 'Net Wt', 'Amount'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+              <thead className="bg-white"><tr>{['Metal', 'Pieces', 'Gross Wt', 'Net Wt', 'Amount'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-black/5">
                 {sales.byMetal.length === 0 ? (
                   <tr><td colSpan={5} className="px-4 py-8 text-center text-xs text-[#000000]">No jewellery sales in this period.</td></tr>
@@ -341,7 +341,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
               ['Discounts', sales.charges.discounts],
             ] as const).map(([label, value]) => (
               <div key={label} className="rounded-xl border border-black/10 bg-white p-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#000000]">{label}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
                 <p className={`mt-1 text-[17px] font-extrabold ${label === 'Discounts' ? 'text-red-600' : 'text-[#000000]'} font-mono`}>{formatCurrency(value)}</p>
               </div>
             ))}
@@ -358,7 +358,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
         </div>
         <div className="overflow-x-auto rounded-xl border border-black/10">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F9FAFB]"><tr>{['Metal / Purity', 'Items', 'Pieces', 'Gross Wt', 'Net Wt', 'Estimated Value'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead className="bg-white"><tr>{['Metal / Purity', 'Items', 'Pieces', 'Gross Wt', 'Net Wt', 'Estimated Value'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {inventory.list.length === 0 ? (
                 <tr><td colSpan={6} className="px-4 py-8 text-center text-xs text-[#000000]">No jewellery items in the catalogue.</td></tr>
@@ -397,7 +397,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
         </div>
         <div className="overflow-x-auto rounded-xl border border-black/10">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F9FAFB]"><tr>{['Date', 'Invoice', 'Item', 'Metal', 'Weight', 'Rate', 'Making', 'Wastage', 'Final Amount'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead className="bg-white"><tr>{['Date', 'Invoice', 'Item', 'Metal', 'Weight', 'Rate', 'Making', 'Wastage', 'Final Amount'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {sales.rows.length === 0 ? (
                 <tr><td colSpan={9} className="px-4 py-8 text-center text-xs text-[#000000]">No jewellery sales in this period.</td></tr>
@@ -430,7 +430,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
           </div>
           <div className="overflow-x-auto rounded-xl border border-black/10 max-h-[420px] overflow-y-auto">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[#F9FAFB]"><tr>{['Date', 'Metal', 'Purity', 'Rate / g'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+              <thead className="sticky top-0 bg-white"><tr>{['Date', 'Metal', 'Purity', 'Rate / g'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-black/5">
                 {rates.length === 0 ? (
                   <tr><td colSpan={4} className="px-4 py-8 text-center text-xs text-[#000000]">No rates in this period.</td></tr>
@@ -457,7 +457,7 @@ export default function JewelleryReports({ orders, dateFrom, dateTo }: { orders:
           </div>
           <div className="overflow-x-auto rounded-xl border border-black/10 max-h-[420px] overflow-y-auto">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[#F9FAFB]"><tr>{['Customer', 'Scheme', 'Amount', 'Paid', 'Pending', 'Status'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+              <thead className="sticky top-0 bg-white"><tr>{['Customer', 'Scheme', 'Amount', 'Paid', 'Pending', 'Status'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-black/5">
                 {schemes.length === 0 ? (
                   <tr><td colSpan={6} className="px-4 py-8 text-center text-xs text-[#000000]">No schemes yet.</td></tr>

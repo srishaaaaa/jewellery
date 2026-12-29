@@ -1862,14 +1862,14 @@ export default function Dashboard() {
                 </div>
                 <div className="hidden md:block overflow-x-auto rounded-xl border border-black/10">
                   <table className="w-full text-xs">
-                    <thead className="text-[10px] uppercase tracking-wider text-[#000000] bg-[#F9FAFB]">
+                    <thead className="text-[11px] uppercase tracking-wider text-black bg-white">
                       <tr>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Invoice', 'பில்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Customer', 'வாடிக்கையாளர்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Total', 'மொத்தம்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Date', 'தேதி')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Type', 'வகை')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Status', 'நிலை')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Invoice', 'பில்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Customer', 'வாடிக்கையாளர்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Total', 'மொத்தம்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Date', 'தேதி')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Type', 'வகை')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Status', 'நிலை')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-black/5">
@@ -2213,16 +2213,16 @@ export default function Dashboard() {
                 </div>
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-xs">
-                    <thead className="border-b border-blue-100 sticky top-0 z-10 bg-[#F9FAFB]">
-                      <tr className="text-left text-[#000000] font-black text-[10px] uppercase tracking-wider">
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Customer', 'வாடிக்கையாளர்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Phone', 'தொலைபேசி')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Address', 'முகவரி')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">{l('Products', 'பொருட்கள்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Est. Total', 'மதிப்பீடு')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Date & Time', 'தேதி & நேரம்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Status', 'நிலை')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">{l('Details', 'விவரம்')}</th>
+                    <thead className="border-b border-blue-100 sticky top-0 z-10 bg-white">
+                      <tr className="text-left text-black font-black text-[11px] uppercase tracking-wider">
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Customer', 'வாடிக்கையாளர்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Phone', 'தொலைபேசி')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Address', 'முகவரி')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">{l('Products', 'பொருட்கள்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Est. Total', 'மதிப்பீடு')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Date & Time', 'தேதி & நேரம்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Status', 'நிலை')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">{l('Details', 'விவரம்')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-blue-50">
@@ -2324,14 +2324,14 @@ export default function Dashboard() {
                                     {its.length > 0 && (
                                       <div className="overflow-x-auto">
                                         <table className="w-full bg-white rounded-xl overflow-hidden border border-blue-100 text-xs">
-                                          <thead className="bg-[#F9FAFB]">
-                                            <tr className="text-left text-[#000000] font-black text-[10px] uppercase tracking-wider">
-                                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Product', 'பொருள்')}</th>
-                                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Variant', 'வகைப்படி')}</th>
-                                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Size / Weight', 'அளவு / எடை')}</th>
-                                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">{l('Qty', 'அளவு')}</th>
-                                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Unit Price', 'ஒரு விலை')}</th>
-                                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">{l('Line Total', 'வரி மொத்தம்')}</th>
+                                          <thead className="bg-white">
+                                            <tr className="text-left text-black font-black text-[11px] uppercase tracking-wider">
+                                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Product', 'பொருள்')}</th>
+                                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Variant', 'வகைப்படி')}</th>
+                                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Size / Weight', 'அளவு / எடை')}</th>
+                                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">{l('Qty', 'அளவு')}</th>
+                                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Unit Price', 'ஒரு விலை')}</th>
+                                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">{l('Line Total', 'வரி மொத்தம்')}</th>
                                             </tr>
                                           </thead>
                                           <tbody className="divide-y divide-black/5">
@@ -2888,12 +2888,12 @@ export default function Dashboard() {
                     ) : (
                       <div className="overflow-x-auto rounded-xl border border-[#F0EEE9]">
                         <table className="w-full text-left text-xs">
-                          <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
+                          <thead className="text-[11px] font-black uppercase tracking-wider text-black bg-white">
                             <tr>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Product</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Bills</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Qty</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Amount</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Product</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Bills</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Qty</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Amount</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-black/5">
@@ -2998,14 +2998,14 @@ export default function Dashboard() {
                     </div>
                     <div className="hidden md:block overflow-x-auto rounded-xl border border-black/10">
                       <table className="w-full text-xs">
-                        <thead className="text-[10px] uppercase tracking-wider text-[#000000] bg-[#F9FAFB]">
+                        <thead className="text-[11px] uppercase tracking-wider text-black bg-white">
                           <tr>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Invoice</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Customer</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Total</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Time</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Type</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Actions</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Invoice</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Customer</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Total</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Time</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Type</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-black/5">
@@ -3105,15 +3105,15 @@ export default function Dashboard() {
                       </div>
                       <div className="hidden md:block overflow-x-auto rounded-xl border border-black/10">
                         <table className="w-full text-left text-xs">
-                          <thead className="text-[10px] uppercase tracking-wider text-[#000000] bg-[#F9FAFB]">
+                          <thead className="text-[11px] uppercase tracking-wider text-black bg-white">
                             <tr>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">#</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Product</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Variant / SKU</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Qty Sold</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Revenue</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Bills</th>
-                              <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Avg Revenue/Bill</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">#</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Product</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Variant / SKU</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Qty Sold</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Revenue</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Bills</th>
+                              <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Avg Revenue/Bill</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-black/5">
@@ -3161,12 +3161,12 @@ export default function Dashboard() {
                   </div>
                   <div className="hidden md:block overflow-x-auto rounded-xl border border-black/10">
                     <table className="w-full text-left text-xs">
-                      <thead className="text-[10px] uppercase tracking-wider text-[#000000] bg-[#F9FAFB]">
+                      <thead className="text-[11px] uppercase tracking-wider text-black bg-white">
                         <tr>
-                          <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">#</th>
-                          <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Category', 'வகை')}</th>
-                          <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Revenue', 'வருவாய்')}</th>
-                          <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Qty Sold', 'விற்ற அளவு')}</th>
+                          <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">#</th>
+                          <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Category', 'வகை')}</th>
+                          <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Revenue', 'வருவாய்')}</th>
+                          <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Qty Sold', 'விற்ற அளவு')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-black/5">
@@ -3292,13 +3292,13 @@ export default function Dashboard() {
                     </div>
                     <div className="hidden md:block overflow-x-auto rounded-xl border border-black/10">
                       <table className="w-full text-left text-xs">
-                        <thead className="text-[10px] uppercase tracking-wider text-[#000000] bg-[#F9FAFB]">
+                        <thead className="text-[11px] uppercase tracking-wider text-black bg-white">
                           <tr>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">#</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Code</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Orders</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Total Discount</th>
-                            <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Avg Discount</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">#</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Code</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Orders</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Total Discount</th>
+                            <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Avg Discount</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-black/5">
@@ -3362,7 +3362,7 @@ export default function Dashboard() {
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
               <div className="shrink-0">
                 <h2 className="text-[28px] font-black text-[#000000] tracking-tight">{l('Order History', 'ஆர்டர் வரலாறு')}</h2>
-                <p className="text-xs text-[#000000] font-semibold mt-1">{l('Manage and track past invoices', 'பழைய பில்களை நிர்வகிக்கவும்')}</p>
+                <p className="text-xs text-black/70 font-semibold mt-1">{l('Manage and track past invoices', 'பழைய பில்களை நிர்வகிக்கவும்')}</p>
               </div>
               <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                 <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-xl p-1 gap-1 max-w-full">
@@ -3494,9 +3494,9 @@ export default function Dashboard() {
                   <thead>
                     <tr className="bg-white border-b border-black/10 select-none">
                       {['Order ID', 'Date & Time', 'Customer Name', 'Mobile Number', 'Source', 'Total Due'].map(h => (
-                        <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>
+                        <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>
                       ))}
-                      <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Status</th>
+                      <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-black/5 bg-white">
@@ -3519,8 +3519,8 @@ export default function Dashboard() {
                           <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-[#000000]">{formatPhoneWithCountryCode(o.phone).number || '—'}</td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <div className="flex flex-col items-start gap-1">
-                              <span className="px-2 py-0.5 rounded text-[9px] font-bold tracking-widest border border-[#27272A] text-[#27272A] bg-black/[0.03] uppercase">{billTypeLabel}</span>
-                              <span className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-widest border uppercase ${toNumber(o.total_gst, 0) > 0 ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-a10)]' : 'border-black/20 text-black/60 bg-black/[0.03]'}`}>{toNumber(o.total_gst, 0) > 0 ? 'GST' : 'Non-GST'}</span>
+                              <span className="px-2 py-0.5 rounded text-[9px] font-bold tracking-wider border border-[#27272A] text-[#27272A] bg-black/[0.03] uppercase">{billTypeLabel}</span>
+                              <span className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-wider border uppercase ${toNumber(o.total_gst, 0) > 0 ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-a10)]' : 'border-black/20 text-black/60 bg-black/[0.03]'}`}>{toNumber(o.total_gst, 0) > 0 ? 'GST' : 'Non-GST'}</span>
                             </div>
                           </td>
                           <td className="whitespace-nowrap px-4 py-4 text-sm font-black text-[var(--accent)] font-mono">
@@ -3614,7 +3614,7 @@ export default function Dashboard() {
                               </div>
 
                               <div className="mt-5 text-sm">
-                                <p className="pb-2 border-b border-black/10 text-[11px] font-black uppercase tracking-[0.15em] text-[#111111]">Order Items</p>
+                                <p className="pb-2 border-b border-black/10 text-[11px] font-black uppercase tracking-wider text-[#111111]">Order Items</p>
                                 <div>
                                   {detailItems.length === 0 ? (
                                     <p className="px-4 py-4 text-[#000000]/60 font-semibold">No item details saved on this bill.</p>
@@ -3774,7 +3774,7 @@ export default function Dashboard() {
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{l('Coupon Code', 'கூப்பன் குறியீடு')} *</label>
+                  <label className="block text-[9px] font-black uppercase tracking-wider text-black">{l('Coupon Code', 'கூப்பன் குறியீடு')} *</label>
                   <div className="flex gap-2">
                     <input
                       className="flex-1 uppercase tracking-[0.12em] bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm"
@@ -3800,7 +3800,7 @@ export default function Dashboard() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{l('Discount %', 'தள்ளுபடி %')} *</label>
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black">{l('Discount %', 'தள்ளுபடி %')} *</label>
                     <input
                       type="number"
                       min="1"
@@ -3812,7 +3812,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{l('Min Order (INR)', 'குறைந்த ஆர்டர் (INR)')}</label>
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black">{l('Min Order (INR)', 'குறைந்த ஆர்டர் (INR)')}</label>
                     <input
                       type="number"
                       min="0"
@@ -3826,7 +3826,7 @@ export default function Dashboard() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{l('Expiry Date', 'காலாவதி தேதி')}</label>
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black">{l('Expiry Date', 'காலாவதி தேதி')}</label>
                     <input
                       type="date"
                       className="w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm"
@@ -3835,7 +3835,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{l('Usage Limit', 'பயன்பாட்டு வரம்பு')}</label>
+                    <label className="block text-[9px] font-black uppercase tracking-wider text-black">{l('Usage Limit', 'பயன்பாட்டு வரம்பு')}</label>
                     <input
                       type="number"
                       min="1"
@@ -3849,7 +3849,7 @@ export default function Dashboard() {
 
                 <button
                   type="submit"
-                  className="w-full py-3 bg-[#A88426] hover:bg-[#8A6A1E] text-white rounded-lg font-black text-[11px] uppercase tracking-[0.15em] transition-all active:scale-[0.98] shadow-[0_8px_20px_-8px_rgba(168,132,38,0.6)] cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#A88426] hover:bg-[#8A6A1E] text-white rounded-lg font-black text-[11px] uppercase tracking-wider transition-all active:scale-[0.98] shadow-[0_8px_20px_-8px_rgba(168,132,38,0.6)] cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <Ticket className="w-3.5 h-3.5 text-white/80" />
                   {editingCouponId !== null ? l('Update Coupon', 'கூப்பனை புதுப்பி') : l('Create Coupon', 'கூப்பனை உருவாக்கு')}
@@ -4041,13 +4041,13 @@ export default function Dashboard() {
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="bg-white border-b border-black/10 uppercase tracking-widest text-[10px] text-[#000000]">
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Name', 'பெயர்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Email', 'மின்னஞ்சல்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Mobile', 'மொபைல்')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{l('Joined', 'சேர்ந்த தேதி')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">{l('Role', 'பங்கு')}</th>
-                        <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">{l('Action', 'நடவடிக்கை')}</th>
+                      <tr className="bg-white border-b border-black/10 uppercase tracking-wider text-[11px] text-black">
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Name', 'பெயர்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Email', 'மின்னஞ்சல்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Mobile', 'மொபைல்')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{l('Joined', 'சேர்ந்த தேதி')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">{l('Role', 'பங்கு')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">{l('Action', 'நடவடிக்கை')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-black/5">

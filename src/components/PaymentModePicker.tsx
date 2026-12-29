@@ -17,7 +17,7 @@ export function PaymentModePicker({ mode, onMode, split, onSplit, total, label =
   const fmt = (v: number) => v.toLocaleString('en-IN', { maximumFractionDigits: 2 })
   return (
     <div>
-      <p className="mb-2 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</p>
+      <p className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
       <div className={`grid w-full gap-1 rounded-xl border border-black/10 bg-[#F7F7F7] p-1 ${PAYMENT_MODES.length > 4 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-4'}`}>
         {PAYMENT_MODES.map(m => (
           <button key={m} type="button" onClick={() => onMode(m)}

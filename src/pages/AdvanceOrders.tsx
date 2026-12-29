@@ -44,7 +44,7 @@ type AdvanceOrdersProps = {
   onOrderCompleted?: (order?: AdvanceOrder) => void
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 
 export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps = {}) {
@@ -280,7 +280,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
     <div className="flex items-center justify-between gap-4 mb-4">
       <div className="min-w-0">
         <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Advance Orders</h2>
-        <p className="text-xs text-black/60 font-semibold mt-1">Deposits are held here until the balance is collected, then they become a sale.</p>
+        <p className="text-xs text-black/70 font-semibold mt-1">Deposits are held here until the balance is collected, then they become a sale.</p>
       </div>
       <button type="button" onClick={() => void load()} title="Refresh" aria-label="Refresh"
         className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] px-3 text-xs font-bold text-[#111111] cursor-pointer">
@@ -487,7 +487,7 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
       >
         <div className="overflow-x-auto rounded-xl border border-black/10">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F9FAFB]"><tr>{['Item', 'Qty', 'Rate', 'Amount'].map((h, i) => <th key={h} className={`p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr></thead>
+            <thead className="bg-white"><tr>{['Item', 'Qty', 'Rate', 'Amount'].map((h, i) => <th key={h} className={`px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {productRows(selected).map((item, i) => {
                 const qty = Number(item.quantity || 1)

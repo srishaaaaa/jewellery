@@ -33,7 +33,7 @@ import { deleteDeskRecord, updateDeskRecord, type DeskTable,
 } from '../services/salesDeskService'
 import { useCustomMetals } from '../lib/customMetals'
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 
 export type DeskTab = 'quotations' | 'returns' | 'old_gold' | 'advances' | 'repairs'
@@ -59,7 +59,7 @@ const sendWhatsApp = (phone: string, text: string) => window.open(toWhatsAppUrl(
 
 const TH = 'px-4 py-3.5 whitespace-nowrap'
 const thead = (cols: string[]) => (
-  <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
+  <thead className="text-[11px] font-black uppercase tracking-wider text-black bg-white">
     <tr>{cols.map((h) => <th key={h} className={TH}>{h}</th>)}</tr>
   </thead>
 )
@@ -619,7 +619,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
       ) : (
         <div className="min-w-0">
           <h2 className="text-[28px] font-black text-[#000000] tracking-tight">{visibleTabs.length === 1 ? visibleTabs[0].label : 'Sales Desk'}</h2>
-          <p className="mt-1 text-xs font-semibold text-black/60">{tab === 'quotations' ? 'Price offers for your customers: share, print and bill them at the quoted gold rate.' : 'Original invoices are never changed.'}</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'quotations' ? 'Price offers for your customers: share, print and bill them at the quoted gold rate.' : 'Original invoices are never changed.'}</p>
         </div>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -785,7 +785,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
             }
             const cell = 'px-3 py-4'
             return <>
-              <thead className="select-none border-b border-black/10 bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/70">
+              <thead className="select-none border-b border-black/10 bg-white text-[11px] font-black uppercase tracking-wider text-black">
                 <tr>{['QT No', 'Customer', 'Quotation Date', 'Valid Until', 'Items', 'Amount', 'Status', 'Actions'].map((h) => <th key={h} className={`px-3 py-3.5 first:pl-4 last:pr-4 whitespace-nowrap ${h === 'Amount' ? 'text-right' : h === 'Actions' ? 'text-center' : ''}`}>{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-black/5">
@@ -834,13 +834,13 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
               {loading ? emptyRow(7, 'Loading…') : returns.filter((x) => matches(x.returnNumber, x.invoiceNo, x.customerName, x.phone) && pass(x.createdAt, [x.returnNumber, x.invoiceNo], x.customerName, x.phone, x.status)).length === 0 ? emptyRow(7, 'No returns or exchanges yet.')
                 : returns.filter((x) => matches(x.returnNumber, x.invoiceNo, x.customerName, x.phone) && pass(x.createdAt, [x.returnNumber, x.invoiceNo], x.customerName, x.phone, x.status)).map((x) => (
                   <tr key={x.id} className="hover:bg-[var(--accent-a5)] transition-colors">
-                    <td className="px-4 py-3.5"><p className="font-black text-[var(--accent-dark)]">{x.returnNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
-                    <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.invoiceNo ? formatInvoiceNo(x.invoiceNo) : 'No invoice'}</p><p className="text-xs text-[#000000]">{x.customerName} {x.phone && `• ${x.phone}`}</p></td>
-                    <td className="px-4 py-3.5 text-xs">{x.items.map((l, i) => <p key={i}>{l.name} × {l.quantity}</p>)}<p className="text-[#000000] whitespace-normal max-w-[220px]">{x.reason}</p></td>
-                    <td className="px-4 py-3.5 text-xs font-bold">{x.returnType === 'exchange' ? 'Exchange (credit)' : `Refund · ${formatPaymentMode(x.refundMethod)}`}</td>
-                    <td className="px-4 py-3.5 font-black font-mono">{formatCurrency(x.refundAmount)}</td>
-                    <td className="px-4 py-3.5">{statusChip(x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Pending approval', x.status === 'approved' ? 'green' : x.status === 'rejected' ? 'gray' : 'amber')}{x.approvedBy && <p className="mt-1 text-[10px] text-[#000000]">by {x.approvedBy}</p>}</td>
-                    <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
+                    <td className="p-4"><p className="font-black text-[var(--accent-dark)]">{x.returnNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
+                    <td className="p-4"><p className="font-bold text-[#000000]">{x.invoiceNo ? formatInvoiceNo(x.invoiceNo) : 'No invoice'}</p><p className="text-xs text-[#000000]">{x.customerName} {x.phone && `• ${x.phone}`}</p></td>
+                    <td className="p-4 text-xs">{x.items.map((l, i) => <p key={i}>{l.name} × {l.quantity}</p>)}<p className="text-[#000000] whitespace-normal max-w-[220px]">{x.reason}</p></td>
+                    <td className="p-4 text-xs font-bold">{x.returnType === 'exchange' ? 'Exchange (credit)' : `Refund · ${formatPaymentMode(x.refundMethod)}`}</td>
+                    <td className="p-4 font-black font-mono">{formatCurrency(x.refundAmount)}</td>
+                    <td className="p-4">{statusChip(x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Pending approval', x.status === 'approved' ? 'green' : x.status === 'rejected' ? 'gray' : 'amber')}{x.approvedBy && <p className="mt-1 text-[10px] text-[#000000]">by {x.approvedBy}</p>}</td>
+                    <td className="p-4"><div className="flex items-center gap-1.5">
                       {waBtn(returnDoc(x))}{editBtn('sales_returns', x.id, x.returnNumber, x.customerName, x.phone, x.reason)}{eyeBtn(returnDoc(x))}
                       {isAdmin && x.status === 'pending' && <>
                         <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Approve" onClick={() => void decideReturn(x, true)}><CheckCircle2 size={15} /></button>
@@ -859,17 +859,17 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
               {loading ? emptyRow(9, 'Loading…') : visibleOldGold.length === 0 ? emptyRow(9, ogFilter === 'counter' ? 'No counter purchases yet.' : ogFilter === 'billing' ? 'No old gold taken on bills yet.' : 'No old gold taken yet.')
                 : visibleOldGold.map((x) => (
                   <tr key={x.id} className="hover:bg-[var(--accent-a5)] transition-colors">
-                    <td className="px-4 py-3.5"><p className="font-black text-[var(--accent-dark)]">{x.exchangeNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
-                    <td className="px-4 py-3.5">{x.source === 'billing'
+                    <td className="p-4"><p className="font-black text-[var(--accent-dark)]">{x.exchangeNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
+                    <td className="p-4">{x.source === 'billing'
                       ? <>{statusChip('Billing exchange', 'blue')}<p className="mt-1 text-[11px] font-bold text-[#000000]">{x.invoiceNo ? formatInvoiceNo(x.invoiceNo) : '—'}</p></>
                       : <>{statusChip('Counter purchase', 'amber')}<p className="mt-1 text-[11px] font-bold text-[#000000]">{x.settlement === 'credit' ? 'Store credit' : x.settlement === 'paid' ? `Paid · ${formatPaymentMode(x.payoutMethod)}` : '—'}</p></>}</td>
-                    <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
-                    <td className="px-4 py-3.5 text-xs"><p className="font-bold">{metalLabel(normalizeMetalType(x.metalType), x.purity)}</p>{x.testedPurity != null && <p className="text-[#000000]">Tested {x.testedPurity}%</p>}{x.description && <p className="text-[#000000]">{x.description}</p>}</td>
-                    <td className="px-4 py-3.5 text-xs">Gross {formatWeight(x.grossWeight)}<br />Stone {formatWeight(x.stoneWeight)}<br /><b>Net {formatWeight(x.netWeight)}</b></td>
-                    <td className="px-4 py-3.5 text-xs font-mono">{formatCurrency(x.exchangeRate)}/g</td>
-                    <td className="px-4 py-3.5 text-xs">Melting {x.meltingDeductionPercent}%<br />Other {formatCurrency(x.otherDeduction)}</td>
-                    <td className="px-4 py-3.5 font-black font-mono">{formatCurrency(x.netValue)}</td>
-                    <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
+                    <td className="p-4"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
+                    <td className="p-4 text-xs"><p className="font-bold">{metalLabel(normalizeMetalType(x.metalType), x.purity)}</p>{x.testedPurity != null && <p className="text-[#000000]">Tested {x.testedPurity}%</p>}{x.description && <p className="text-[#000000]">{x.description}</p>}</td>
+                    <td className="p-4 text-xs">Gross {formatWeight(x.grossWeight)}<br />Stone {formatWeight(x.stoneWeight)}<br /><b>Net {formatWeight(x.netWeight)}</b></td>
+                    <td className="p-4 text-xs font-mono">{formatCurrency(x.exchangeRate)}/g</td>
+                    <td className="p-4 text-xs">Melting {x.meltingDeductionPercent}%<br />Other {formatCurrency(x.otherDeduction)}</td>
+                    <td className="p-4 font-black font-mono">{formatCurrency(x.netValue)}</td>
+                    <td className="p-4"><div className="flex items-center gap-1.5">
                       {waBtn(oldGoldDoc(x))}{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}{eyeBtn(oldGoldDoc(x))}
                       {isAdmin && (x.source === 'billing'
                         ? <span className="text-[10px] font-semibold text-[#000000]" title="Part-payment on a bill: delete the bill to remove it">On bill</span>
@@ -886,13 +886,13 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
               {loading ? emptyRow(7, 'Loading…') : advances.filter((x) => matches(x.receiptNumber, x.customerName, x.phone, x.purpose) && pass(x.createdAt, [x.receiptNumber, x.sourceRef], x.customerName, x.phone, x.status)).length === 0 ? emptyRow(7, 'No advances yet.')
                 : advances.filter((x) => matches(x.receiptNumber, x.customerName, x.phone, x.purpose) && pass(x.createdAt, [x.receiptNumber, x.sourceRef], x.customerName, x.phone, x.status)).map((x) => (
                   <tr key={x.id} className="hover:bg-[var(--accent-a5)] transition-colors">
-                    <td className="px-4 py-3.5"><p className="font-black text-[var(--accent-dark)]">{x.receiptNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
-                    <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
-                    <td className="px-4 py-3.5 text-xs whitespace-normal max-w-[220px]">{x.purpose || '—'}{x.source === 'exchange' && <p className="text-[#000000]">From return {x.sourceRef}</p>}{x.source === 'old_gold' && <p className="text-[#000000]">From old gold {x.sourceRef}</p>}{x.source === 'gift_voucher' && <p className="text-[#000000]">Gift voucher for deposit {x.sourceRef}</p>}</td>
-                    <td className="px-4 py-3.5 font-black font-mono">{formatCurrency(x.amount)}<p className="text-[11px] font-semibold text-[#000000]">{formatPaymentMode(x.paymentMethod)}</p></td>
-                    <td className="px-4 py-3.5 text-xs"><p>Used {formatCurrency(x.amountUsed)}</p><p className="font-black text-emerald-700">Balance {formatCurrency(x.balance)}</p></td>
-                    <td className="px-4 py-3.5">{statusChip(x.status === 'active' ? 'Available' : x.status === 'used' ? 'Fully used' : 'Cancelled', x.status === 'active' ? 'green' : 'gray')}</td>
-                    <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
+                    <td className="p-4"><p className="font-black text-[var(--accent-dark)]">{x.receiptNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
+                    <td className="p-4"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
+                    <td className="p-4 text-xs whitespace-normal max-w-[220px]">{x.purpose || '—'}{x.source === 'exchange' && <p className="text-[#000000]">From return {x.sourceRef}</p>}{x.source === 'old_gold' && <p className="text-[#000000]">From old gold {x.sourceRef}</p>}{x.source === 'gift_voucher' && <p className="text-[#000000]">Gift voucher for deposit {x.sourceRef}</p>}</td>
+                    <td className="p-4 font-black font-mono">{formatCurrency(x.amount)}<p className="text-[11px] font-semibold text-[#000000]">{formatPaymentMode(x.paymentMethod)}</p></td>
+                    <td className="p-4 text-xs"><p>Used {formatCurrency(x.amountUsed)}</p><p className="font-black text-emerald-700">Balance {formatCurrency(x.balance)}</p></td>
+                    <td className="p-4">{statusChip(x.status === 'active' ? 'Available' : x.status === 'used' ? 'Fully used' : 'Cancelled', x.status === 'active' ? 'green' : 'gray')}</td>
+                    <td className="p-4"><div className="flex items-center gap-1.5">
                       {waBtn(advanceDoc(x), () => whatsappAdvance(x))}{editBtn('customer_advances', x.id, x.receiptNumber, x.customerName, x.phone, x.purpose)}{eyeBtn(advanceDoc(x), () => whatsappAdvance(x))}
                       {isAdmin && x.status === 'active' && x.amountUsed === 0 && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Cancel / refund advance" onClick={() => void cancelAdvance(x)}><XCircle size={15} /></button>}
                       {isAdmin && x.amountUsed === 0 && x.source !== 'old_gold' && deleteBtn(() => void deleteRecord('customer_advances', x.id, x.receiptNumber, 'advance', x.status === 'active' ? 'Only delete an advance entered by mistake. To give money back, use Cancel / refund instead.' : ''))}
@@ -908,18 +908,18 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
               {loading ? emptyRow(7, 'Loading…') : repairs.filter((x) => matches(x.repairNumber, x.customerName, x.phone, x.itemName, x.invoiceNo, x.assignedTo) && pass(x.receivedDate, [x.repairNumber, x.invoiceNo], x.customerName, x.phone, x.status)).length === 0 ? emptyRow(7, 'No repairs yet.')
                 : repairs.filter((x) => matches(x.repairNumber, x.customerName, x.phone, x.itemName, x.invoiceNo, x.assignedTo) && pass(x.receivedDate, [x.repairNumber, x.invoiceNo], x.customerName, x.phone, x.status)).map((x) => (
                   <tr key={x.id} className="hover:bg-[var(--accent-a5)] transition-colors">
-                    <td className="px-4 py-3.5"><p className="font-black text-[var(--accent-dark)]">{x.repairNumber}</p><p className="text-[11px] text-[#000000]">Received {fmtDate(x.receivedDate)}</p></td>
-                    <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
-                    <td className="px-4 py-3.5 text-xs whitespace-normal max-w-[220px]"><p className="font-bold">{x.itemName}{x.weight ? ` • ${formatWeight(x.weight)}` : ''}</p><p className="text-[#000000]">{x.description}</p>{(x.assignedTo || x.invoiceNo) && <p className="text-[11px] text-[#000000]">{x.assignedTo && `With ${x.assignedTo}`}{x.assignedTo && x.invoiceNo && ' • '}{x.invoiceNo && `Bill ${formatInvoiceNo(x.invoiceNo)}`}</p>}</td>
+                    <td className="p-4"><p className="font-black text-[var(--accent-dark)]">{x.repairNumber}</p><p className="text-[11px] text-[#000000]">Received {fmtDate(x.receivedDate)}</p></td>
+                    <td className="p-4"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
+                    <td className="p-4 text-xs whitespace-normal max-w-[220px]"><p className="font-bold">{x.itemName}{x.weight ? ` • ${formatWeight(x.weight)}` : ''}</p><p className="text-[#000000]">{x.description}</p>{(x.assignedTo || x.invoiceNo) && <p className="text-[11px] text-[#000000]">{x.assignedTo && `With ${x.assignedTo}`}{x.assignedTo && x.invoiceNo && ' • '}{x.invoiceNo && `Bill ${formatInvoiceNo(x.invoiceNo)}`}</p>}</td>
                     <td className={`px-4 py-3.5 text-xs ${x.expectedDate && x.expectedDate < new Date().toISOString().slice(0, 10) && x.status !== 'delivered' ? 'font-black text-red-600' : ''}`}>{fmtDate(x.expectedDate)}</td>
-                    <td className="px-4 py-3.5 text-xs"><p>{formatCurrency(x.repairCharge)} • Adv {formatCurrency(x.advancePaid)}</p><p className="font-black">Balance {formatCurrency(x.balance)}</p></td>
-                    <td className="px-4 py-3.5">
+                    <td className="p-4 text-xs"><p>{formatCurrency(x.repairCharge)} • Adv {formatCurrency(x.advancePaid)}</p><p className="font-black">Balance {formatCurrency(x.balance)}</p></td>
+                    <td className="p-4">
                       <select value={x.status} onChange={(e) => void updateRepair(x, { status: e.target.value as RepairStatus })}
                         className="rounded-xl border border-black/10 bg-white px-2.5 py-1.5 text-xs font-black outline-none cursor-pointer">
                         {(Object.keys(REPAIR_STATUS_LABELS) as RepairStatus[]).map((k) => <option key={k} value={k}>{REPAIR_STATUS_LABELS[k]}</option>)}
                       </select>
                     </td>
-                    <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
+                    <td className="p-4"><div className="flex items-center gap-1.5">
                       {waBtn(repairDoc(x), () => whatsappRepair(x))}{editBtn('repairs', x.id, x.repairNumber, x.customerName, x.phone, x.notes)}{eyeBtn(repairDoc(x), () => whatsappRepair(x))}
                       <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Update charges" onClick={() => { setRepairEdit(x); setRepairEditForm({ charge: String(x.repairCharge), advance: String(x.advancePaid), expectedDate: x.expectedDate || '', assignedTo: x.assignedTo }); setModalError('') }}><Wallet size={15} /></button>
                       {deleteBtn(() => void deleteRecord('repairs', x.id, x.repairNumber, 'repair'))}
@@ -945,7 +945,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
             <Field label={returnOrder ? 'Mobile Number' : 'Mobile Number *'}><input className={inputClass} value={returnCustomer.phone} onChange={(e) => setReturnCustomer((c) => ({ ...c, phone: e.target.value }))} placeholder="Customer mobile" /></Field>
             <Field label="Customer Name"><input className={inputClass} value={returnCustomer.name} onChange={(e) => setReturnCustomer((c) => ({ ...c, name: e.target.value }))} placeholder="Customer name" /></Field>
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Original invoice <span className="font-semibold normal-case tracking-normal">(optional: find it to pick items and put them back in stock)</span></p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Original invoice <span className="font-semibold normal-case tracking-normal">(optional: find it to pick items and put them back in stock)</span></p>
           <div className="flex gap-2">
             <input className={inputClass} value={returnLookup} onChange={(e) => setReturnLookup(e.target.value)} placeholder="Invoice number or customer phone"
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void findInvoice() } }} />
@@ -960,7 +960,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
           )}
           {!returnOrder && (
             <div className="space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Items returned <span className="font-semibold normal-case tracking-normal">(no invoice: stock is not changed)</span></p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Items returned <span className="font-semibold normal-case tracking-normal">(no invoice: stock is not changed)</span></p>
               {manualLines.map((l, idx) => (
                 <div key={idx} className="grid grid-cols-[1fr_1fr_28px] sm:grid-cols-[1fr_90px_110px_28px] gap-2 items-center">
                   <input className={`${inputClass} col-span-3 sm:col-span-1`} value={l.name} onChange={(e) => setManualLines((cur) => cur.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Item, e.g. 22K chain" aria-label={`Item ${idx + 1}`} />

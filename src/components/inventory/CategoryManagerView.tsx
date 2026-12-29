@@ -121,7 +121,7 @@ export const CategoryManagerView: React.FC<{ onClose?: () => void }> = ({ onClos
       (c.name_ta && c.name_ta.toLowerCase().includes(search.toLowerCase()))
   )
 
-  const labelCls = 'block text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-1.5'
+  const labelCls = 'block text-[10px] font-bold text-gray-600 uppercase tracking-wider mb-1.5'
   const inputCls = 'w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-[#D4AF37] rounded-lg px-3.5 py-2.5 text-sm font-semibold text-black focus:outline-none transition-colors shadow-xs'
 
   return (

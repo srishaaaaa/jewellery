@@ -197,7 +197,7 @@ function StatCard({
   return (
     <div className="rounded-2xl border border-black/10 bg-white p-3 sm:p-4 shadow-sm">
       <div className="mb-2 flex items-start justify-between gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#000000]">{label}</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</p>
         <div className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl ${bg} ${color}`}>{icon}</div>
       </div>
       <p className="mb-2 text-[11px] font-semibold text-[#000000]">{helper}</p>
@@ -878,7 +878,7 @@ export default function BillingAnalytics() {
             </div>
             <div className="mt-4 hidden md:block overflow-x-auto rounded-xl border border-black/10">
               <table className="min-w-[980px] w-full text-left text-[13px]">
-                <thead className="bg-white text-[10px] uppercase tracking-wider text-[#000000]">
+                <thead className="bg-white text-[11px] uppercase tracking-wider text-black">
                   <tr>
                     <th className="px-3 py-3 font-black">Invoice</th>
                     <th className="px-3 py-3 font-black">Customer</th>

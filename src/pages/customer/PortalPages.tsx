@@ -326,7 +326,7 @@ export function PortalSchemeDetail() {
         <h2 className="mb-2 text-sm font-black uppercase tracking-wider">Installments</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-xs">
-            <thead className="text-[10px] font-black uppercase tracking-wider text-black/50"><tr>{['#', 'Due date', 'Amount', 'Paid on', 'Method', 'Receipt', 'Status', ''].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
+            <thead className="text-[11px] font-black uppercase tracking-wider text-black"><tr>{['#', 'Due date', 'Amount', 'Paid on', 'Method', 'Receipt', 'Status', ''].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {insts.map((i) => (
                 <tr key={i.id}>
@@ -392,13 +392,13 @@ export function PortalBills() {
     && (!itemNeedle || billItems(b).some((it) => `${it.name} ${it.category || ''}`.toLowerCase().includes(itemNeedle))))
   const exportCsv = () => downloadCsv(`my-bills-${new Date().toISOString().slice(0, 10)}.csv`, [['Invoice', 'Date', 'Items', 'Total', 'Paid', 'Balance', 'Status', 'Method'],
     ...visible.map((b) => [formatInvoiceNo(b.invoice_no), b.created_at.slice(0, 10), billItems(b).map((it) => it.name).join('; '), Number(b.total).toFixed(2), Number(b.paid).toFixed(2), Number(b.balance).toFixed(2), PAY_STATUS_LABELS[b.pay_status] || b.pay_status, (b.payment_mode || '').toUpperCase()])])
-  const lab = 'mb-2 block text-[10px] font-black uppercase tracking-[0.15em] text-[#000000]'
+  const lab = 'mb-2 block text-[10px] font-black uppercase tracking-wider text-[#000000]'
   return (
     <div>
       <div className="mb-5 flex flex-col items-start justify-between gap-4 xl:flex-row xl:items-center">
         <div className="min-w-0">
           <h1 className="text-[28px] font-black leading-tight tracking-tight">My Bills</h1>
-          <p className="mt-1 text-xs font-semibold text-black/60">See your invoices, download the PDF or pay the balance by UPI</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">See your invoices, download the PDF or pay the balance by UPI</p>
         </div>
         <PeriodBar preset={period} from={from} to={to} alignEnd onExport={exportCsv} exportDisabled={visible.length === 0}
           onPreset={(p) => { const r = periodRange(p); setPeriod(p); setFrom(r.from); setTo(r.to) }}
@@ -439,7 +439,7 @@ export function PortalBills() {
         {visible.length === 0 ? <p className="p-6 text-center text-sm font-semibold text-black/55">{data.bills.length ? 'No bills match these filters.' : 'No bills yet.'}</p> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-xs">
-              <thead className="bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/60"><tr>{['Invoice', 'Items', 'Total', 'Paid', 'Advance / scheme', 'Balance', 'Status', ''].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr></thead>
+              <thead className="bg-white text-[11px] font-black uppercase tracking-wider text-black"><tr>{['Invoice', 'Items', 'Total', 'Paid', 'Advance / scheme', 'Balance', 'Status', ''].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-black/5">
                 {visible.map((b) => {
                   const items = billItems(b)
@@ -688,7 +688,7 @@ export function PortalPayments() {
       {data.payments.length === 0 ? <div className={card}><p className="text-sm text-black/60">No payments yet.</p></div> : (
         <div className={`${card} overflow-x-auto p-0 sm:p-0`}>
           <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-black/60"><tr>{['Date', 'For', 'Amount', 'Method', 'Reference', 'Status', 'Verified'].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
+            <thead className="bg-white text-[11px] font-black uppercase tracking-wider text-black"><tr>{['Date', 'For', 'Amount', 'Method', 'Reference', 'Status', 'Verified'].map((h) => <th key={h} className="p-3">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-black/5">
               {data.payments.map((p, i) => (
                 <tr key={i}>

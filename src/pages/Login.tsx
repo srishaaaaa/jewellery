@@ -263,7 +263,7 @@ function FieldGroup({
 }) {
   return (
     <div>
-      <label className="flex items-center gap-1.5 text-[10px] font-bold text-white/70 uppercase tracking-[0.25em] mb-2">
+      <label className="flex items-center gap-1.5 text-[9px] font-black text-white/70 uppercase tracking-[0.25em] mb-1.5">
         {icon}
         {label}
         {required && <span className="text-red-500 font-black">*</span>}

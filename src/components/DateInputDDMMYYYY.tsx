@@ -124,7 +124,7 @@ export const DateInputDDMMYYYY: React.FC<DateInputDDMMYYYYProps> = ({
 
   return (
     <div className="w-full">
-      {label && <label className="block text-[10px] font-bold text-[#000000] uppercase tracking-[0.15em] mb-2">{label}</label>}
+      {label && <label className="block text-[9px] font-black text-black uppercase tracking-wider mb-1.5">{label}</label>}
       <div className="relative">
         <input
           type="text"

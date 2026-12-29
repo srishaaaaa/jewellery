@@ -278,10 +278,10 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
 
             {/* Records: one card, a tab per kind, so empty sections never take up the page */}
             {(() => {
-              const th = 'whitespace-nowrap px-4 py-3 text-[10px] font-black uppercase tracking-wider text-black/60'
+              const th = 'whitespace-nowrap px-4 py-4 text-[11px] font-black uppercase tracking-wider text-black'
               const td = 'px-4 py-3'
               const head = (cols: string[], right: string[] = []) => (
-                <thead className="border-b border-black/10 bg-[#F9FAFB]"><tr>{cols.map((h) => <th key={h} className={`${th} ${right.includes(h) ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
+                <thead className="border-b border-black/10 bg-white"><tr>{cols.map((h) => <th key={h} className={`${th} ${right.includes(h) ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
               )
               const empty = (cols: number, text: string) => <tr><td colSpan={cols} className="px-4 py-12 text-center text-xs font-semibold text-black/45">{text}</td></tr>
               const invoiceLink = (no: string | null | undefined) => no

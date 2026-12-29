@@ -175,10 +175,10 @@ export default function CustomersView() {
         <div className="hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-black/10 bg-[#F9FAFB]">
+              <thead className="border-b border-black/10 bg-white">
                 <tr>
                   {['Customer', 'Address', 'Birthday', 'Anniversary', 'PAN / Aadhaar', 'Offers', ''].map((h, i) => (
-                    <th key={i} className={`whitespace-nowrap px-4 py-3 text-[10px] font-black uppercase tracking-wider text-black/60 ${i === 6 ? 'text-right' : ''}`}>{h}</th>
+                    <th key={i} className={`whitespace-nowrap px-4 py-3 text-[11px] font-black uppercase tracking-wider text-black ${i === 6 ? 'text-right' : ''}`}>{h}</th>
                   ))}
                 </tr>
               </thead>

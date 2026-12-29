@@ -172,7 +172,7 @@ export const StockHistoryDrawer: React.FC<StockHistoryDrawerProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${getBadgeStyle(
+                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${getBadgeStyle(
                         m.movement_type
                       )}`}
                     >

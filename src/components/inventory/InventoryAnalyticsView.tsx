@@ -199,7 +199,7 @@ export const InventoryAnalyticsView: React.FC = () => {
             <PackagePlus size={20} />
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
               Incoming Stock
             </div>
             <div className="text-sm sm:text-xl font-black text-emerald-700 break-words">
@@ -214,7 +214,7 @@ export const InventoryAnalyticsView: React.FC = () => {
             <ShoppingCart size={20} />
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
               Units Sold (POS)
             </div>
             <div className="text-sm sm:text-xl font-black text-purple-700 break-words">
@@ -229,7 +229,7 @@ export const InventoryAnalyticsView: React.FC = () => {
             <AlertOctagon size={20} />
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
               Lost / Damaged
             </div>
             <div className="text-sm sm:text-xl font-black text-red-700 break-words">
@@ -244,7 +244,7 @@ export const InventoryAnalyticsView: React.FC = () => {
             {data.netDelta >= 0 ? <TrendingUp size={20} /> : <TrendingDown size={20} />}
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
               Net Stock Delta
             </div>
             <div className={`text-[15px] sm:text-xl font-black break-words ${data.netDelta >= 0 ? 'text-black' : 'text-amber-700'}`}>
@@ -302,15 +302,15 @@ export const InventoryAnalyticsView: React.FC = () => {
           <>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-black/10 text-[10px] font-bold uppercase tracking-widest text-gray-600 bg-[#F9FAFB]">
+              <thead className="border-b border-black/10 text-[11px] font-black uppercase tracking-wider text-gray-600 bg-white">
                 <tr>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Date &amp; Time</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Type</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Product / Variant</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Qty Delta</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Before → After</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">User</th>
-                  <th className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Notes</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Date &amp; Time</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Type</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Product / Variant</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">Qty Delta</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-center">Before → After</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">User</th>
+                  <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Notes</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

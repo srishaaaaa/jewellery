@@ -1420,7 +1420,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
             {/* Step 1: Name Fields */}
             <div className="grid grid-cols-1 gap-3 rounded-2xl border border-black/10 bg-white p-4 shadow-xs sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                   Item Name <span className="text-red-500 ml-0.5">*</span>
                 </label>
                 <input
@@ -1435,7 +1435,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
               </div>
 
               <div>
-                <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                   Metal Type
                 </label>
                 <select
@@ -1465,7 +1465,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Purity</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Purity</label>
                     {metalType === 'other' ? (
                       <input
                         type="text"
@@ -1500,7 +1500,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     )}
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                       Subcategory <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1512,7 +1512,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                       Brand <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1527,7 +1527,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-start">
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                       Gross Weight (g) {isRatePriced && <span className="text-red-500 ml-0.5">*</span>}
                     </label>
                     <input
@@ -1542,7 +1542,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Stone Weight (g)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Stone Weight (g)</label>
                     <input
                       type="number"
                       min="0"
@@ -1555,7 +1555,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Other Weight (g)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Other Weight (g)</label>
                     <input
                       type="number"
                       min="0"
@@ -1595,7 +1595,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Making Charge</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Making Charge</label>
                     <div className="flex gap-2">
                       <select
                         value={makingChargeType}
@@ -1621,7 +1621,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     <p className="mt-1 text-[10px] text-gray-500 font-medium">{MAKING_CHARGE_TYPE_LABELS[makingChargeType]}</p>
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Wastage</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Wastage</label>
                     <div className="flex gap-2">
                       <select
                         value={wastageType}
@@ -1647,7 +1647,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     <p className="mt-1 text-[10px] text-gray-500 font-medium">{WASTAGE_TYPE_LABELS[wastageType]}</p>
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Stone Charge (₹)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Stone Charge (₹)</label>
                     <input
                       type="number"
                       min="0"
@@ -1662,7 +1662,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     )}
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Other Charge (₹)</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Other Charge (₹)</label>
                     <input
                       type="number"
                       min="0"
@@ -1719,7 +1719,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Hallmark Status</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Hallmark Status</label>
                     <select
                       value={hallmarkStatus}
                       onChange={(e) => setHallmarkStatus(e.target.value as HallmarkStatus | '')}
@@ -1730,7 +1730,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">Piece Status</label>
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">Piece Status</label>
                     <select
                       value={itemStatus}
                       onChange={(e) => setItemStatus(e.target.value as ItemStatus)}
@@ -1741,7 +1741,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     {itemStatus !== 'available' && <p className="mt-1 text-[10px] font-semibold text-amber-700">This piece cannot be billed until it is Available again.</p>}
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                       Item Code / SKU <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1755,7 +1755,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                    <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                       Design Number <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                     </label>
                     <input
@@ -1981,7 +1981,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                   jewelleryPreview?.ok ? (
                     <div className="rounded-xl border border-black/10 bg-white p-3 text-[11px] font-bold text-gray-700 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold uppercase tracking-[0.15em] text-gray-600">Today's Calculated Price</span>
+                        <span className="font-bold uppercase tracking-wider text-gray-600">Today's Calculated Price</span>
                         <span className="text-base font-black text-gray-900 font-mono">{formatCurrency(jewelleryPreview.snapshot.unit_price)}</span>
                       </div>
                       <div className="flex justify-between gap-2">
@@ -2142,7 +2142,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white border border-black/10 rounded-2xl shadow-xs items-start">
                     {isRatePriced ? (
                       <div>
-                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                        <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                           Jewellery Price (₹)
                         </label>
                         <div
@@ -2155,7 +2155,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
                     ) : (
                     <div>
-                      <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                      <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                         {soldByWeight ? `Price per ${selectedUnitInfo.suffix} (₹)` : 'Selling Price (₹)'} <span className="text-red-500 ml-0.5">*</span>
                       </label>
                       <input
@@ -2172,7 +2172,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                     )}
 
                     <div>
-                      <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                      <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                         {soldByWeight ? `Cost per ${selectedUnitInfo.suffix} (₹)` : 'Cost Price (₹)'}
                       </label>
                       <input
@@ -2322,14 +2322,14 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                 <div className="pt-1 space-y-4">
                   <div className="flex items-center gap-2 px-0.5">
                     <SlidersHorizontal size={13} className="text-[var(--accent)]" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-gray-600">Additional Details (Optional)</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-600">Additional Details (Optional)</span>
                   </div>
 
                   <div className="space-y-4">
                     {/* Two even rows: Category, Barcode, Location / Photo, Low Stock Alert, Description */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 items-end">
                       <div>
-                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                        <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                           Category
                         </label>
                         <select
@@ -2347,7 +2347,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                        <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                           Barcode / SKU <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <input
@@ -2366,7 +2366,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                        <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                           Storage Location <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <input
@@ -2379,7 +2379,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                        <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                           Item Photo <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <div className="flex items-center gap-2">
@@ -2394,7 +2394,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                        <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                           Low Stock Alert Threshold
                         </label>
                         <input
@@ -2408,7 +2408,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       </div>
 
                       <div>
-                        <label className="mb-1.5 flex h-4 items-center text-[10px] font-black uppercase tracking-wider text-black/60">
+                        <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">
                           Description / Notes <span className="text-gray-400 font-normal ml-1">(Optional)</span>
                         </label>
                         <textarea
@@ -2446,7 +2446,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                       {hasSpecialOffer && (
                         <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3">
                           <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-500 mb-1">Offer / Gift Note</label>
+                            <label className="block text-[9px] font-black uppercase tracking-wider text-gray-500 mb-1">Offer / Gift Note</label>
                             <input
                               type="text"
                               placeholder="e.g. Buy 1 Get 1 Free, or Free sample gift with purchase"
@@ -2456,7 +2456,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gray-500 mb-1">Gift Cost (₹)</label>
+                            <label className="block text-[9px] font-black uppercase tracking-wider text-gray-500 mb-1">Gift Cost (₹)</label>
                             <input
                               type="number"
                               min="0"

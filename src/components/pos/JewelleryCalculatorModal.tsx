@@ -10,7 +10,7 @@ import {
 import { useCustomMetals } from '../../lib/customMetals'
 
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[var(--accent)] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
-const label = 'mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]'
+const label = 'mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]'
 const num = (v: string) => Math.max(0, Number(v) || 0)
 
 /**

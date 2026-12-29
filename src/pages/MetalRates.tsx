@@ -25,7 +25,7 @@ import { useRatedMetals } from '../lib/customMetals'
 import { PeriodBar } from '../components/filters/PageFilters'
 import { filterInput, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">{label}</span>{children}</label> }
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[#D4AF37] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
 
 const fmtDateTime = (iso: string) => {
@@ -208,7 +208,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
     const updatedToday = current && localIsoDate(new Date(current.effectiveFrom)) === today
     return (
       <div key={rateKey(metal, purity)} className="rounded-xl border border-black/10 bg-white p-4 shadow-sm">
-        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-[#A88426]">
+        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#A88426]">
           <span className={`h-2 w-2 rounded-full ${metalTone[metal]}`} /> {slotLabel(metal, purity)}
         </p>
         <p className="mt-2 text-xl font-black text-[#000000] whitespace-nowrap">
@@ -225,7 +225,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Metal Rates</h2>
-        <p className="mt-1 text-xs font-semibold text-[#000000]">New bills use the latest rate automatically. Old invoices always keep the rate they were billed at.</p>
+        <p className="text-xs text-black/70 font-semibold mt-1">New bills use the latest rate automatically. Old invoices always keep the rate they were billed at.</p>
       </div>
       <div className="flex gap-2">
         {role === 'admin' ? (
@@ -294,10 +294,10 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
     <div className="rounded-xl border border-black/10 bg-white shadow-sm flex flex-col">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="text-[10px] font-bold uppercase tracking-widest text-[#000000] bg-[#F9FAFB]">
+          <thead className="text-[11px] font-black uppercase tracking-wider text-black bg-white">
             <tr>
               {['Date & Time', 'Metal', 'Purity', 'Rate / g', 'Change', 'Updated By', 'Note', ...(role === 'admin' ? ['Actions'] : [])].map((h) => (
-                <th key={h} className="p-4 text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">{h}</th>
+                <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>
               ))}
             </tr>
           </thead>
@@ -308,16 +308,16 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
               <tr><td colSpan={7} className="px-4 py-12 text-center text-[#000000]">No rates recorded yet. Click "Update Rates" to enter today's rates.</td></tr>
             ) : historyWithChange.map(({ row, change }) => (
               <tr key={row.id} className="hover:bg-emerald-50/30 transition-colors">
-                <td className="px-4 py-3.5 font-semibold text-[#000000]">{fmtDateTime(row.effectiveFrom)}</td>
-                <td className="px-4 py-3.5 font-bold text-[#000000]">{historyMetal(row)}</td>
-                <td className="px-4 py-3.5 text-[#000000]">{historyPurity(row)}</td>
-                <td className="px-4 py-3.5 font-black text-[#000000] font-mono">{formatCurrency(row.ratePerGram)}</td>
+                <td className="p-4 font-semibold text-[#000000]">{fmtDateTime(row.effectiveFrom)}</td>
+                <td className="p-4 font-bold text-[#000000]">{historyMetal(row)}</td>
+                <td className="p-4 text-[#000000]">{historyPurity(row)}</td>
+                <td className="p-4 font-black text-[#000000] font-mono">{formatCurrency(row.ratePerGram)}</td>
                 <td className={`px-4 py-3.5 text-xs font-black ${change == null || change === 0 ? 'text-[#9CA3AF]' : change > 0 ? 'text-emerald-700' : 'text-red-600'}`}>
                   {change == null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatCurrency(Math.abs(change))}`}
                 </td>
-                <td className="px-4 py-3.5 text-xs text-[#000000]">{row.createdBy || '—'}</td>
-                <td className="px-4 py-3.5 text-xs text-[#000000] max-w-[240px] truncate" title={row.note}>{row.note || '—'}</td>
-                {role === 'admin' && <td className="px-4 py-3.5"><button type="button" title="Delete this rate entry (a wrong entry)" onClick={() => void deleteRate(row)} className="flex h-8 w-8 items-center justify-center rounded-md bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20 cursor-pointer"><Trash2 size={16} /></button></td>}
+                <td className="p-4 text-xs text-[#000000]">{row.createdBy || '—'}</td>
+                <td className="p-4 text-xs text-[#000000] max-w-[240px] truncate" title={row.note}>{row.note || '—'}</td>
+                {role === 'admin' && <td className="p-4"><button type="button" title="Delete this rate entry (a wrong entry)" onClick={() => void deleteRate(row)} className="flex h-8 w-8 items-center justify-center rounded-md bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20 cursor-pointer"><Trash2 size={16} /></button></td>}
               </tr>
             ))}
           </tbody>
@@ -352,7 +352,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
           ) : (
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#A88426]">All rates (₹ per gram)</p>
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#A88426]">All rates (₹ per gram)</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {allSlots.map((slot) => {
                     const key = rateKey(slot.metal, slot.purity)
@@ -371,7 +371,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
                     return (
                       <div key={`custom-${i}`} className="block">
                         <div className="mb-1.5 flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Gold</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#000000]">Gold</span>
                           <button type="button" title="Remove this row (the saved rate stays in history)" onClick={() => setCustomRows((rows) => rows.filter((_, k) => k !== i))} className="text-[#DC2626] cursor-pointer"><X size={13} /></button>
                         </div>
                         <div className="flex gap-1.5">

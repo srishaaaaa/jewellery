@@ -319,10 +319,10 @@ export default function OccasionView({ kind }: { kind: EventKind }) {
           <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-black/10 bg-[#F9FAFB]">
+                <thead className="border-b border-black/10 bg-white">
                   <tr>
                     {['Customer', 'Mobile', isBirthday ? 'Date of Birth' : 'Anniversary', ''].map((h, i) => (
-                      <th key={i} className={`px-5 py-3 text-[10px] font-black uppercase tracking-wider text-black/60 ${i === 3 ? 'text-right' : ''}`}>{h}</th>
+                      <th key={i} className={`px-5 py-3 text-[11px] font-black uppercase tracking-wider text-black ${i === 3 ? 'text-right' : ''}`}>{h}</th>
                     ))}
                   </tr>
                 </thead>

@@ -376,10 +376,10 @@ export const InventoryTable: React.FC = () => {
               <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-black/10 text-xs font-bold text-gray-700 bg-[#F9FAFB]">
+                  <thead className="border-b border-black/10 text-xs font-black text-gray-700 bg-white">
                     <tr>
                       {role === 'admin' && (
-                        <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">
+                        <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-left">
                           <input
                             type="checkbox"
                             checked={filtered.length > 0 && filtered.every((item) => selectedIds.has(item.id))}
@@ -389,13 +389,13 @@ export const InventoryTable: React.FC = () => {
                           />
                         </th>
                       )}
-                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Item &amp; Jewellery Details</th>
-                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Barcode</th>
-                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Location</th>
-                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-left">Category</th>
-                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-center">Stock Level</th>
-                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Price / Current Value</th>
-                      <th className="px-3 py-3.5 whitespace-nowrap text-[10px] font-bold text-[#000000] uppercase tracking-widest text-right">Actions</th>
+                      <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-left">Item &amp; Jewellery Details</th>
+                      <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-left">Barcode</th>
+                      <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-left">Location</th>
+                      <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-left">Category</th>
+                      <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-center">Stock Level</th>
+                      <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-right">Price / Current Value</th>
+                      <th className="px-4 py-4 whitespace-nowrap text-[11px] font-black text-black uppercase tracking-wider text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
