@@ -1107,13 +1107,16 @@ export default function Pos(props: PosProps = {}) {
   // While it is valid the quoted prices (and their rate snapshot) are kept; once expired,
   // catalogue items are priced again at today's rate.
   const [billingQuotation, setBillingQuotation] = useState<{ id: string; number: string } | null>(null)
+  // Quotation opened for editing: Save Quotation updates it instead of making a new one.
+  const [editingQuotation, setEditingQuotation] = useState<{ id: string; number: string } | null>(null)
   const pendingQuotation = useNavigationStore((s) => s.pendingQuotation)
   const setPendingQuotation = useNavigationStore((s) => s.setPendingQuotation)
   useEffect(() => {
     if (!pendingQuotation) return
     const q: Quotation = pendingQuotation
+    const editing = useNavigationStore.getState().pendingQuotationMode === 'edit'
     setPendingQuotation(null)
-    const valid = !q.validUntil || q.validUntil >= toLocalDateStr(new Date())
+    const valid = editing || !q.validUntil || q.validUntil >= toLocalDateStr(new Date())
     const catalogue = useProductStore.getState().products
     const loaded = q.items.map((raw, idx): PosItem => {
       const it = normalizeStructuredOrderItem(raw)
@@ -1138,7 +1141,17 @@ export default function Pos(props: PosProps = {}) {
     setItems(loaded)
     setCustomer({ name: q.customerName, phone: q.phone, address: '', email: '' })
     setBillingQuotation({ id: q.id, number: q.quotationNumber })
-    setQuoteSaved(valid
+    setEditingQuotation(editing ? { id: q.id, number: q.quotationNumber } : null)
+    if (editing) {
+      setManualDiscountType('flat')
+      setManualDiscountValue(q.discount > 0 ? String(q.discount) : '')
+      setBillGstEnabled(q.gst > 0)
+      setQuoteValidUntil(q.validUntil || '')
+      setQuoteNotes(q.notes || '')
+    }
+    setQuoteSaved(editing
+      ? `Editing ${q.quotationNumber}: change items, weights, making, stones, GST or discount here, then press Update Quote.`
+      : valid
       ? `Billing ${q.quotationNumber} at the quoted prices.`
       : `${q.quotationNumber} expired on ${q.validUntil}. Catalogue items are priced at today's rate.`)
     setError('')
@@ -1146,6 +1159,8 @@ export default function Pos(props: PosProps = {}) {
 
   const clearAll = () => {
     setBillingQuotation(null)
+    setEditingQuotation(null)
+    setQuoteSaved('')
     setItems([])
     setCustomer({ name: '', phone: '', address: '', email: '' })
     setCustomerBirthday('')
@@ -1202,7 +1217,7 @@ export default function Pos(props: PosProps = {}) {
     setSaving(true)
     setError('')
     try {
-      const quote = await quotationService.create({
+      const quoteInput = {
         customerName: customer.name.trim(), phone: normalizePhone(customer.phone || '') || customer.phone.trim(),
         items: billItems.map((item, idx) => buildStructuredOrderItem({
           productId: item.parentProductId ? item.parentProductId : toProductId(item.id), variantId: item.variantId ?? null, variantName: item.variantName ?? null,
@@ -1212,7 +1227,17 @@ export default function Pos(props: PosProps = {}) {
         })) as unknown as Array<Record<string, unknown>>,
         subtotal, discount: Math.round((couponDiscount + manualDiscountAmount) * 100) / 100, gst: totalGst, total,
         validUntil: quoteValidUntil || null, notes: quoteNotes.trim(),
-      })
+      }
+      if (editingQuotation) {
+        await quotationService.update(editingQuotation.id, quoteInput)
+        void auditService.log({ action: 'record_edited', entityType: 'quotations', entityId: editingQuotation.number, newValue: { total, items: billItems.length } })
+        setQuoteOpen(false)
+        setQuoteSaved(`${editingQuotation.number} updated for ${formatCurrency(total)}. Find it in Quotations to view or send it.`)
+        setEditingQuotation(null)
+        setBillingQuotation(null)
+        return
+      }
+      const quote = await quotationService.create(quoteInput)
       setQuoteOpen(false)
       setQuoteSaved(`${quote.quotationNumber} saved for ${formatCurrency(quote.total)}. Find it in Sales Desk → Quotations to download or send it.`)
     } catch (err) {
@@ -1668,6 +1693,7 @@ export default function Pos(props: PosProps = {}) {
           .then(() => auditService.log({ action: 'quotation_converted', entityType: 'quotation', entityId: quoteRef.number, newValue: { invoice: created.invoiceNo } }))
           .catch((quoteErr) => console.error('Bill saved, but the quotation was not marked as billed:', quoteErr))
         setBillingQuotation(null)
+        setEditingQuotation(null)
         setQuoteSaved('')
       }
       setMixedParts([{ method: 'cash', amount: '' }, { method: 'qr', amount: '' }])
@@ -3012,11 +3038,11 @@ export default function Pos(props: PosProps = {}) {
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => { setQuoteSaved(''); setQuoteValidUntil(toLocalDateStr(new Date())); setQuoteNotes(''); setQuoteOpen(true) }}
+                  onClick={() => { if (!editingQuotation) { setQuoteSaved(''); setQuoteValidUntil(toLocalDateStr(new Date())); setQuoteNotes('') } setQuoteOpen(true) }}
                   disabled={saving || billItems.length === 0}
                   className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-black/15 bg-white text-[10px] font-black uppercase tracking-[0.1em] text-[#000000] transition-colors hover:border-black/40 disabled:opacity-40 cursor-pointer"
                 >
-                  <Receipt className="h-3.5 w-3.5" /> Quotation
+                  <Receipt className="h-3.5 w-3.5" /> {editingQuotation ? 'Update Quote' : 'Quotation'}
                 </button>
                 {/* Save as Advance Order — partial payment hold, not counted as revenue */}
                 <button
@@ -3105,16 +3131,16 @@ export default function Pos(props: PosProps = {}) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[.16em] text-[var(--accent-dark)]">Not an invoice</p>
-                <h3 className="text-lg sm:text-xl font-black text-[#000000]">Save as Quotation</h3>
+                <h3 className="text-lg sm:text-xl font-black text-[#000000]">{editingQuotation ? `Update ${editingQuotation.number}` : 'Save as Quotation'}</h3>
                 <p className="mt-0.5 text-xs font-semibold text-[#000000]">{billItems.length} item(s) at today's metal rate · Estimated total {formatCurrency(total)}</p>
               </div>
               <button type="button" onClick={() => setQuoteOpen(false)} className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 shrink-0"><X size={20} /></button>
             </div>
             <p className="text-xs font-semibold text-[#000000]">Customer: {customer.name || '—'} {customer.phone ? `• ${customer.phone}` : ''}</p>
-            <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Valid until</span><input type="date" value={quoteValidUntil} min={toLocalDateStr(new Date())} onChange={e => setQuoteValidUntil(e.target.value)} className="h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold outline-none focus:border-[var(--accent)]" /></label>
+            <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Valid until</span><input type="date" value={quoteValidUntil} min={editingQuotation ? undefined : toLocalDateStr(new Date())} onChange={e => setQuoteValidUntil(e.target.value)} className="h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold outline-none focus:border-[var(--accent)]" /></label>
             <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">Notes</span><input value={quoteNotes} onChange={e => setQuoteNotes(e.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]" placeholder="Optional" /></label>
             {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600">{error}</div>}
-            <div className="flex gap-3"><button type="button" onClick={() => setQuoteOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" disabled={saving} onClick={() => void saveQuotation()} className="flex-[1.5] rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save Quotation'}</button></div>
+            <div className="flex gap-3"><button type="button" onClick={() => setQuoteOpen(false)} className="flex-1 rounded-xl border py-3 text-sm font-black">Cancel</button><button type="button" disabled={saving} onClick={() => void saveQuotation()} className="flex-[1.5] rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-white disabled:opacity-50">{saving ? 'Saving…' : editingQuotation ? 'Update Quotation' : 'Save Quotation'}</button></div>
           </div>
         </div>
       </ModalPortal>)}

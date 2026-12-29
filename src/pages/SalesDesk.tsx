@@ -17,8 +17,7 @@ import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { DetailDrawer, DrawerTable } from '../components/DetailDrawer'
 import { splitError, splitSummary, stripSplitNote, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
-import { breakdownFromLines, calcLineTaxBill, fmtRate, gstSplit, normalizeTaxMode, type TaxMode } from '../lib/gst'
-import { GstSummary, LineGstControl } from '../components/billing/LineGstControl'
+import { breakdownFromLines, fmtRate, gstSplit } from '../lib/gst'
 import { DocumentPreviewModal } from '../components/invoice/InvoiceParts'
 import { DeskDocSheet } from '../components/invoice/DeskDocSheet'
 import { advanceDoc, oldGoldDoc, repairDoc, returnDoc } from '../lib/deskDocs'
@@ -70,8 +69,12 @@ const iconBtn = 'w-8 h-8 rounded-md flex items-center justify-center transition-
  * Sales Desk. The page shows Quotations; the Billing Panel opens the same desk with
  * Returns & Exchanges and Old Gold (sections + initialTab, embedded without the page heading).
  */
-export default function SalesDesk({ onBillQuotation, sections = ['quotations'], initialTab, embedded = false }: {
+export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuotation, sections = ['quotations'], initialTab, embedded = false }: {
   onBillQuotation?: (quotation: Quotation) => void
+  /** Opens the quotation in the billing panel, where every billing tool can change it. */
+  onEditQuotation?: (quotation: Quotation) => void
+  /** Opens the billing panel to build a new quotation. */
+  onNewQuotation?: () => void
   sections?: DeskTab[]
   initialTab?: DeskTab
   embedded?: boolean
@@ -204,57 +207,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
   const editBtn = (table: DeskTable, id: string, number: string, name: string, phone: string, note: string) => (
     <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20`} title="Edit details" onClick={() => { setModalError(''); setEditRec({ table, id, number, name, phone, note }) }}><Edit2 className="w-4 h-4" /></button>
   )
-  // ── Full quotation edit (items, amounts, validity) ──
-  type QuoteLine = { raw: Record<string, unknown>; name: string; qty: string; amount: string; rate: number; mode: TaxMode }
-  const [quoteEdit, setQuoteEdit] = useState<{ qt: Quotation; name: string; phone: string; lines: QuoteLine[]; discount: string; validUntil: string; notes: string } | null>(null)
   const [moreRow, setMoreRow] = useState<string | null>(null)
-  const openQuoteEdit = (qt: Quotation) => {
-    const taxable = qt.subtotal - qt.discount
-    const inclusive = qt.gst > 0 && Math.abs(taxable - qt.total) < 1
-    const base = inclusive ? taxable - qt.gst : taxable
-    setModalError('')
-    // Quotes saved before line GST carry one bill-wide rate: give it to every line.
-    const oldRate = qt.gst > 0 && base > 0 ? Math.round((qt.gst / base) * 10000) / 100 : 0
-    const oldMode: TaxMode = inclusive ? 'inclusive' : 'exclusive'
-    setQuoteEdit({
-      qt, name: qt.customerName, phone: qt.phone, discount: qt.discount ? String(qt.discount) : '',
-      validUntil: qt.validUntil || '', notes: qt.notes || '',
-      lines: qt.items.map((raw) => {
-        const it = normalizeStructuredOrderItem(raw)
-        const has = it.gst_rate != null
-        return { raw, name: it.name, qty: String(it.quantity || 1), amount: String(Math.round((it.line_total || 0) * 100) / 100),
-          rate: has ? Number(it.gst_rate) || 0 : oldRate, mode: has ? normalizeTaxMode(it.tax_mode, oldMode) : oldMode }
-      }),
-    })
-  }
-  const quoteTotals = (q: NonNullable<typeof quoteEdit>) => {
-    const subtotal = q.lines.reduce((a, l) => a + (Number(l.amount) || 0), 0)
-    const bill = calcLineTaxBill(q.lines.map((l) => ({ amount: Number(l.amount) || 0, rate: l.rate, mode: l.mode })), Number(q.discount) || 0)
-    const r2 = (n: number) => Math.round(n * 100) / 100
-    return { subtotal: r2(subtotal), discount: bill.discount, gst: bill.gst, total: r2(bill.net + bill.addedGst), bill }
-  }
-  const saveQuoteEdit = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!quoteEdit) return
-    const lines = quoteEdit.lines.filter((l) => l.name.trim())
-    if (!lines.length) { setModalError('Add at least one item.'); return }
-    if (lines.some((l) => !(Number(l.qty) > 0) || !(Number(l.amount) >= 0))) { setModalError('Each item needs a quantity and an amount.'); return }
-    setSaving(true); setModalError('')
-    try {
-      const { bill, ...t } = quoteTotals({ ...quoteEdit, lines })
-      const items = lines.map((l, idx) => {
-        const qty = Number(l.qty); const amount = Math.round(Number(l.amount) * 100) / 100; const rate = Math.round((amount / qty) * 100) / 100
-        const g = bill.lines[idx]
-        return { ...l.raw, name: l.name.trim(), qty, quantity: qty, price: rate, base_price: rate, line_total: amount,
-          gst_rate: g.rate, tax_mode: g.mode, taxable_value: g.taxable, gst_amount: g.gst }
-      })
-      await quotationService.update(quoteEdit.qt.id, { customerName: quoteEdit.name.trim(), phone: quoteEdit.phone.trim(), items, ...t, validUntil: quoteEdit.validUntil || null, notes: quoteEdit.notes.trim() })
-      void auditService.log({ action: 'record_edited', entityType: 'quotations', entityId: quoteEdit.qt.quotationNumber, newValue: { ...t, items: items.length } })
-      setNotice(`${quoteEdit.qt.quotationNumber} updated.`)
-      setQuoteEdit(null)
-      void load()
-    } catch (err) { setModalError(getErrorMessage(err, 'Unable to save the quotation')) } finally { setSaving(false) }
-  }
   // Eye: details drawer (Print / View Bill / WhatsApp), same as the purchase details
   const [drawer, setDrawer] = useState<{ doc: DeskReceipt; send?: () => void } | null>(null)
   const eyeBtn = (d: DeskReceipt, send?: () => void) => (
@@ -638,6 +591,11 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
           <button onClick={() => void load()} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh">
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
+          {onNewQuotation && (
+            <button onClick={onNewQuotation} className="inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 cursor-pointer">
+              <Plus size={14} /> New Quotation
+            </button>
+          )}
             </PeriodBar>
         )}
         {newButton && (
@@ -823,7 +781,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
                           {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
                           <button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View quotation preview" onClick={() => viewDoc(quotationDoc(x))}><FileText size={15} /></button>
                           {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}
-                          <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-40`} disabled={x.status !== 'open'} title={x.status === 'open' ? 'Edit quotation' : 'Billed or cancelled quotations cannot be edited'} onClick={() => openQuoteEdit(x)}><Edit2 className="w-4 h-4" /></button>
+                          <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-40`} disabled={x.status !== 'open' || !onEditQuotation} title={x.status === 'open' ? 'Edit in the billing panel' : 'Billed or cancelled quotations cannot be edited'} onClick={() => onEditQuotation?.(x)}><Edit2 className="w-4 h-4" /></button>
                           {x.status === 'open' && onBillQuotation
                             ? <button className="ml-1 inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-lg bg-[#A88426] px-2.5 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer" title={st === 'expired' ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={13} /> Bill</button>
                             : <span className="ml-1 inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-black/5 px-2.5 text-[10px] font-black uppercase tracking-wider text-black/55">{x.status === 'converted' ? 'Billed' : x.status === 'cancelled' ? 'Cancelled' : 'Open'}</span>}
@@ -1208,62 +1166,6 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     {printDoc && (
       <PrintSettingsModal onClose={() => setPrintDoc(null)} onPrint={(prefs) => { if (prefs.paper === 'thermal') printDeskReceipt(printDoc, thermalWidth(prefs)); else { storeDeskDoc(printDoc); navigate(`/document?print=${prefs.size}`) } }} />
     )}
-    {quoteEdit && (() => {
-      const t = quoteTotals(quoteEdit)
-      const setLine = (i: number, patch: Partial<QuoteLine>) => setQuoteEdit((q) => q && ({ ...q, lines: q.lines.map((l, j) => j === i ? { ...l, ...patch } : l) }))
-      const cell = 'h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-black outline-none focus:border-[#D4AF37]'
-      return <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuoteEdit(null) }}>
-        <form onSubmit={saveQuoteEdit} className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-          <div className="flex shrink-0 items-center justify-between mb-modal-head px-5 py-4">
-            <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-black"><Edit2 className="w-4 h-4" /> Edit Quotation • {quoteEdit.qt.quotationNumber}</h3>
-            <button type="button" onClick={() => setQuoteEdit(null)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/5 text-black hover:bg-black/10 cursor-pointer"><X className="w-4 h-4" /></button>
-          </div>
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-            {modalError && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Customer Name"><input className={inputClass} value={quoteEdit.name} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, name: e.target.value }))} /></Field>
-              <Field label="Mobile Number"><input className={inputClass} inputMode="tel" value={quoteEdit.phone} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, phone: e.target.value }))} /></Field>
-              <Field label="Valid Until"><input type="date" className={inputClass} value={quoteEdit.validUntil} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, validUntil: e.target.value }))} /></Field>
-            </div>
-            <div className="overflow-hidden rounded-xl border border-black/10">
-              <div className="grid grid-cols-[1fr_70px_120px_96px_36px] gap-2 bg-[#F9FAFB] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-black/60"><span>Item</span><span className="text-center">Qty</span><span className="text-right">Amount (₹)</span><span className="text-center">GST</span><span /></div>
-              <div className="divide-y divide-black/5">
-                {quoteEdit.lines.map((l, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_70px_120px_96px_36px] items-start gap-2 px-3 py-2">
-                    <input className={cell} value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder="Item name" aria-label="Item name" />
-                    <input className={`${cell} text-center`} type="number" min="0" step="any" inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value })} onWheel={(e) => e.currentTarget.blur()} aria-label="Quantity" />
-                    <input className={`${cell} text-right`} type="number" min="0" step="0.01" inputMode="decimal" value={l.amount} onChange={(e) => setLine(i, { amount: e.target.value })} onWheel={(e) => e.currentTarget.blur()} aria-label="Amount" />
-                    <LineGstControl idPrefix={`qe-${i}`} rate={l.rate} mode={l.mode} onChange={(g) => setLine(i, { rate: g.rate, mode: g.mode })} />
-                    <button type="button" onClick={() => setQuoteEdit((q) => q && ({ ...q, lines: q.lines.filter((_, j) => j !== i) }))} title="Remove item" aria-label="Remove item" className="flex h-9 w-9 items-center justify-center rounded-lg text-black/35 hover:bg-red-50 hover:text-red-600 cursor-pointer"><Trash2 size={15} /></button>
-                  </div>
-                ))}
-              </div>
-              <button type="button" onClick={() => setQuoteEdit((q) => q && ({ ...q, lines: [...q.lines, { raw: {}, name: '', qty: '1', amount: '', rate: Number(useSettingsStore.getState().settings?.defaultGstRate ?? 3) || 0, mode: normalizeTaxMode(useSettingsStore.getState().settings?.defaultGstMode) }] }))} className="flex w-full items-center justify-center gap-1.5 border-t border-black/5 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] cursor-pointer"><Plus size={13} /> Add Item</button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-[1fr_260px]">
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Discount (₹)"><input type="number" min="0" step="0.01" inputMode="decimal" className={inputClass} value={quoteEdit.discount} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, discount: e.target.value }))} onWheel={(e) => e.currentTarget.blur()} placeholder="0" /></Field>
-                  <p className="self-end pb-2 text-[11px] font-semibold text-black/55">GST is set per item in the list above (rate and Incl. / Excl.).</p>
-                </div>
-                <Field label="Notes"><textarea rows={2} className={inputClass} value={quoteEdit.notes} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, notes: e.target.value }))} /></Field>
-              </div>
-              <div className="self-start rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] p-4 text-sm">
-                {([['Subtotal', t.subtotal], ['Discount', -t.discount]] as const).map(([k, v]) => (
-                  <div key={k} className="flex justify-between py-0.5 text-black/70"><span>{k}</span><span className="font-bold text-black">{v < 0 ? `− ${formatCurrency(-v)}` : formatCurrency(v)}</span></div>
-                ))}
-                <div className="mt-1.5"><GstSummary breakdown={t.bill.breakdown} /></div>
-                <div className="mt-2 flex justify-between border-t-2 border-[#A88426] pt-2 font-black text-[#8A6A1E]"><span>TOTAL</span><span>{formatCurrency(t.total)}</span></div>
-              </div>
-            </div>
-          </div>
-          <div className="flex shrink-0 justify-end gap-3 border-t border-black/10 bg-[#FAFAFA] px-5 py-4">
-            <button type="button" onClick={() => setQuoteEdit(null)} className="rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black/60 hover:bg-black/5 cursor-pointer">Cancel</button>
-            <button type="submit" disabled={saving} className="rounded-xl bg-[#A88426] px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] disabled:opacity-60 cursor-pointer">{saving ? 'Saving…' : 'Save Quotation'}</button>
-          </div>
-        </form>
-      </div></ModalPortal>
-    })()}
     {editRec && <ModalPortal><div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditRec(null) }}>
       <form onSubmit={saveEdit} className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between mb-modal-head px-5 py-4">

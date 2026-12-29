@@ -3350,7 +3350,7 @@ export default function Dashboard() {
         {tab === 'metal_rates' && <MetalRates />}
         {tab === 'purchases' && role === 'admin' && <Purchases />}
         {tab === 'schemes' && <Schemes />}
-        {tab === 'sales_desk' && <SalesDesk onBillQuotation={(q) => { useNavigationStore.getState().setPendingQuotation(q); setTab('billing'); setCurrentTab('billing') }} />}
+        {tab === 'sales_desk' && <SalesDesk onBillQuotation={(q) => { useNavigationStore.getState().setPendingQuotation(q); setTab('billing'); setCurrentTab('billing') }} onEditQuotation={(q) => { useNavigationStore.getState().setPendingQuotation(q, 'edit'); setTab('billing'); setCurrentTab('billing') }} onNewQuotation={() => { setTab('billing'); setCurrentTab('billing') }} />}
 
         {/* ── ORDER MANAGEMENT ── */}
         {tab === 'history' && (

@@ -34,7 +34,9 @@ interface NavigationState {
   setExternalScannedCode: (code: string | null) => void
   /** A quotation sent from Sales Desk to be loaded into the billing panel. */
   pendingQuotation: Quotation | null
-  setPendingQuotation: (quotation: Quotation | null) => void
+  /** 'edit': change the quotation in the billing panel and save it back; 'bill': turn it into a sale. */
+  pendingQuotationMode: 'bill' | 'edit'
+  setPendingQuotation: (quotation: Quotation | null, mode?: 'bill' | 'edit') => void
 }
 
 export const useNavigationStore = create<NavigationState>((set) => ({
@@ -45,5 +47,7 @@ export const useNavigationStore = create<NavigationState>((set) => ({
   externalScannedCode: null,
   setExternalScannedCode: (code) => set({ externalScannedCode: code }),
   pendingQuotation: null,
-  setPendingQuotation: (quotation) => set({ pendingQuotation: quotation }),
+  pendingQuotationMode: 'bill',
+  // Clearing keeps the mode, so a second run of the loading effect still sees it.
+  setPendingQuotation: (quotation, mode = 'bill') => set(quotation ? { pendingQuotation: quotation, pendingQuotationMode: mode } : { pendingQuotation: null }),
 }))
