@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState, useMemo, useRef, type FormEvent } from 'react'
 import {
-  BarChart2, Trash2, Edit2, ShoppingCart, LayoutDashboard,
+  BarChart2, Trash2, Edit2, ShoppingCart, LayoutDashboard, ArrowLeft,
   Box, AlertCircle, Download, TrendingUp, TrendingDown,
   Package, Search, RefreshCw, ShieldCheck, ShieldOff, Trophy,
   MessageCircle, Eye, X, Receipt, Wallet,
@@ -245,6 +245,8 @@ export default function Dashboard() {
   const location = useLocation()
   const navigate = useNavigate()
   const role = useAdminAuthStore(state => state.role)
+  // Quotation editor: the billing panel opened inside Quotations ('new' or the quotation number being edited).
+  const [quoteEditor, setQuoteEditor] = useState<string | null>(null)
   const [tab, setTab] = useState<TabKey>(() => {
     const params = new URLSearchParams(location.search)
     const tabParam = params.get('tab') as TabKey | null
@@ -3350,7 +3352,16 @@ export default function Dashboard() {
         {tab === 'metal_rates' && <MetalRates />}
         {tab === 'purchases' && role === 'admin' && <Purchases />}
         {tab === 'schemes' && <Schemes />}
-        {tab === 'sales_desk' && <SalesDesk onBillQuotation={(q) => { useNavigationStore.getState().setPendingQuotation(q); setTab('billing'); setCurrentTab('billing') }} onEditQuotation={(q) => { useNavigationStore.getState().setPendingQuotation(q, 'edit'); setTab('billing'); setCurrentTab('billing') }} onNewQuotation={() => { setTab('billing'); setCurrentTab('billing') }} />}
+        {tab === 'sales_desk' && quoteEditor && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] px-4 py-3">
+              <button type="button" onClick={() => setQuoteEditor(null)} className="inline-flex items-center gap-2 rounded-lg border-2 border-[#A88426] bg-white px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426] hover:text-white cursor-pointer"><ArrowLeft size={14} /> Back to Quotations</button>
+              <p className="min-w-0 truncate text-xs font-black uppercase tracking-wider text-[#8A6A1E]">{quoteEditor === 'new' ? 'New quotation: add items, then press Quotation' : `Editing ${quoteEditor}: change anything, then press Update Quote`}</p>
+            </div>
+            <Pos isEmbedded quotationEditor onQuotationDone={() => setQuoteEditor(null)} />
+          </div>
+        )}
+        {tab === 'sales_desk' && !quoteEditor && <SalesDesk onBillQuotation={(q) => { useNavigationStore.getState().setPendingQuotation(q); setTab('billing'); setCurrentTab('billing') }} onEditQuotation={(q) => { useNavigationStore.getState().setPendingQuotation(q, 'edit'); setQuoteEditor(q.quotationNumber) }} onNewQuotation={() => setQuoteEditor('new')} />}
 
         {/* ── ORDER MANAGEMENT ── */}
         {tab === 'history' && (

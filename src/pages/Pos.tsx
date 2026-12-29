@@ -345,6 +345,9 @@ type PosProps = {
   isEmbedded?: boolean
   externalScannedCode?: string | null
   onCodeProcessed?: () => void
+  /** Opened from Quotations to make or change a quotation; onQuotationDone runs once it is saved. */
+  quotationEditor?: boolean
+  onQuotationDone?: () => void
 }
 
 export default function Pos(props: PosProps = {}) {
@@ -1235,11 +1238,13 @@ export default function Pos(props: PosProps = {}) {
         setQuoteSaved(`${editingQuotation.number} updated for ${formatCurrency(total)}. Find it in Quotations to view or send it.`)
         setEditingQuotation(null)
         setBillingQuotation(null)
+        props.onQuotationDone?.()
         return
       }
       const quote = await quotationService.create(quoteInput)
       setQuoteOpen(false)
       setQuoteSaved(`${quote.quotationNumber} saved for ${formatCurrency(quote.total)}. Find it in Sales Desk → Quotations to download or send it.`)
+      props.onQuotationDone?.()
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to save the quotation'))
     } finally {
@@ -1943,7 +1948,7 @@ export default function Pos(props: PosProps = {}) {
             <div>
               <h2 className="flex items-center gap-2.5 text-[28px] md:text-3xl font-black text-[#111111] tracking-tight leading-tight">
                 <span className="w-1.5 h-8 rounded-full bg-[#A88426] flex-shrink-0 inline-block" />
-                <span>POS Billing Panel</span>
+                <span>{props.quotationEditor ? (editingQuotation ? `Edit ${editingQuotation.number}` : 'New Quotation') : 'POS Billing Panel'}</span>
               </h2>
               <div>
                 <p className="text-sm font-medium text-gray-500 leading-snug mt-1 ml-4">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })}{role ? ` · ${role === 'admin' ? 'Admin' : 'Staff'}` : ''}</p>
