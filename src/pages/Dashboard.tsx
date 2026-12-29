@@ -1850,7 +1850,7 @@ export default function Dashboard() {
                             </p>
                           </div>
                           <div className="shrink-0 text-right">
-                            <p className="font-black text-[#000000] text-xs">{formatCurrency(getOrderTotal(o))}</p>
+                            <p className="font-black text-[#000000] text-xs font-mono">{formatCurrency(getOrderTotal(o))}</p>
                             <span className={`inline-block mt-1 text-[10px] font-black px-2 py-0.5 rounded-lg ${normalizeStatus(o.status) === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
                               {normalizeStatus(o.status)}
                             </span>
@@ -1880,7 +1880,7 @@ export default function Dashboard() {
                           <tr key={o.id} className="hover:bg-black/[0.03]">
                             <td className="px-4 py-2.5 font-bold text-[#10B981] text-[11px]">{formatInvoiceNo(o.invoice_no)}</td>
                             <td className="px-4 py-2.5 font-semibold text-[#000000] max-w-[100px] break-words">{o.customer_name}</td>
-                            <td className="px-4 py-2.5 font-black text-[#000000]">{formatCurrency(getOrderTotal(o))}</td>
+                            <td className="px-4 py-2.5 font-black text-[#000000] font-mono">{formatCurrency(getOrderTotal(o))}</td>
                             <td className="px-4 py-2.5 text-[#000000]">{new Date(o.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</td>
                             <td className="px-4 py-2.5"><span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${btClass}`}>{btLabel}</span></td>
                             <td className="px-4 py-2.5">
@@ -1915,7 +1915,7 @@ export default function Dashboard() {
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-black text-[#000000]">{p.qty}</p>
-                          <p className="text-[11px] font-bold text-[#10B981]">{formatCurrency(p.revenue)}</p>
+                          <p className="text-[11px] font-bold text-[#10B981] font-mono">{formatCurrency(p.revenue)}</p>
                         </div>
                       </div>
                     ))}
@@ -1930,7 +1930,7 @@ export default function Dashboard() {
                           <p className="text-xs font-bold text-[#000000]">{c.name}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-sm font-black text-[#000000]">{formatCurrency(c.revenue)}</p>
+                          <p className="text-sm font-black text-[#000000] font-mono">{formatCurrency(c.revenue)}</p>
                           <p className="text-[11px] text-[#000000]">{c.qty} sold</p>
                         </div>
                       </div>
@@ -1960,7 +1960,7 @@ export default function Dashboard() {
                   <h3 className="text-base font-black text-[#000000] mb-4">Total Inventory Value</h3>
                   <div className="bg-white p-5 rounded-xl">
                     <p className="text-[11px] uppercase tracking-wider font-bold text-[#000000] mb-1">Selling Value (MRP)</p>
-                    <p className="text-[18px] sm:text-[24px] font-black text-[#000000] break-words">
+                    <p className="text-[18px] sm:text-[24px] font-black text-[#000000] break-words font-mono">
                       {formatCurrency(products.reduce((acc, p) => acc + (p.stock * p.price), 0))}
                     </p>
                   </div>
@@ -1980,7 +1980,7 @@ export default function Dashboard() {
                   </div>
                   <div className="bg-white p-5 rounded-xl">
                     <p className="text-[11px] uppercase tracking-wider font-bold text-[#000000] mb-1">Avg Order Value</p>
-                    <p className="text-[18px] sm:text-[24px] font-black text-[#000000] break-words">
+                    <p className="text-[18px] sm:text-[24px] font-black text-[#000000] break-words font-mono">
                       {formatCurrency(analytics.totalCompletedRevenue / (searchResults.filter(o => isCompletedStatus(o.status)).length || 1))}
                     </p>
                   </div>
@@ -1999,7 +1999,7 @@ export default function Dashboard() {
                     </div>
                     <div className="bg-white p-4 rounded-xl flex justify-between items-center">
                       <span className="text-xs font-bold text-[#000000]">Discounts Applied</span>
-                      <span className="text-[16px] font-black text-[#10B981]">
+                      <span className="text-[16px] font-black text-[#10B981] font-mono">
                         {formatCurrency(searchResults.reduce((acc, o) => acc + (toNumber(o.discount_amount, 0)), 0))}
                       </span>
                     </div>
@@ -2117,7 +2117,7 @@ export default function Dashboard() {
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-black text-[#000000] text-xs">{formatCurrency(getOrderTotal(order))}</p>
+                            <p className="font-black text-[#000000] text-xs font-mono">{formatCurrency(getOrderTotal(order))}</p>
                             <p className="text-[10px] text-[#000000] font-bold">{its.length} {l('items', 'பொருட்கள்')}</p>
                           </div>
                         </div>
@@ -2182,13 +2182,13 @@ export default function Dashboard() {
                                         <p className="font-bold text-[#000000] text-xs break-words">{prodName}</p>
                                         <p className="text-[10px] text-[#000000] mt-0.5">{[variant, sizeLabel, formatCurrency(basePrice)].filter(Boolean).join(' · ')}</p>
                                       </div>
-                                      <p className="font-black text-[#000000] text-xs shrink-0">{formatCurrency(lineTotal)}</p>
+                                      <p className="font-black text-[#000000] text-xs shrink-0 font-mono">{formatCurrency(lineTotal)}</p>
                                     </div>
                                   )
                                 })}
                                 <div className="px-3 py-2.5 flex items-center justify-between bg-white">
                                   <span className="font-black text-[#000000] text-[11px] uppercase tracking-wider">{l('Grand Total', 'மொத்த தொகை')}</span>
-                                  <span className="font-black text-[16px] text-[#000000]">{formatCurrency(getOrderTotal(order))}</span>
+                                  <span className="font-black text-[16px] text-[#000000] font-mono">{formatCurrency(getOrderTotal(order))}</span>
                                 </div>
                               </div>
                             )}
@@ -2264,7 +2264,7 @@ export default function Dashboard() {
                               <td className="px-4 py-3 text-center">
                                 <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-[11px] font-black">{its.length}</span>
                               </td>
-                              <td className="px-4 py-3 font-black text-[#000000]">{formatCurrency(getOrderTotal(order))}</td>
+                              <td className="px-4 py-3 font-black text-[#000000] font-mono">{formatCurrency(getOrderTotal(order))}</td>
                               <td className="px-4 py-3 text-[#000000] text-[11px]">
                                 <div>{new Date(order.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
                                 <div className="text-[10px]">{new Date(order.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
@@ -2359,7 +2359,7 @@ export default function Dashboard() {
                                                   <td className="px-4 py-2.5 text-[#000000]">{sizeLabel}</td>
                                                   <td className="px-4 py-2.5 text-center font-bold">{qty}</td>
                                                   <td className="px-4 py-2.5 text-[#000000]">{priceLabel}</td>
-                                                  <td className="px-4 py-2.5 font-black text-[#000000] text-right">{formatCurrency(lineTotal)}</td>
+                                                  <td className="px-4 py-2.5 font-black text-[#000000] text-right font-mono">{formatCurrency(lineTotal)}</td>
                                                 </tr>
                                               )
                                             })}
@@ -2367,7 +2367,7 @@ export default function Dashboard() {
                                           <tfoot className="bg-white border-t border-black/10">
                                             <tr>
                                               <td colSpan={5} className="px-4 py-2.5 text-right font-black text-[#000000] text-[11px] uppercase tracking-wider">{l('Grand Total', 'மொத்த தொகை')}</td>
-                                              <td className="px-4 py-2.5 text-right font-black text-[18px] text-[#000000]">{formatCurrency(getOrderTotal(order))}</td>
+                                              <td className="px-4 py-2.5 text-right font-black text-[18px] text-[#000000] font-mono">{formatCurrency(getOrderTotal(order))}</td>
                                             </tr>
                                           </tfoot>
                                         </table>
@@ -2558,7 +2558,7 @@ export default function Dashboard() {
                       <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">GST Sales</p>
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 bg-[#FBF3DE] text-[#A88426]"><Receipt size={18} /></span>
                     </div>
-                    <p className="mt-3 text-[26px] font-black leading-tight text-[#000000] break-words">{formatCurrency(analytics.gstSales)}</p>
+                    <p className="mt-3 text-[26px] font-black leading-tight text-[#000000] break-words font-mono">{formatCurrency(analytics.gstSales)}</p>
                     <p className="mt-2 text-xs font-semibold text-[#000000]">{analytics.gstBillCount} GST invoice{analytics.gstBillCount === 1 ? '' : 's'}{analytics.gstCollected > 0 ? ` · GST ${formatCurrency(analytics.gstCollected)}` : ''}</p>
                   </div>
                   <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
@@ -2742,7 +2742,7 @@ export default function Dashboard() {
                             <p className="min-w-0 break-words text-[11px] font-black uppercase tracking-wider text-black/60">{label}</p>
                             <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-black/60 ring-1 ring-black/10">{share}%</span>
                           </div>
-                          <p className="mt-1.5 truncate text-[19px] font-black leading-tight text-[#000000]">{formatCurrency(v.amount)}</p>
+                          <p className="mt-1.5 truncate text-[19px] font-black leading-tight text-[#000000] font-mono">{formatCurrency(v.amount)}</p>
                           <p className="mt-0.5 text-[11px] font-semibold text-black/50">{v.bills} bill{v.bills === 1 ? '' : 's'}</p>
                           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/[0.06]"><div className="h-full rounded-full bg-[#A88426]" style={{ width: `${Math.min(100, share)}%` }} /></div>
                         </div>
@@ -2763,7 +2763,7 @@ export default function Dashboard() {
                           const yearTotal = analytics.monthlyTrend.reduce((sum, m) => sum + m.revenue, 0)
                           return (
                             <div className="flex items-center gap-3">
-                              <span className="text-xl font-black text-[#000000]">₹{Math.round(yearTotal).toLocaleString('en-IN')}</span>
+                              <span className="text-xl font-black text-[#000000] font-mono">₹{Math.round(yearTotal).toLocaleString('en-IN')}</span>
                               {yearTotal > 0 && (
                                 <span className="bg-[#FFFFFF] border border-black/10 text-[var(--accent)] px-2 py-0.5 rounded text-[10px] font-bold">
                                   Avg ₹{Math.round(yearTotal / 12).toLocaleString('en-IN')}/mo
@@ -2833,7 +2833,7 @@ export default function Dashboard() {
                               <span className="font-bold text-[#000000] truncate" title={p.name}>{p.name}</span>
                             </div>
                             <div className="flex items-center gap-4 shrink-0">
-                              <span className="font-bold text-[#000000]">{formatCurrency(p.revenue)}</span>
+                              <span className="font-bold text-[#000000] font-mono">{formatCurrency(p.revenue)}</span>
                               <span className="text-[#000000] text-[11px] w-8 text-right">{Math.round(p.qty)} pcs</span>
                             </div>
                           </div>
@@ -2853,7 +2853,7 @@ export default function Dashboard() {
                             (Week {(() => { const now = new Date(); const start = new Date(now.getFullYear(), 0, 1); const diff = Math.floor((now.getTime() - start.getTime()) / 86400000); return Math.ceil((diff + start.getDay() + 1) / 7) })()} of {new Date().getFullYear()})
                           </span>
                         </h3>
-                        <p className="text-[10px] text-[#000000] font-semibold mt-1">₹{Math.round(analytics.weeklySales.reduce((sum, d) => sum + d.revenue, 0)).toLocaleString('en-IN')} total</p>
+                        <p className="text-[10px] text-[#000000] font-semibold mt-1 font-mono">₹{Math.round(analytics.weeklySales.reduce((sum, d) => sum + d.revenue, 0)).toLocaleString('en-IN')} total</p>
                       </div>
                     </div>
                     {(() => {
@@ -2902,7 +2902,7 @@ export default function Dashboard() {
                                 <td className="max-w-[160px] whitespace-normal break-words px-4 py-2.5 text-xs font-bold text-[#000000]">{p.name}</td>
                                 <td className="px-4 py-2.5 text-right text-xs text-[#000000]">{p.billCount}</td>
                                 <td className="px-4 py-2.5 text-right text-xs font-black text-[#000000]">{Math.round(p.qty)}</td>
-                                <td className="px-4 py-2.5 text-right text-xs font-bold text-[#10B981]">{formatCurrency(p.revenue)}</td>
+                                <td className="px-4 py-2.5 text-right text-xs font-bold text-[#10B981] font-mono">{formatCurrency(p.revenue)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -2947,7 +2947,7 @@ export default function Dashboard() {
                           <p className="text-xs font-bold text-[#000000] break-words">{p.name}</p>
                           <p className="text-[11px] text-[#000000]">{Math.round(p.qty)} sold</p>
                         </div>
-                        <p className="text-xs font-black text-[#10B981] ml-2">{formatCurrency(p.revenue)}</p>
+                        <p className="text-xs font-black text-[#10B981] ml-2 font-mono">{formatCurrency(p.revenue)}</p>
                       </div>
                     ))}
                     {analytics.todayTopProducts.length === 0 && (
@@ -2987,7 +2987,7 @@ export default function Dashboard() {
                                   {formatInvoiceNo(o.invoice_no)}{' · '}{btLabel}{' · '}{new Date(o.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                                 </p>
                               </div>
-                              <p className="shrink-0 font-black text-[#000000] text-xs">{formatCurrency(getOrderTotal(o))}</p>
+                              <p className="shrink-0 font-black text-[#000000] text-xs font-mono">{formatCurrency(getOrderTotal(o))}</p>
                             </div>
                             <button onClick={() => void openOrderInvoice(o, 'view')} className="mt-2 inline-flex items-center gap-1 rounded-lg border border-black/10 px-2.5 py-1.5 text-[11px] font-black text-[#000000] hover:bg-black/[0.03]" title="View Invoice">
                               <Eye size={13} /> View Invoice
@@ -3016,7 +3016,7 @@ export default function Dashboard() {
                               <tr key={o.id} className="hover:bg-black/[0.03]">
                                 <td className="px-4 py-2.5 font-bold text-[#10B981] text-[11px]">{formatInvoiceNo(o.invoice_no)}</td>
                                 <td className="px-4 py-2.5 font-semibold text-[#000000] max-w-[100px] break-words">{o.customer_name}</td>
-                                <td className="px-4 py-2.5 font-black text-[#000000]">{formatCurrency(getOrderTotal(o))}</td>
+                                <td className="px-4 py-2.5 font-black text-[#000000] font-mono">{formatCurrency(getOrderTotal(o))}</td>
                                 <td className="px-4 py-2.5 text-[#000000]">{new Date(o.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td>
                                 <td className="px-4 py-2.5"><span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${btClass}`}>{btLabel}</span></td>
                                 <td className="px-4 py-2.5">
@@ -3098,7 +3098,7 @@ export default function Dashboard() {
                                   {p.variant || 'No variant'}{' · '}Qty {Math.round(p.qty)}{' · '}{p.billCount} bills{' · '}Avg {formatCurrency(p.billCount > 0 ? p.revenue / p.billCount : 0)}
                                 </p>
                               </div>
-                              <p className="shrink-0 text-xs font-black text-emerald-700">{formatCurrency(p.revenue)}</p>
+                              <p className="shrink-0 text-xs font-black text-emerald-700 font-mono">{formatCurrency(p.revenue)}</p>
                             </div>
                           </div>
                         ))}
@@ -3123,9 +3123,9 @@ export default function Dashboard() {
                                 <td className="px-4 py-2 font-bold text-[#000000]">{p.name}</td>
                                 <td className="px-4 py-2 text-[#000000]">{p.variant || '-'}</td>
                                 <td className="px-4 py-2 font-bold">{Math.round(p.qty)}</td>
-                                <td className="px-4 py-2 font-bold text-emerald-700">{formatCurrency(p.revenue)}</td>
+                                <td className="px-4 py-2 font-bold text-emerald-700 font-mono">{formatCurrency(p.revenue)}</td>
                                 <td className="px-4 py-2 text-[#000000]">{p.billCount}</td>
-                                <td className="px-4 py-2 font-bold text-[#000000]">{formatCurrency(p.billCount > 0 ? p.revenue / p.billCount : 0)}</td>
+                                <td className="px-4 py-2 font-bold text-[#000000] font-mono">{formatCurrency(p.billCount > 0 ? p.revenue / p.billCount : 0)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -3154,7 +3154,7 @@ export default function Dashboard() {
                             <p className="text-xs font-bold text-[#000000] break-words">#{i + 1} {c.name}</p>
                             <p className="text-[11px] text-[#000000] mt-0.5">Qty Sold {Math.round(c.qty)}</p>
                           </div>
-                          <p className="shrink-0 text-xs font-black text-emerald-700">{formatCurrency(c.revenue)}</p>
+                          <p className="shrink-0 text-xs font-black text-emerald-700 font-mono">{formatCurrency(c.revenue)}</p>
                         </div>
                       </div>
                     ))}
@@ -3174,7 +3174,7 @@ export default function Dashboard() {
                           <tr key={c.name} className="hover:bg-black/[0.03]">
                             <td className="px-4 py-2 text-[11px] text-[#9BAB9A] font-bold">{i + 1}</td>
                             <td className="px-4 py-2 font-bold text-[#000000]">{c.name}</td>
-                            <td className="px-4 py-2 font-bold text-emerald-700">{formatCurrency(c.revenue)}</td>
+                            <td className="px-4 py-2 font-bold text-emerald-700 font-mono">{formatCurrency(c.revenue)}</td>
                             <td className="px-4 py-2 text-[#000000]">{Math.round(c.qty)}</td>
                           </tr>
                         ))}
@@ -3256,7 +3256,7 @@ export default function Dashboard() {
                             <p className="text-[11px] text-[#000000] ml-5">{coupon.usage} order{coupon.usage > 1 ? 's' : ''}</p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="text-xs font-black text-emerald-700">{formatCurrency(coupon.discounts)}</p>
+                            <p className="text-xs font-black text-emerald-700 font-mono">{formatCurrency(coupon.discounts)}</p>
                             <p className="text-[10px] text-[#000000]">discounted</p>
                           </div>
                         </div>
@@ -3285,7 +3285,7 @@ export default function Dashboard() {
                                 {coupon.usage} orders{' · '}Avg discount {coupon.usage > 0 ? formatCurrency(coupon.discounts / coupon.usage) : '-'}
                               </p>
                             </div>
-                            <p className="shrink-0 text-xs font-black text-emerald-700">{formatCurrency(coupon.discounts)}</p>
+                            <p className="shrink-0 text-xs font-black text-emerald-700 font-mono">{formatCurrency(coupon.discounts)}</p>
                           </div>
                         </div>
                       ))}
@@ -3307,7 +3307,7 @@ export default function Dashboard() {
                               <td className="px-4 py-2 text-[11px] text-[#9BAB9A] font-bold">{i + 1}</td>
                               <td className="px-4 py-2 font-bold text-[#000000]">{coupon.code}</td>
                               <td className="px-4 py-2 font-bold">{coupon.usage}</td>
-                              <td className="px-4 py-2 font-bold text-emerald-700">{formatCurrency(coupon.discounts)}</td>
+                              <td className="px-4 py-2 font-bold text-emerald-700 font-mono">{formatCurrency(coupon.discounts)}</td>
                               <td className="px-4 py-2 text-[#000000]">{coupon.usage > 0 ? formatCurrency(coupon.discounts / coupon.usage) : '-'}</td>
                             </tr>
                           ))}
@@ -3449,7 +3449,7 @@ export default function Dashboard() {
                           </p>
                         </div>
                         <div className="shrink-0 text-right">
-                          <p className="text-xs font-black text-[#000000]">{formatCurrency(getOrderTotal(o))}</p>
+                          <p className="text-xs font-black text-[#000000] font-mono">{formatCurrency(getOrderTotal(o))}</p>
                           <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${billTypeClass}`}>{billTypeLabel}</span>
                         </div>
                       </div>
@@ -3523,7 +3523,7 @@ export default function Dashboard() {
                               <span className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-widest border uppercase ${toNumber(o.total_gst, 0) > 0 ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-a10)]' : 'border-black/20 text-black/60 bg-black/[0.03]'}`}>{toNumber(o.total_gst, 0) > 0 ? 'GST' : 'Non-GST'}</span>
                             </div>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-4 text-sm font-black text-[var(--accent)]">
+                          <td className="whitespace-nowrap px-4 py-4 text-sm font-black text-[var(--accent)] font-mono">
                             {formatCurrency(getOrderTotal(o))}
                             {o.credit_status === 'outstanding' && (
                               <span className="mt-1 block rounded-full bg-red-50 px-1.5 py-0.5 text-[9px] font-black uppercase text-red-700">Credit Due</span>
@@ -3632,7 +3632,7 @@ export default function Dashboard() {
                                         )}
                                       </div>
                                       <div className="shrink-0 text-right">
-                                        <p className="font-black text-[#111111]">{formatCurrency(toNumber(item.line_total, 0))}</p>
+                                        <p className="font-black text-[#111111] font-mono">{formatCurrency(toNumber(item.line_total, 0))}</p>
                                         <p className="text-[10px] font-semibold text-black/50">{toNumber(item.quantity, 1)} x {formatCurrency(toNumber(item.base_price, 0))}</p>
                                       </div>
                                     </div>

@@ -159,7 +159,7 @@ export function SchemeDashboard({ schemes, today, toolbar }: { schemes: Jeweller
         <div className={`lg:col-span-8 ${card} flex flex-col min-h-[300px]`}>
           <h3 className="mb-2 flex items-center text-base font-black text-black">Collections This Year <span className="ml-1.5 rounded-full bg-[#A88426] px-2 py-0.5 text-[10px] font-black text-white">{year}</span></h3>
           <div className="flex items-center gap-3">
-            <span className="text-xl font-black text-[#000000]">{formatCurrency(monthly.reduce((a, b) => a + b, 0))}</span>
+            <span className="text-xl font-black text-[#000000] font-mono">{formatCurrency(monthly.reduce((a, b) => a + b, 0))}</span>
             <span className="rounded-md border border-[#D4AF37]/50 bg-[#FBF3DE] px-2 py-0.5 text-[10px] font-black text-[#8A6A1E]">Avg {formatCurrency(Math.round(monthly.reduce((a, b) => a + b, 0) / 12))}/mo</span>
           </div>
           <div className="flex-1 overflow-x-auto pb-2">
@@ -190,7 +190,7 @@ export function SchemeDashboard({ schemes, today, toolbar }: { schemes: Jeweller
                       <p className="text-[10px] font-semibold text-[#000000]/60">{s.schemeNumber} • {FREQUENCY_LABELS[s.frequency]}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-xs font-black text-[#000000]">{formatCurrency(s.monthlyAmount)}</p>
+                      <p className="text-xs font-black text-[#000000] font-mono">{formatCurrency(s.monthlyAmount)}</p>
                       <p className={`text-[10px] font-bold ${overdue ? 'text-[#DC2626]' : String(s.nextDueDate) === today ? 'text-[#2563EB]' : 'text-[#000000]/60'}`}>
                         {overdue ? 'Overdue' : String(s.nextDueDate) === today ? 'Today' : new Date(`${s.nextDueDate}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                       </p>
@@ -221,7 +221,7 @@ export function SchemeDashboard({ schemes, today, toolbar }: { schemes: Jeweller
           <div className="space-y-3">
             {modes.length === 0 ? <p className="text-xs font-semibold text-[#000000]/60">No payments in this period.</p> : modes.map(([mode, amount]) => (
               <div key={mode}>
-                <div className="flex justify-between text-xs mb-1"><span className="font-bold">{mode}</span><span className="font-black">{formatCurrency(amount)} <span className="text-[10px] text-[#000000]/50">{kpi.collected ? `${Math.round((amount / kpi.collected) * 100)}%` : ''}</span></span></div>
+                <div className="flex justify-between text-xs mb-1"><span className="font-bold">{mode}</span><span className="font-black font-mono">{formatCurrency(amount)} <span className="text-[10px] text-[#000000]/50">{kpi.collected ? `${Math.round((amount / kpi.collected) * 100)}%` : ''}</span></span></div>
                 <div className="h-2.5 bg-black/5 rounded-full overflow-hidden"><div className="h-full bg-[#A88426] rounded-full" style={{ width: `${kpi.collected ? (amount / kpi.collected) * 100 : 0}%` }} /></div>
               </div>
             ))}
@@ -234,7 +234,7 @@ export function SchemeDashboard({ schemes, today, toolbar }: { schemes: Jeweller
             {topSavers.length === 0 ? <p className="text-xs font-semibold text-[#000000]/60">No schemes yet.</p> : topSavers.map((s, i) => (
               <div key={s.id} className="flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2.5 min-w-0"><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${i === 0 ? 'bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black' : 'bg-black/5 text-black/60'}`}>{i + 1}</span><span className="font-bold truncate">{s.customerName || s.phone}</span></div>
-                <div className="text-right shrink-0"><p className="font-black">{formatCurrency(s.totalPaid)}</p><p className="text-[10px] text-[#000000]/50">{s.totalGrams.toFixed(3)} g</p></div>
+                <div className="text-right shrink-0"><p className="font-black font-mono">{formatCurrency(s.totalPaid)}</p><p className="text-[10px] text-[#000000]/50">{s.totalGrams.toFixed(3)} g</p></div>
               </div>
             ))}
           </div>

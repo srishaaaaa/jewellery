@@ -971,7 +971,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                                       </p>
                                     </div>
                                     <div className="text-right shrink-0">
-                                      <span className="font-semibold text-gray-900">₹{p.price}</span>
+                                      <span className="font-semibold text-gray-900 font-mono">₹{p.price}</span>
                                       <span className="block text-[10px] text-gray-500 font-semibold">
                                         Stock: {p.stock_quantity ?? 0}
                                       </span>

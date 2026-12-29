@@ -311,7 +311,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
                 <td className="px-4 py-3.5 font-semibold text-[#000000]">{fmtDateTime(row.effectiveFrom)}</td>
                 <td className="px-4 py-3.5 font-bold text-[#000000]">{historyMetal(row)}</td>
                 <td className="px-4 py-3.5 text-[#000000]">{historyPurity(row)}</td>
-                <td className="px-4 py-3.5 font-black text-[#000000]">{formatCurrency(row.ratePerGram)}</td>
+                <td className="px-4 py-3.5 font-black text-[#000000] font-mono">{formatCurrency(row.ratePerGram)}</td>
                 <td className={`px-4 py-3.5 text-xs font-black ${change == null || change === 0 ? 'text-[#9CA3AF]' : change > 0 ? 'text-emerald-700' : 'text-red-600'}`}>
                   {change == null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatCurrency(Math.abs(change))}`}
                 </td>

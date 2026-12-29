@@ -72,7 +72,7 @@ export function LooseStonePicker({ onClose, onAdd, alreadyOnBill }: {
                       <span className="block text-sm font-black">{s.stoneCode} · {s.name}{s.variety ? ` · ${s.variety}` : ''}{s.status === 'reserved' && <span className="ml-1 text-[9px] font-black text-blue-700">RESERVED</span>}</span>
                       <span className="block text-[10px] text-[#000000]/60">{[CATEGORY_LABELS[s.category], s.originType, ...Object.values(s.specs), s.certificateNo ? `${s.lab} ${s.certificateNo}` : ''].filter(Boolean).join(' · ')}</span>
                     </span>
-                    <span className="shrink-0 text-right text-xs font-bold">{s.quantity} pc • {s.carat.toFixed(3)} ct<span className="block font-black">{formatCurrency(s.sellingPrice)}</span></span>
+                    <span className="shrink-0 text-right text-xs font-bold">{s.quantity} pc • {s.carat.toFixed(3)} ct<span className="block font-black font-mono">{formatCurrency(s.sellingPrice)}</span></span>
                   </button>
                 ))}
               </div>

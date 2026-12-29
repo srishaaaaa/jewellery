@@ -94,7 +94,7 @@ export default function PayPage() {
           <>
             <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
               <p className="text-xs font-semibold text-black/60">{info.customer_first_name ? `Hi ${info.customer_first_name}, ` : ''}{info.kind === 'scheme' ? `installment to pay for scheme ${info.invoice_no || ''}` : `amount to pay for ${docWord(info)} ${formatInvoiceNo(info.invoice_no || '')}`}</p>
-              <p className="mt-1 text-3xl font-black">{inr(info.amount || 0)}</p>
+              <p className="mt-1 text-3xl font-black font-mono">{inr(info.amount || 0)}</p>
               <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-black/50"><Clock className="h-3.5 w-3.5" /> Link valid until {info.expires_at ? new Date(info.expires_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</p>
               <div className="mt-4">
                 <UpiQr upiId={info.upi_id || ''} name={info.upi_name || info.shop_name || ''} amount={info.amount || 0} invoiceNo={info.invoice_no || 'PAY'} rotateMinutes={info.rotate_minutes || 5} />

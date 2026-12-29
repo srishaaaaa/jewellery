@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, CalendarDays, Download, Edit2, FileText, Gem, PiggyBank, Receipt, ShoppingBag, Trash2, Wallet, X } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Download, Printer, Edit2, FileText, Gem, PiggyBank, Receipt, ShoppingBag, Trash2, Wallet, X } from 'lucide-react'
 import { Invoice } from '../Invoice'
 import { ModalPortal } from '../ModalPortal'
 import { orderToInvoiceProps } from '../../lib/orderInvoiceProps'
 import { sheetPdfFile } from '../../lib/sheetPdf'
 import { downloadFile } from '../../lib/advanceReceipt'
+import { DeskDocSheet } from '../invoice/DeskDocSheet'
+import { printDeskReceipt, type DeskReceipt } from '../../lib/deskReceipt'
+import { advanceDoc, oldGoldDoc, repairDoc, returnDoc } from '../../lib/deskDocs'
+import { loadPrintPrefs, thermalWidth } from '../../lib/printPrefs'
 import { supabase } from '../../lib/supabase'
 import { customerService, maskAadhaar, type CustomerRecord } from '../../services/customerService'
 import { CustomerFormModal } from './CustomerFormModal'
@@ -61,6 +65,8 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
   /** The bill opened from a receipt / invoice number, shown as the A4 invoice. */
   const [invoiceOrder, setInvoiceOrder] = useState<Record<string, unknown> | null>(null)
   const [invoiceBusy, setInvoiceBusy] = useState(false)
+  /** Advance / old gold / return / repair receipt opened from its number. */
+  const [receiptDoc, setReceiptDoc] = useState<DeskReceipt | null>(null)
   const openInvoice = async (invoiceNo: string) => {
     if (!invoiceNo) return
     setInvoiceBusy(true); setError('')
@@ -190,6 +196,21 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
           </div></ModalPortal>
         )
       })()}
+      {receiptDoc && (
+        <ModalPortal><div className="fixed inset-0 z-[998] flex items-center justify-center bg-black/55 p-3 sm:p-4" onClick={() => setReceiptDoc(null)}>
+          <div className="flex max-h-[calc(100dvh-24px)] w-full max-w-[880px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 px-5 py-3.5">
+              <div className="min-w-0"><p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{receiptDoc.title}</p><h3 className="truncate text-lg font-black text-black">{receiptDoc.number}</h3></div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => printDeskReceipt(receiptDoc, thermalWidth(loadPrintPrefs()))} className="flex h-9 items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 text-[11px] font-black uppercase tracking-wider text-black hover:bg-black/5 cursor-pointer"><Printer size={14} /> Print</button>
+                <button type="button" onClick={() => void sheetPdfFile(<DeskDocSheet doc={receiptDoc} />, `${receiptDoc.title.replace(/\s+/g, '-')}-${receiptDoc.number}`).then(downloadFile)} className="flex h-9 items-center gap-1.5 rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white cursor-pointer"><Download size={14} /> PDF</button>
+                <button type="button" onClick={() => setReceiptDoc(null)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-xl border border-black/10 hover:bg-black/5 cursor-pointer"><X size={16} /></button>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto bg-[#F3F4F6] p-3 sm:p-5"><div className="mx-auto w-fit bg-white shadow-sm"><DeskDocSheet doc={receiptDoc} /></div></div>
+          </div>
+        </div></ModalPortal>
+      )}
       <button type="button" onClick={onBack}
         className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#000000] hover:text-[var(--accent-dark)] cursor-pointer">
         <ArrowLeft size={16} /> All Customers
@@ -266,6 +287,7 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
               const invoiceLink = (no: string | null | undefined) => no
                 ? <button type="button" onClick={(e) => { e.stopPropagation(); void openInvoice(no) }} title="Open invoice" className="inline-flex items-center gap-1 font-black text-[#A88426] underline-offset-2 hover:underline cursor-pointer"><FileText size={12} /> {formatInvoiceNo(no)}</button>
                 : <span className="text-black/30">—</span>
+              const receiptLink = (no: string, doc: () => DeskReceipt) => <button type="button" onClick={(e) => { e.stopPropagation(); setReceiptDoc(doc()) }} title="Open receipt" className="inline-flex items-center gap-1 font-black text-[#A88426] underline-offset-2 hover:underline cursor-pointer"><Receipt size={12} /> {no}</button>
               const pill = (text: string, tone: string) => <span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${tone}`}>{text}</span>
               const TABS = [
                 ['purchases', 'Purchases', profile.jewelleryOrders.length, ShoppingBag],
@@ -305,7 +327,7 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                                   </p>
                                 ))}
                               </td>
-                              <td className={`${td} whitespace-nowrap text-right text-sm font-black`}>{formatCurrency(o.total)}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-mono text-sm font-black`}>{formatCurrency(o.total)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -318,8 +340,8 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                               <td className={td}><p className="font-black text-[#A88426]">{s.schemeNumber}</p><p className="text-[11px] font-semibold text-black/55">{s.schemeName}</p></td>
                               <td className={td}>{pill(SCHEME_STATUS_LABELS[deriveSchemeStatus(s)], 'border-[#D4AF37]/50 bg-[#FBF3DE] text-[#8A6A1E]')}</td>
                               <td className={`${td} whitespace-nowrap font-semibold`}>{s.installmentsPaid}/{s.totalInstallments} · {formatCurrency(s.totalPaid)}</td>
-                              <td className={`${td} whitespace-nowrap text-right`}>{formatCurrency(schemeRemaining(s))}</td>
-                              <td className={`${td} whitespace-nowrap text-right font-black text-emerald-700`}>{formatCurrency(schemeBalance(s))}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-mono`}>{formatCurrency(schemeRemaining(s))}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-black text-emerald-700 font-mono`}>{formatCurrency(schemeBalance(s))}</td>
                               <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(s.nextDueDate)}</td>
                             </tr>
                           ))}
@@ -329,12 +351,12 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                         {head(['Receipt', 'Date', 'Purpose', 'Amount', 'Balance', 'Status'], ['Amount', 'Balance'])}
                         <tbody className="divide-y divide-black/5">
                           {advances.length === 0 ? empty(6, 'No advances.') : advances.map((a) => (
-                            <tr key={a.id} className="hover:bg-[#FAFAF7]">
-                              <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{a.receiptNumber}</td>
+                            <tr key={a.id} onClick={() => setReceiptDoc(advanceDoc(a))} title="Open receipt" className="cursor-pointer transition-colors hover:bg-[#FBF3DE]/40">
+                              <td className={`${td} whitespace-nowrap`}>{receiptLink(a.receiptNumber, () => advanceDoc(a))}</td>
                               <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(a.createdAt)}</td>
                               <td className={td}>{a.purpose || (a.source === 'exchange' ? 'Exchange credit' : '—')}</td>
-                              <td className={`${td} whitespace-nowrap text-right`}>{formatCurrency(a.amount)}</td>
-                              <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(a.balance)}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-mono`}>{formatCurrency(a.amount)}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-mono font-black`}>{formatCurrency(a.balance)}</td>
                               <td className={td}>{a.status === 'active' ? pill('Available', 'border-emerald-200 bg-emerald-50 text-emerald-700') : a.status === 'used' ? pill('Used', 'border-black/10 bg-black/5 text-black/55') : pill('Cancelled', 'border-red-200 bg-red-50 text-red-600')}</td>
                             </tr>
                           ))}
@@ -345,21 +367,21 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                         <tbody className="divide-y divide-black/5">
                           {oldGold.length + returns.length === 0 ? empty(5, 'No exchanges or returns.') : <>
                             {oldGold.map((g) => (
-                              <tr key={g.id} onClick={g.invoiceNo ? () => void openInvoice(g.invoiceNo) : undefined} className={`transition-colors hover:bg-[#FBF3DE]/40 ${g.invoiceNo ? 'cursor-pointer' : ''}`}>
-                                <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{g.exchangeNumber}</td>
+                              <tr key={g.id} onClick={() => setReceiptDoc(oldGoldDoc(g))} title="Open receipt" className="cursor-pointer transition-colors hover:bg-[#FBF3DE]/40">
+                                <td className={`${td} whitespace-nowrap`}>{receiptLink(g.exchangeNumber, () => oldGoldDoc(g))}</td>
                                 <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(g.createdAt)}</td>
                                 <td className={`${td} whitespace-nowrap`}>{invoiceLink(g.invoiceNo)}</td>
                                 <td className={td}>Old {g.metalType} {g.purity} · Net {formatWeight(g.netWeight)}</td>
-                                <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(g.netValue)}</td>
+                                <td className={`${td} whitespace-nowrap text-right font-mono font-black`}>{formatCurrency(g.netValue)}</td>
                               </tr>
                             ))}
                             {returns.map((r) => (
-                              <tr key={r.id} onClick={r.invoiceNo ? () => void openInvoice(r.invoiceNo) : undefined} className={`transition-colors hover:bg-[#FBF3DE]/40 ${r.invoiceNo ? 'cursor-pointer' : ''}`}>
-                                <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{r.returnNumber}</td>
+                              <tr key={r.id} onClick={() => setReceiptDoc(returnDoc(r))} title="Open receipt" className="cursor-pointer transition-colors hover:bg-[#FBF3DE]/40">
+                                <td className={`${td} whitespace-nowrap`}>{receiptLink(r.returnNumber, () => returnDoc(r))}</td>
                                 <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(r.createdAt)}</td>
                                 <td className={`${td} whitespace-nowrap`}>{invoiceLink(r.invoiceNo)}</td>
                                 <td className={td}>{r.returnType === 'exchange' ? 'Exchange' : 'Return'} · {r.items.map((l) => `${l.name} × ${l.quantity}`).join(', ')} · {r.status}</td>
-                                <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(r.refundAmount)}</td>
+                                <td className={`${td} whitespace-nowrap text-right font-mono font-black`}>{formatCurrency(r.refundAmount)}</td>
                               </tr>
                             ))}
                           </>}
@@ -369,12 +391,12 @@ export default function JewelleryCustomerProfile({ customer: selected, onBack, o
                         {head(['Repair', 'Received', 'Item', 'Expected', 'Balance', 'Status'], ['Balance'])}
                         <tbody className="divide-y divide-black/5">
                           {repairs.length === 0 ? empty(6, 'No repairs.') : repairs.map((r) => (
-                            <tr key={r.id} className="hover:bg-[#FAFAF7]">
-                              <td className={`${td} whitespace-nowrap font-black text-[#A88426]`}>{r.repairNumber}</td>
+                            <tr key={r.id} onClick={() => setReceiptDoc(repairDoc(r))} title="Open receipt" className="cursor-pointer transition-colors hover:bg-[#FBF3DE]/40">
+                              <td className={`${td} whitespace-nowrap`}>{receiptLink(r.repairNumber, () => repairDoc(r))}</td>
                               <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(r.receivedDate)}</td>
                               <td className={td}>{r.itemName}</td>
                               <td className={`${td} whitespace-nowrap font-bold`}>{fmtDate(r.expectedDate)}</td>
-                              <td className={`${td} whitespace-nowrap text-right font-black`}>{formatCurrency(r.balance)}</td>
+                              <td className={`${td} whitespace-nowrap text-right font-mono font-black`}>{formatCurrency(r.balance)}</td>
                               <td className={td}>{pill(REPAIR_STATUS_LABELS[r.status], 'border-black/10 bg-black/5 text-black/60')}</td>
                             </tr>
                           ))}

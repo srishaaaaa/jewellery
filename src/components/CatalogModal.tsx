@@ -315,7 +315,7 @@ export default function CatalogModal({ isOpen, onClose, onAdd, onAddFree }: Cata
                             {detail && <span className="block truncate text-[10px] font-semibold text-black/50">{detail}</span>}
                             {livePrice == null
                               ? <span className="block text-[11px] font-bold text-amber-700">Rate missing: update Metal Rates</span>
-                              : <span className="block text-xs font-bold text-[#A88426]">₹{livePrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>}
+                              : <span className="block text-xs font-bold text-[#A88426] font-mono">₹{livePrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>}
                           </span>
                         </button>
                         <div className="flex shrink-0 items-center pr-2">

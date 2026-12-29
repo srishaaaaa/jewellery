@@ -7,7 +7,7 @@ import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency, formatInvoiceNo, formatPaymentMode, normalizeStructuredOrderItem } from '../lib/retail'
 import { normalizePhone, toWhatsAppUrl, formatPhoneDisplay } from '../lib/phone'
 import { csvDate, csvPhone, downloadCsv } from '../lib/csv'
-import { calculateNetWeight, calculateOldGoldValue, formatWeight, GOLD_PURITIES, metalLabel, normalizeMetalType, readJewellerySnapshot, STANDARD_PURITY, suggestOldGoldRate } from '../lib/jewellery'
+import { calculateNetWeight, calculateOldGoldValue, formatWeight, GOLD_PURITIES, metalLabel, normalizeMetalType, STANDARD_PURITY, suggestOldGoldRate } from '../lib/jewellery'
 import { useMetalRateStore } from '../store/metalRateStore'
 import { ModalPortal } from '../components/ModalPortal'
 import { cashLimitCheck, useAdminAuthStore, useSettingsStore } from '../store/store'
@@ -17,10 +17,11 @@ import { useNavigate } from 'react-router-dom'
 import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { DetailDrawer, DrawerTable } from '../components/DetailDrawer'
-import { parseSplitNote, splitError, splitSummary, stripSplitNote, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
+import { splitError, splitSummary, stripSplitNote, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
 import { gstSplit } from '../lib/gst'
 import { DocumentPreviewModal } from '../components/invoice/InvoiceParts'
 import { DeskDocSheet } from '../components/invoice/DeskDocSheet'
+import { advanceDoc, oldGoldDoc, repairDoc, returnDoc } from '../lib/deskDocs'
 import { PrintSettingsModal } from '../components/invoice/PrintSettingsModal'
 import { thermalWidth } from '../lib/printPrefs'
 import { FilterCard, FilterField, PeriodBar } from '../components/filters/PageFilters'
@@ -148,9 +149,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     }).join('\n')
     sendWhatsApp(qt.phone, `💎 *Quotation — ${shopName()}*\n\nDear ${qt.customerName || 'Customer'},\n\n📌 *Quotation No:* ${qt.quotationNumber}\n📅 *Date:* ${fmtDate(qt.createdAt)}${qt.validUntil ? `\n⏳ *Valid until:* ${fmtDate(qt.validUntil)}` : ''}\n\n${lines}\n\n💰 *Estimated Total:* ₹ ${qt.total.toFixed(2)}\n\nPrices are at today's metal rate and may change with the rate. This is not an invoice.`)
   }
-  // Slip rows for a mixed payment ("Split: Cash ₹2,000 + UPI ₹3,000" kept in the note) and for GST
-  const splitRows = (note: string | null | undefined, verb = 'Paid'): Array<[string, string]> =>
-    parseSplitNote(note).map(([label, n]): [string, string] => [`${verb} by ${label}`, formatCurrency(n)])
+  // GST rows for slips
   const gstRows = (gst: number, taxable: number): Array<[string, string]> => {
     if (!(gst > 0)) return []
     const g = gstSplit(gst, taxable)
@@ -432,16 +431,6 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
       setReturns((rows) => rows.map((x) => (x.id === r.id ? updated : x)))
     } catch (err) { setError(getErrorMessage(err, 'Unable to update the return')) }
   }
-  const returnDoc = (r: SalesReturn): DeskReceipt => ({
-    title: r.returnType === 'exchange' ? 'Exchange Slip' : 'Return Slip', number: r.returnNumber, date: fmtDate(r.createdAt, true),
-    customerName: r.customerName, phone: r.phone,
-    rows: [['Original Invoice', r.invoiceNo ? formatInvoiceNo(r.invoiceNo) : 'Not given'], ...r.items.map((l): [string, string] => {
-      const j = readJewellerySnapshot(l.jewellery)
-      return [`${l.name} × ${l.quantity}`, `${formatCurrency(l.amount)}${j ? ` (${formatWeight(j.net_weight)} @ ${formatCurrency(j.rate_per_gram)}/g)` : ''}`]
-    }), ['Reason', stripSplitNote(r.reason)], ['Status', r.status === 'approved' ? 'Approved' : r.status === 'rejected' ? 'Rejected' : 'Pending approval']],
-    totals: [...(r.returnType === 'exchange' ? [] : splitRows(r.reason, 'Refunded')), [r.returnType === 'exchange' ? 'Exchange Credit' : `Refund (${formatPaymentMode(r.refundMethod)})`, formatCurrency(r.refundAmount)]],
-    footer: 'The original invoice remains unchanged.',
-  })
 
   // ── Old gold ─────────────────────────────────────────────────────────────
   // Billing = taken as part-payment on a bill (recorded from the Billing Panel).
@@ -459,20 +448,6 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
   const ogSourceCounts = { all: oldGold.length, billing: oldGold.filter((x) => x.source === 'billing').length, counter: oldGold.filter((x) => x.source === 'counter').length }
   const visibleOldGold = oldGold.filter((x) => (ogFilter === 'all' || x.source === ogFilter) && matches(x.exchangeNumber, x.invoiceNo, x.customerName, x.phone) && pass(x.createdAt, [x.exchangeNumber, x.invoiceNo], x.customerName, x.phone, x.settlement || 'billing'))
 
-  const oldGoldDoc = (x: OldGoldRecord, creditReceipt?: string): DeskReceipt => ({
-    title: x.source === 'counter' ? 'Old Gold Purchase' : 'Old Gold Exchange', number: x.exchangeNumber, date: fmtDate(x.createdAt, true),
-    customerName: x.customerName, phone: x.phone,
-    rows: [
-      ...(x.invoiceNo ? [['Against Invoice', formatInvoiceNo(x.invoiceNo)] as [string, string]] : []),
-      ['Metal', `${metalLabel(normalizeMetalType(x.metalType), x.purity)}${x.testedPurity != null ? ` (tested ${x.testedPurity}%)` : ''}`],
-      ...(stripSplitNote(x.description) ? [['Item', stripSplitNote(x.description)] as [string, string]] : []),
-      ['Gross / Stone', `${formatWeight(x.grossWeight)} / ${formatWeight(x.stoneWeight)}`], ['Net Weight', formatWeight(x.netWeight)],
-      ['Melting Loss', `${x.meltingDeductionPercent}%`], ['Rate', `${formatCurrency(x.exchangeRate)}/g`],
-      ...(x.otherDeduction ? [['Other Deduction', formatCurrency(x.otherDeduction)] as [string, string]] : []),
-    ],
-    totals: [...(x.source === 'counter' && x.settlement === 'paid' ? splitRows(x.description) : []), [x.source === 'billing' ? 'Adjusted on bill' : x.settlement === 'credit' ? `Store credit${creditReceipt ? ` (${creditReceipt})` : ''}` : `Paid (${formatPaymentMode(x.payoutMethod)})`, formatCurrency(x.netValue)]],
-    footer: x.source === 'billing' ? 'Value adjusted against the invoice above.' : x.settlement === 'credit' ? 'Credit is adjusted against your next purchase.' : 'Old gold purchased by the store.',
-  })
   const submitOldGold = async (event: FormEvent) => {
     event.preventDefault()
     const phone = normalizePhone(ogForm.phone)
@@ -536,13 +511,6 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
       setSaving(false)
     }
   }
-  const advanceDoc = (a: CustomerAdvance): DeskReceipt => ({
-    title: a.source === 'exchange' ? 'Exchange Credit' : a.source === 'old_gold' ? 'Old Gold Credit' : a.source === 'gift_voucher' ? 'Gift Voucher' : 'Advance Receipt', number: a.receiptNumber, date: fmtDate(a.createdAt, true),
-    customerName: a.customerName, phone: a.phone,
-    rows: [['Purpose', stripSplitNote(a.purpose) || '—'], ['Payment', formatPaymentMode(a.paymentMethod)], ['Used on bills', formatCurrency(a.amountUsed)]],
-    totals: [...splitRows(a.purpose), ['Amount', formatCurrency(a.amount)], ['Balance', formatCurrency(a.balance)]],
-    footer: 'Adjusted against your next purchase. Not a tax invoice.',
-  })
   const whatsappAdvance = (a: CustomerAdvance) => sendWhatsApp(a.phone,
     `💰 *Advance Received — ${shopName()}*\n\nDear ${a.customerName || 'Customer'},\n\n🧾 *Receipt No:* ${a.receiptNumber}\n💵 *Amount:* ₹ ${a.amount.toFixed(2)} (${formatPaymentMode(a.paymentMethod)})\n${a.purpose ? `📌 *Purpose:* ${a.purpose}\n` : ''}📊 *Balance available:* ₹ ${a.balance.toFixed(2)}\n\nThis amount will be adjusted against your purchase. Thank you!`)
   const cancelAdvance = async (a: CustomerAdvance) => {
@@ -603,14 +571,6 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     })
     if (updated) setRepairEdit(null)
   }
-  const repairDoc = (r: Repair): DeskReceipt => ({
-    title: 'Repair Receipt', number: r.repairNumber, date: fmtDate(r.receivedDate), customerName: r.customerName, phone: r.phone,
-    rows: [['Item', r.itemName], ...(r.weight ? [['Weight', formatWeight(r.weight)] as [string, string]] : []), ['Work', r.description || '—'],
-      ...(r.invoiceNo ? [['Bought on', formatInvoiceNo(r.invoiceNo)] as [string, string]] : []),
-      ['Expected', fmtDate(r.expectedDate)], ['Status', REPAIR_STATUS_LABELS[r.status]]],
-    totals: [['Repair Charge', formatCurrency(r.repairCharge)], ['Advance', formatCurrency(r.advancePaid)], ['Balance', formatCurrency(r.balance)]],
-    footer: 'Please bring this receipt when collecting your item.',
-  })
   const whatsappRepair = (r: Repair) => sendWhatsApp(r.phone, r.status === 'ready'
     ? `✅ *Repair Ready — ${shopName()}*\n\nDear ${r.customerName || 'Customer'}, your ${r.itemName} (${r.repairNumber}) is ready for collection.\n💰 *Balance to pay:* ₹ ${r.balance.toFixed(2)}\n\nThank you!`
     : `🔧 *Repair Received — ${shopName()}*\n\nDear ${r.customerName || 'Customer'},\n\n🧾 *Repair No:* ${r.repairNumber}\n💍 *Item:* ${r.itemName}${r.weight ? ` (${formatWeight(r.weight)})` : ''}\n📅 *Expected:* ${fmtDate(r.expectedDate)}\n💰 *Charge:* ₹ ${r.repairCharge.toFixed(2)} · Advance ₹ ${r.advancePaid.toFixed(2)} · Balance ₹ ${r.balance.toFixed(2)}\n\nWe will message you when it is ready.`)
@@ -844,7 +804,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
                           <p className="truncate font-bold text-black" title={items.map((it) => it.name).join(', ')}>{items[0]?.name || '—'}{items.length > 1 ? ` +${items.length - 1}` : ''}</p>
                           {grams > 0 && <p className="text-[10px] font-bold text-[#8A6A1E]">{formatWeight(grams)} net</p>}
                         </td>
-                        <td className={`${cell} whitespace-nowrap text-right text-sm font-black text-black`}>{formatCurrency(x.total)}</td>
+                        <td className={`${cell} whitespace-nowrap text-right text-sm font-black text-black font-mono`}>{formatCurrency(x.total)}</td>
                         <td className={cell}><span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${STATUS[st]?.[1] || STATUS.cancelled[1]}`}>{STATUS[st]?.[0] || st}</span></td>
                         <td className={`${cell} pr-4`}><div className="flex items-center justify-center gap-1">
                           {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
@@ -878,7 +838,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
                     <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.invoiceNo ? formatInvoiceNo(x.invoiceNo) : 'No invoice'}</p><p className="text-xs text-[#000000]">{x.customerName} {x.phone && `• ${x.phone}`}</p></td>
                     <td className="px-4 py-3.5 text-xs">{x.items.map((l, i) => <p key={i}>{l.name} × {l.quantity}</p>)}<p className="text-[#000000] whitespace-normal max-w-[220px]">{x.reason}</p></td>
                     <td className="px-4 py-3.5 text-xs font-bold">{x.returnType === 'exchange' ? 'Exchange (credit)' : `Refund · ${formatPaymentMode(x.refundMethod)}`}</td>
-                    <td className="px-4 py-3.5 font-black">{formatCurrency(x.refundAmount)}</td>
+                    <td className="px-4 py-3.5 font-black font-mono">{formatCurrency(x.refundAmount)}</td>
                     <td className="px-4 py-3.5">{statusChip(x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Pending approval', x.status === 'approved' ? 'green' : x.status === 'rejected' ? 'gray' : 'amber')}{x.approvedBy && <p className="mt-1 text-[10px] text-[#000000]">by {x.approvedBy}</p>}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
                       {waBtn(returnDoc(x))}{editBtn('sales_returns', x.id, x.returnNumber, x.customerName, x.phone, x.reason)}{eyeBtn(returnDoc(x))}
@@ -906,9 +866,9 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
                     <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
                     <td className="px-4 py-3.5 text-xs"><p className="font-bold">{metalLabel(normalizeMetalType(x.metalType), x.purity)}</p>{x.testedPurity != null && <p className="text-[#000000]">Tested {x.testedPurity}%</p>}{x.description && <p className="text-[#000000]">{x.description}</p>}</td>
                     <td className="px-4 py-3.5 text-xs">Gross {formatWeight(x.grossWeight)}<br />Stone {formatWeight(x.stoneWeight)}<br /><b>Net {formatWeight(x.netWeight)}</b></td>
-                    <td className="px-4 py-3.5 text-xs">{formatCurrency(x.exchangeRate)}/g</td>
+                    <td className="px-4 py-3.5 text-xs font-mono">{formatCurrency(x.exchangeRate)}/g</td>
                     <td className="px-4 py-3.5 text-xs">Melting {x.meltingDeductionPercent}%<br />Other {formatCurrency(x.otherDeduction)}</td>
-                    <td className="px-4 py-3.5 font-black">{formatCurrency(x.netValue)}</td>
+                    <td className="px-4 py-3.5 font-black font-mono">{formatCurrency(x.netValue)}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
                       {waBtn(oldGoldDoc(x))}{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}{eyeBtn(oldGoldDoc(x))}
                       {isAdmin && (x.source === 'billing'
@@ -929,7 +889,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
                     <td className="px-4 py-3.5"><p className="font-black text-[var(--accent-dark)]">{x.receiptNumber}</p><p className="text-[11px] text-[#000000]">{fmtDate(x.createdAt, true)} • {x.createdBy}</p></td>
                     <td className="px-4 py-3.5"><p className="font-bold text-[#000000]">{x.customerName || '—'}</p><p className="text-xs text-[#000000]">{x.phone}</p></td>
                     <td className="px-4 py-3.5 text-xs whitespace-normal max-w-[220px]">{x.purpose || '—'}{x.source === 'exchange' && <p className="text-[#000000]">From return {x.sourceRef}</p>}{x.source === 'old_gold' && <p className="text-[#000000]">From old gold {x.sourceRef}</p>}{x.source === 'gift_voucher' && <p className="text-[#000000]">Gift voucher for deposit {x.sourceRef}</p>}</td>
-                    <td className="px-4 py-3.5 font-black">{formatCurrency(x.amount)}<p className="text-[11px] font-semibold text-[#000000]">{formatPaymentMode(x.paymentMethod)}</p></td>
+                    <td className="px-4 py-3.5 font-black font-mono">{formatCurrency(x.amount)}<p className="text-[11px] font-semibold text-[#000000]">{formatPaymentMode(x.paymentMethod)}</p></td>
                     <td className="px-4 py-3.5 text-xs"><p>Used {formatCurrency(x.amountUsed)}</p><p className="font-black text-emerald-700">Balance {formatCurrency(x.balance)}</p></td>
                     <td className="px-4 py-3.5">{statusChip(x.status === 'active' ? 'Available' : x.status === 'used' ? 'Fully used' : 'Cancelled', x.status === 'active' ? 'green' : 'gray')}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center gap-1.5">
@@ -1149,7 +1109,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl">✓</div>
         <p className="mt-4 text-[11px] font-black uppercase tracking-[.16em] text-emerald-600">Advance received</p>
         <h3 className="mt-1 text-2xl font-black text-[#000000]">{advanceCreated.receiptNumber}</h3>
-        <p className="mt-2 text-sm text-[#000000]">{formatCurrency(advanceCreated.amount)} from {advanceCreated.customerName || advanceCreated.phone}</p>
+        <p className="mt-2 text-sm text-[#000000] font-mono">{formatCurrency(advanceCreated.amount)} from {advanceCreated.customerName || advanceCreated.phone}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button onClick={() => viewDoc(advanceDoc(advanceCreated))} className="rounded-xl border border-emerald-200 py-3 text-sm font-black text-emerald-700"><Printer size={16} className="mr-1 inline" />Print Receipt</button>
           <button onClick={() => whatsappAdvance(advanceCreated)} className="rounded-xl bg-[#25D366] py-3 text-sm font-black text-white"><MessageCircle size={16} className="mr-1 inline -mt-0.5" />WhatsApp</button>

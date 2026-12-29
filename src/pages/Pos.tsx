@@ -1956,7 +1956,7 @@ export default function Pos(props: PosProps = {}) {
                   <span key={r.label} className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1.5 text-[11px] shadow-sm">
                     <span className={`h-2 w-2 rounded-full ${r.silver ? 'bg-slate-400' : 'bg-amber-400'}`} />
                     <span className="font-bold text-black/55">{r.label}</span>
-                    <span className="font-black text-[#000000]">{formatCurrency(r.rate)}<span className="font-semibold text-black/45">/g</span></span>
+                    <span className="font-black text-[#000000] font-mono">{formatCurrency(r.rate)}<span className="font-semibold text-black/45">/g</span></span>
                   </span>
                 ))}
               </div>
@@ -2366,7 +2366,7 @@ export default function Pos(props: PosProps = {}) {
 
                     {/* Price */}
                     <div className="flex items-center justify-end px-3 py-2 text-right">
-                      <span className="text-[13px] font-black text-[#000000] tracking-tight">
+                      <span className="text-[13px] font-black text-[#000000] tracking-tight font-mono">
                         ₹{Number(item.basePrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -3128,8 +3128,8 @@ export default function Pos(props: PosProps = {}) {
                 <div className="mt-4 space-y-2 border-t border-[#D4AF37]/40 pt-3 text-xs">
                   <div className="flex justify-between gap-2"><span className="text-black/60">Net weight</span><span className="font-bold">{oldGoldNet.toFixed(3)} g</span></div>
                   <div className="flex justify-between gap-2"><span className="text-black/60">After melting</span><span className="font-bold">{oldGoldPreview.effectiveWeight.toFixed(3)} g</span></div>
-                  <div className="flex justify-between gap-2"><span className="text-black/60">Rate{oldGoldForm.exchangeRate.trim() === '' && suggestedOldGoldRate ? ' (today)' : ''}</span><span className="font-bold">{formatCurrency(oldGoldRate)}/g</span></div>
-                  <div className="flex justify-between gap-2"><span className="text-black/60">Metal value</span><span className="font-bold">{formatCurrency(oldGoldPreview.grossValue)}</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-black/60">Rate{oldGoldForm.exchangeRate.trim() === '' && suggestedOldGoldRate ? ' (today)' : ''}</span><span className="font-bold font-mono">{formatCurrency(oldGoldRate)}/g</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-black/60">Metal value</span><span className="font-bold font-mono">{formatCurrency(oldGoldPreview.grossValue)}</span></div>
                 </div>
               </div>
             </div>
@@ -3172,11 +3172,11 @@ export default function Pos(props: PosProps = {}) {
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
             <div className="mb-3 sm:mb-4 rounded-2xl bg-violet-50 p-3 sm:p-4">
               <div className="flex justify-between text-sm"><span className="font-bold text-violet-700">Order total</span><span className="font-black font-mono text-violet-900">{formatCurrency(total)}</span></div>
-              <div className="mt-2 max-h-16 sm:max-h-24 space-y-1 overflow-y-auto border-t border-violet-200 pt-2">{billItems.map(item => <div key={item.id} className="flex justify-between gap-3 text-xs"><span className="break-words">{item.qty}× {item.name}</span><span className="font-bold">{formatCurrency(item.lineTotal)}</span></div>)}</div>
+              <div className="mt-2 max-h-16 sm:max-h-24 space-y-1 overflow-y-auto border-t border-violet-200 pt-2">{billItems.map(item => <div key={item.id} className="flex justify-between gap-3 text-xs"><span className="break-words">{item.qty}× {item.name}</span><span className="font-bold font-mono">{formatCurrency(item.lineTotal)}</span></div>)}</div>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Deposit received *</span><input required autoFocus type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()} min="0.01" max={Math.max(0, total - 0.01)} step="0.01" value={depositForm.amount} onChange={e => setDepositForm({...depositForm, amount:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-600"/></label>
-              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Remaining balance</span><div className="rounded-xl bg-red-50 px-3 py-2.5 text-sm font-black text-red-700">{formatCurrency(Math.max(0,total-Number(depositForm.amount||0)))}</div></label>
+              <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Remaining balance</span><div className="rounded-xl bg-red-50 px-3 py-2.5 text-sm font-black text-red-700 font-mono">{formatCurrency(Math.max(0,total-Number(depositForm.amount||0)))}</div></label>
               <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Expected delivery *</span><input required type="date" value={depositForm.expectedDeliveryDate} onChange={e => setDepositForm({...depositForm, expectedDeliveryDate:e.target.value})} className="block h-[42px] w-full min-w-0 max-w-full appearance-none rounded-xl border bg-white px-3 py-2.5 text-left text-sm font-bold outline-none focus:border-violet-600"/></label>
               <label className="block min-w-0"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Payment method *</span><select value={depositForm.paymentMethod} onChange={e => setDepositForm({...depositForm,paymentMethod:e.target.value as AdvancePaymentMethod})} className="h-[42px] w-full rounded-xl border bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-violet-600 touch-manipulation"><option value="cash">Cash</option><option value="upi">QR</option><option value="card">Card</option></select></label>
               <label className="block col-span-2"><span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#000000]">Delivery address</span><textarea value={depositForm.address} onChange={e => setDepositForm({...depositForm,address:e.target.value})} className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-violet-600" rows={2}/></label>
@@ -3315,7 +3315,7 @@ export default function Pos(props: PosProps = {}) {
                         {v.variantName}
                       </div>
                       <div className="flex items-center justify-between mt-2 pt-1 border-t border-black/10 text-[11px]">
-                        <span className="font-black text-black">₹{v.price}</span>
+                        <span className="font-black text-black font-mono">₹{v.price}</span>
                         <span className="text-[10px] text-emerald-700 font-bold">Stock: {v.stock}</span>
                       </div>
                     </div>
