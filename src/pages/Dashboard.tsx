@@ -40,7 +40,7 @@ import { debounce } from '../lib/debounce'
 import { useAuthStore, useProductStore, useAdminAuthStore, useSettingsStore, DEFAULT_STAFF_PANELS } from '../store/store'
 import { addBillPayments, emptyPaymentTotals, formatPaymentMode, formatCurrency, normalizeOrderMode, PAYMENT_BOXES, toNumber } from '../lib/retail'
 import { normalizeStructuredOrderItem, formatInvoiceNo, paymentSplitRows } from '../lib/retail'
-import { gstSplit } from '../lib/gst'
+import { breakdownFromLines, fmtRate, gstSplit, type LineGstFields } from '../lib/gst'
 import { RowActions } from '../components/RowActions'
 import { DetailDrawer } from '../components/DetailDrawer'
 import { Invoice } from '../components/Invoice'
@@ -1196,6 +1196,7 @@ export default function Dashboard() {
 
     printThermalReceipt({
       paperWidth,
+      gstBreakdown: breakdownFromLines(parseOrderItems(order.items) as LineGstFields),
       paymentMode: formatPaymentMode(order.payment_mode || order.payment_method, order.split_details) || undefined,
       invoiceNo: order.invoice_no || order.id,
       date: order.created_at,
@@ -3562,6 +3563,7 @@ export default function Dashboard() {
                           const Money = ({ label, value, tone }: { label: string; value: string; tone?: string }) => (
                             <div className={`flex justify-between gap-3 ${tone || 'text-[#000000]'}`}><span>{label}</span><span className="font-bold whitespace-nowrap">{value}</span></div>
                           )
+                          const gstByRate = breakdownFromLines(parseOrderItems(o.items) as LineGstFields)
                           const gstParts = gstSplit(toNumber(o.total_gst, 0), itemsTotal - toNumber(o.discount_amount, 0) - toNumber(o.manual_discount_amount, 0) - toNumber(o.scheme_discount, 0))
                           return (
                           <tr className="hidden"><td colSpan={9}>
@@ -3627,7 +3629,14 @@ export default function Dashboard() {
                                   {toNumber(o.discount_amount, 0) > 0 && <Money label={`Coupon${o.coupon_code ? ` (${o.coupon_code})` : ''}`} value={`−${formatCurrency(toNumber(o.discount_amount, 0))}`} tone="text-emerald-700" />}
                                   {toNumber(o.manual_discount_amount, 0) > 0 && <Money label="Discount" value={`−${formatCurrency(toNumber(o.manual_discount_amount, 0))}`} tone="text-emerald-700" />}
                                   {toNumber(o.scheme_discount, 0) > 0 && <Money label="Scheme Benefit" value={`−${formatCurrency(toNumber(o.scheme_discount, 0))}`} tone="text-emerald-700" />}
-                                  {toNumber(o.total_gst, 0) > 0 && <>
+                                  {toNumber(o.total_gst, 0) > 0 && gstByRate && gstByRate.length > 0 && <>
+                                  {gstByRate.map((b) => <div key={b.rate} className="space-y-1.5">
+                                    <Money label={`CGST @ ${fmtRate(b.rate / 2)}${b.inclusive > 0 && !b.exclusive ? ' (incl.)' : ''}`} value={`${b.exclusive > 0 ? '+' : ''}${formatCurrency(b.cgst)}`} />
+                                    <Money label={`SGST @ ${fmtRate(b.rate / 2)}${b.inclusive > 0 && !b.exclusive ? ' (incl.)' : ''}`} value={`${b.exclusive > 0 ? '+' : ''}${formatCurrency(b.sgst)}`} />
+                                  </div>)}
+                                  <Money label="Total GST" value={formatCurrency(toNumber(o.total_gst, 0))} />
+                                </>}
+                                  {toNumber(o.total_gst, 0) > 0 && !(gstByRate && gstByRate.length > 0) && <>
                                   <Money label={gstParts.cgstLabel} value={`+${formatCurrency(gstParts.cgst)}`} />
                                   <Money label={gstParts.sgstLabel} value={`+${formatCurrency(gstParts.sgst)}`} />
                                   <Money label={gstParts.totalLabel} value={`+${formatCurrency(toNumber(o.total_gst, 0))}`} />

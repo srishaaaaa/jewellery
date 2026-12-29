@@ -7,6 +7,7 @@ import { toolbarBtn, toolbarBtnDark } from '../components/invoice/invoiceStyle'
 import { PrintSettingsModal } from '../components/invoice/PrintSettingsModal'
 import { printSheet, thermalWidth } from '../lib/printPrefs'
 import { printThermalReceipt } from '../lib/thermalPrint'
+import { breakdownFromLines, type LineGstFields } from '../lib/gst'
 import { invoicePdfFile } from '../lib/invoicePdf'
 import { isUuid, normalizeStructuredOrderItem, formatInvoiceNo, formatPaymentMode } from '../lib/retail'
 import { buildProfessionalWhatsAppMessage } from '../lib/whatsappMessage'
@@ -322,6 +323,7 @@ export default function DigitalInvoice() {
       shipping: invoice.delivery_charge || 0,
       couponDiscount: invoice.discount_amount || 0,
       totalGst: invoice.total_gst || invoice.gst_amount || 0,
+      gstBreakdown: breakdownFromLines((invoice.items || []) as LineGstFields),
       total: invoiceTotal,
       isCredit,
       creditDueDate,

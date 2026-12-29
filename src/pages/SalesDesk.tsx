@@ -17,7 +17,8 @@ import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { DetailDrawer, DrawerTable } from '../components/DetailDrawer'
 import { splitError, splitSummary, stripSplitNote, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
-import { gstSplit } from '../lib/gst'
+import { breakdownFromLines, calcLineTaxBill, fmtRate, gstSplit, normalizeTaxMode, type TaxMode } from '../lib/gst'
+import { GstSummary, LineGstControl } from '../components/billing/LineGstControl'
 import { DocumentPreviewModal } from '../components/invoice/InvoiceParts'
 import { DeskDocSheet } from '../components/invoice/DeskDocSheet'
 import { advanceDoc, oldGoldDoc, repairDoc, returnDoc } from '../lib/deskDocs'
@@ -142,8 +143,17 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     sendWhatsApp(qt.phone, `💎 *Quotation — ${shopName()}*\n\nDear ${qt.customerName || 'Customer'},\n\n📌 *Quotation No:* ${qt.quotationNumber}\n📅 *Date:* ${fmtDate(qt.createdAt)}${qt.validUntil ? `\n⏳ *Valid until:* ${fmtDate(qt.validUntil)}` : ''}\n\n${lines}\n\n💰 *Estimated Total:* ₹ ${qt.total.toFixed(2)}\n\nPrices are at today's metal rate and may change with the rate. This is not an invoice.`)
   }
   // GST rows for slips
-  const gstRows = (gst: number, taxable: number): Array<[string, string]> => {
+  const gstRows = (gst: number, taxable: number, items?: Quotation['items']): Array<[string, string]> => {
     if (!(gst > 0)) return []
+    const byRate = breakdownFromLines((items || []).map((raw) => normalizeStructuredOrderItem(raw)))
+    if (byRate && byRate.length) {
+      const many = byRate.length > 1
+      return [...byRate.flatMap((b): Array<[string, string]> => [
+        ...(many ? [[`Taxable @ ${fmtRate(b.rate)}`, formatCurrency(b.taxable)] as [string, string]] : []),
+        [`CGST @ ${fmtRate(b.rate / 2)}${b.inclusive > 0 && !b.exclusive ? ' (incl.)' : ''}`, formatCurrency(b.cgst)],
+        [`SGST @ ${fmtRate(b.rate / 2)}${b.inclusive > 0 && !b.exclusive ? ' (incl.)' : ''}`, formatCurrency(b.sgst)],
+      ]), ['Total GST', formatCurrency(gst)]]
+    }
     const g = gstSplit(gst, taxable)
     return [[g.cgstLabel, formatCurrency(g.cgst)], [g.sgstLabel, formatCurrency(g.sgst)], [g.totalLabel, formatCurrency(gst)]]
   }
@@ -166,7 +176,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     rows: [['Valid until', fmtDate(qt.validUntil)]],
     totals: [['Subtotal', formatCurrency(qt.subtotal)],
       ...(qt.discount > 0 ? [['Discount', `− ${formatCurrency(qt.discount)}`] as [string, string]] : []),
-      ...gstRows(qt.gst, qt.subtotal - qt.discount),
+      ...gstRows(qt.gst, qt.subtotal - qt.discount, qt.items),
       ['Quotation Total', formatCurrency(qt.total)]],
     footer: 'This is an estimate at today\'s metal rate, not an invoice.',
   })
@@ -195,30 +205,33 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20`} title="Edit details" onClick={() => { setModalError(''); setEditRec({ table, id, number, name, phone, note }) }}><Edit2 className="w-4 h-4" /></button>
   )
   // ── Full quotation edit (items, amounts, validity) ──
-  type QuoteLine = { raw: Record<string, unknown>; name: string; qty: string; amount: string }
-  const [quoteEdit, setQuoteEdit] = useState<{ qt: Quotation; name: string; phone: string; lines: QuoteLine[]; discount: string; gstPct: string; inclusive: boolean; validUntil: string; notes: string } | null>(null)
+  type QuoteLine = { raw: Record<string, unknown>; name: string; qty: string; amount: string; rate: number; mode: TaxMode }
+  const [quoteEdit, setQuoteEdit] = useState<{ qt: Quotation; name: string; phone: string; lines: QuoteLine[]; discount: string; validUntil: string; notes: string } | null>(null)
   const [moreRow, setMoreRow] = useState<string | null>(null)
   const openQuoteEdit = (qt: Quotation) => {
     const taxable = qt.subtotal - qt.discount
     const inclusive = qt.gst > 0 && Math.abs(taxable - qt.total) < 1
     const base = inclusive ? taxable - qt.gst : taxable
     setModalError('')
+    // Quotes saved before line GST carry one bill-wide rate: give it to every line.
+    const oldRate = qt.gst > 0 && base > 0 ? Math.round((qt.gst / base) * 10000) / 100 : 0
+    const oldMode: TaxMode = inclusive ? 'inclusive' : 'exclusive'
     setQuoteEdit({
-      qt, name: qt.customerName, phone: qt.phone, discount: qt.discount ? String(qt.discount) : '', inclusive,
-      gstPct: qt.gst > 0 && base > 0 ? String(Math.round((qt.gst / base) * 10000) / 100) : '0',
+      qt, name: qt.customerName, phone: qt.phone, discount: qt.discount ? String(qt.discount) : '',
       validUntil: qt.validUntil || '', notes: qt.notes || '',
-      lines: qt.items.map((raw) => { const it = normalizeStructuredOrderItem(raw); return { raw, name: it.name, qty: String(it.quantity || 1), amount: String(Math.round((it.line_total || 0) * 100) / 100) } }),
+      lines: qt.items.map((raw) => {
+        const it = normalizeStructuredOrderItem(raw)
+        const has = it.gst_rate != null
+        return { raw, name: it.name, qty: String(it.quantity || 1), amount: String(Math.round((it.line_total || 0) * 100) / 100),
+          rate: has ? Number(it.gst_rate) || 0 : oldRate, mode: has ? normalizeTaxMode(it.tax_mode, oldMode) : oldMode }
+      }),
     })
   }
   const quoteTotals = (q: NonNullable<typeof quoteEdit>) => {
     const subtotal = q.lines.reduce((a, l) => a + (Number(l.amount) || 0), 0)
-    const discount = Math.min(subtotal, Number(q.discount) || 0)
-    const taxable = subtotal - discount
-    const pct = Number(q.gstPct) || 0
-    const gst = q.inclusive ? taxable - taxable / (1 + pct / 100) : taxable * pct / 100
-    const total = q.inclusive ? taxable : taxable + gst
+    const bill = calcLineTaxBill(q.lines.map((l) => ({ amount: Number(l.amount) || 0, rate: l.rate, mode: l.mode })), Number(q.discount) || 0)
     const r2 = (n: number) => Math.round(n * 100) / 100
-    return { subtotal: r2(subtotal), discount: r2(discount), gst: r2(gst), total: r2(total) }
+    return { subtotal: r2(subtotal), discount: bill.discount, gst: bill.gst, total: r2(bill.net + bill.addedGst), bill }
   }
   const saveQuoteEdit = async (event: FormEvent) => {
     event.preventDefault()
@@ -228,10 +241,12 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
     if (lines.some((l) => !(Number(l.qty) > 0) || !(Number(l.amount) >= 0))) { setModalError('Each item needs a quantity and an amount.'); return }
     setSaving(true); setModalError('')
     try {
-      const t = quoteTotals({ ...quoteEdit, lines })
-      const items = lines.map((l) => {
+      const { bill, ...t } = quoteTotals({ ...quoteEdit, lines })
+      const items = lines.map((l, idx) => {
         const qty = Number(l.qty); const amount = Math.round(Number(l.amount) * 100) / 100; const rate = Math.round((amount / qty) * 100) / 100
-        return { ...l.raw, name: l.name.trim(), qty, quantity: qty, price: rate, base_price: rate, line_total: amount }
+        const g = bill.lines[idx]
+        return { ...l.raw, name: l.name.trim(), qty, quantity: qty, price: rate, base_price: rate, line_total: amount,
+          gst_rate: g.rate, tax_mode: g.mode, taxable_value: g.taxable, gst_amount: g.gst }
       })
       await quotationService.update(quoteEdit.qt.id, { customerName: quoteEdit.name.trim(), phone: quoteEdit.phone.trim(), items, ...t, validUntil: quoteEdit.validUntil || null, notes: quoteEdit.notes.trim() })
       void auditService.log({ action: 'record_edited', entityType: 'quotations', entityId: quoteEdit.qt.quotationNumber, newValue: { ...t, items: items.length } })
@@ -1211,31 +1226,33 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
               <Field label="Valid Until"><input type="date" className={inputClass} value={quoteEdit.validUntil} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, validUntil: e.target.value }))} /></Field>
             </div>
             <div className="overflow-hidden rounded-xl border border-black/10">
-              <div className="grid grid-cols-[1fr_80px_130px_36px] gap-2 bg-[#F9FAFB] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-black/60"><span>Item</span><span className="text-center">Qty</span><span className="text-right">Amount (₹)</span><span /></div>
+              <div className="grid grid-cols-[1fr_70px_120px_96px_36px] gap-2 bg-[#F9FAFB] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-black/60"><span>Item</span><span className="text-center">Qty</span><span className="text-right">Amount (₹)</span><span className="text-center">GST</span><span /></div>
               <div className="divide-y divide-black/5">
                 {quoteEdit.lines.map((l, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_80px_130px_36px] items-center gap-2 px-3 py-2">
+                  <div key={i} className="grid grid-cols-[1fr_70px_120px_96px_36px] items-start gap-2 px-3 py-2">
                     <input className={cell} value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder="Item name" aria-label="Item name" />
                     <input className={`${cell} text-center`} type="number" min="0" step="any" inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value })} onWheel={(e) => e.currentTarget.blur()} aria-label="Quantity" />
                     <input className={`${cell} text-right`} type="number" min="0" step="0.01" inputMode="decimal" value={l.amount} onChange={(e) => setLine(i, { amount: e.target.value })} onWheel={(e) => e.currentTarget.blur()} aria-label="Amount" />
+                    <LineGstControl idPrefix={`qe-${i}`} rate={l.rate} mode={l.mode} onChange={(g) => setLine(i, { rate: g.rate, mode: g.mode })} />
                     <button type="button" onClick={() => setQuoteEdit((q) => q && ({ ...q, lines: q.lines.filter((_, j) => j !== i) }))} title="Remove item" aria-label="Remove item" className="flex h-9 w-9 items-center justify-center rounded-lg text-black/35 hover:bg-red-50 hover:text-red-600 cursor-pointer"><Trash2 size={15} /></button>
                   </div>
                 ))}
               </div>
-              <button type="button" onClick={() => setQuoteEdit((q) => q && ({ ...q, lines: [...q.lines, { raw: {}, name: '', qty: '1', amount: '' }] }))} className="flex w-full items-center justify-center gap-1.5 border-t border-black/5 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] cursor-pointer"><Plus size={13} /> Add Item</button>
+              <button type="button" onClick={() => setQuoteEdit((q) => q && ({ ...q, lines: [...q.lines, { raw: {}, name: '', qty: '1', amount: '', rate: Number(useSettingsStore.getState().settings?.defaultGstRate ?? 3) || 0, mode: normalizeTaxMode(useSettingsStore.getState().settings?.defaultGstMode) }] }))} className="flex w-full items-center justify-center gap-1.5 border-t border-black/5 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#FBF3DE] cursor-pointer"><Plus size={13} /> Add Item</button>
             </div>
             <div className="grid gap-4 sm:grid-cols-[1fr_260px]">
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Discount (₹)"><input type="number" min="0" step="0.01" inputMode="decimal" className={inputClass} value={quoteEdit.discount} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, discount: e.target.value }))} onWheel={(e) => e.currentTarget.blur()} placeholder="0" /></Field>
-                  <Field label={`GST % (${quoteEdit.inclusive ? 'included' : 'added'})`}><input type="number" min="0" step="0.01" inputMode="decimal" className={inputClass} value={quoteEdit.gstPct} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, gstPct: e.target.value }))} onWheel={(e) => e.currentTarget.blur()} /></Field>
+                  <p className="self-end pb-2 text-[11px] font-semibold text-black/55">GST is set per item in the list above (rate and Incl. / Excl.).</p>
                 </div>
                 <Field label="Notes"><textarea rows={2} className={inputClass} value={quoteEdit.notes} onChange={(e) => setQuoteEdit((q) => q && ({ ...q, notes: e.target.value }))} /></Field>
               </div>
               <div className="self-start rounded-xl border border-[#D4AF37]/40 bg-[#FBF3DE] p-4 text-sm">
-                {([['Subtotal', t.subtotal], ['Discount', -t.discount], [`GST${quoteEdit.inclusive ? ' (incl.)' : ''}`, t.gst]] as const).map(([k, v]) => (
+                {([['Subtotal', t.subtotal], ['Discount', -t.discount]] as const).map(([k, v]) => (
                   <div key={k} className="flex justify-between py-0.5 text-black/70"><span>{k}</span><span className="font-bold text-black">{v < 0 ? `− ${formatCurrency(-v)}` : formatCurrency(v)}</span></div>
                 ))}
+                <div className="mt-1.5"><GstSummary breakdown={t.bill.breakdown} /></div>
                 <div className="mt-2 flex justify-between border-t-2 border-[#A88426] pt-2 font-black text-[#8A6A1E]"><span>TOTAL</span><span>{formatCurrency(t.total)}</span></div>
               </div>
             </div>

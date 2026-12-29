@@ -3,7 +3,7 @@ import { formatCurrency, formatInvoiceNo, paymentSplitRows, schemePaidLabel } fr
 import { formatPhoneDisplay } from './phone'
 import { useSettingsStore } from '../store/store'
 import { formatWeight, metalLabel, readJewellerySnapshot, type JewellerySnapshot } from './jewellery'
-import { gstSplit } from './gst'
+import { fmtRate, gstSplit, type RateBreakdown } from './gst'
 
 export interface ThermalReceiptData {
   invoiceNo: string
@@ -37,6 +37,8 @@ export interface ThermalReceiptData {
   isCredit?: boolean
   creditDueDate?: string | null
   creditPaidAt?: string | null
+  /** GST per rate from the bill's lines (product-wise GST); without it the GST is split at one rate. */
+  gstBreakdown?: RateBreakdown[] | null
   schemeNumber?: string | null
   schemeDiscount?: number
   schemeAmountUsed?: number
@@ -232,7 +234,20 @@ export function printThermalReceipt(data: ThermalReceiptData) {
                 <td class="text-right">-${formatCurrency(data.schemeDiscount || 0)}</td>
               </tr>
             ` : ''}
-            ${(data.totalGst || 0) > 0 ? (() => {
+            ${(data.totalGst || 0) > 0 && data.gstBreakdown && data.gstBreakdown.length ? `
+              ${data.gstBreakdown.map((b) => `
+              <tr>
+                <td class="text-left">CGST @ ${fmtRate(b.rate / 2)}${b.inclusive > 0 && !b.exclusive ? ' (incl.)' : ''}</td>
+                <td class="text-right">${formatCurrency(b.cgst)}</td>
+              </tr>
+              <tr>
+                <td class="text-left">SGST @ ${fmtRate(b.rate / 2)}${b.inclusive > 0 && !b.exclusive ? ' (incl.)' : ''}</td>
+                <td class="text-right">${formatCurrency(b.sgst)}</td>
+              </tr>`).join('')}
+              <tr>
+                <td class="text-left">Total GST</td>
+                <td class="text-right">${formatCurrency(data.totalGst || 0)}</td>
+              </tr>` : (data.totalGst || 0) > 0 ? (() => {
               const g = gstSplit(data.totalGst || 0, data.subtotal - (data.couponDiscount || 0) - (data.manualDiscount || 0) - (data.schemeDiscount || 0))
               return `
               <tr>

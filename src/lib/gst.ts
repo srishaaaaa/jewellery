@@ -130,7 +130,8 @@ export function calcLineTaxBill(items: TaxLineInput[], billDiscount = 0): LineTa
 }
 
 /** Per-rate GST of a saved bill, from the GST its lines carry; null for bills saved before line GST. */
-export const breakdownFromLines = (items: Array<{ gst_rate?: number | null; tax_mode?: string | null; taxable_value?: number | null; gst_amount?: number | null }> | null | undefined): RateBreakdown[] | null => {
+export type LineGstFields = Array<{ gst_rate?: number | null; tax_mode?: string | null; taxable_value?: number | null; gst_amount?: number | null }>
+export const breakdownFromLines = (items: LineGstFields | null | undefined): RateBreakdown[] | null => {
   if (!Array.isArray(items) || !items.some((it) => it && it.gst_rate != null && it.gst_amount != null)) return null
   const byRate = new Map<number, { taxable: number; gst: number; inclusive: number; exclusive: number }>()
   for (const it of items) {

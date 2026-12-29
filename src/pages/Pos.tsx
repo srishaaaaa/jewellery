@@ -72,7 +72,7 @@ import { schemeService } from '../services/schemeService'
 import { advanceService, oldGoldService, quotationService, type CustomerAdvance, type OldGoldEntry, type Quotation } from '../services/salesDeskService'
 import { auditService } from '../services/auditService'
 import { cashLimitCheck, gstCashBlocked, useSettingsStore } from '../store/store'
-import { calcLineTaxBill, productTax, type TaxMode } from '../lib/gst'
+import { breakdownFromLines, calcLineTaxBill, normalizeTaxMode, productTax, type TaxMode } from '../lib/gst'
 import { GstSummary, LineGstControl } from '../components/billing/LineGstControl'
 import { COUNTER_PAYMENT_METHODS, PAYMENT_REFERENCE_KEY, type CounterPaymentMethod } from '../lib/retail'
 import { calculateNetWeight, calculateOldGoldValue, normalizeMetalType, suggestOldGoldRate, STANDARD_PURITY, GOLD_PURITIES, ITEM_STATUS_LABELS, pieceLabel, samePiece, stoneTotals, type JewelleryPiece } from '../lib/jewellery'
@@ -1130,6 +1130,8 @@ export default function Pos(props: PosProps = {}) {
       }, it.quantity)
       return {
         ...base, lineTotal: it.line_total, source: product ? 'catalogue' : 'manual', jewellery: it.jewellery || null, jewelleryError: null,
+        // Keep the GST the quotation gave this line; older quotes fall back to the product / shop default.
+        ...(it.gst_rate != null ? { gstRate: Number(it.gst_rate) || 0, taxMode: normalizeTaxMode(it.tax_mode) } : product ? { gstPercent: product.gstPercent ?? null, gstMode: product.gstMode } : {}),
         ...(it.variant_id ? { variantId: it.variant_id, variantName: it.variant_name || undefined, parentProductId: it.product_id || undefined } : {}),
       }
     })
@@ -1764,6 +1766,7 @@ export default function Pos(props: PosProps = {}) {
       couponDiscount: inv.couponDiscount,
       manualDiscount: inv.manualDiscountAmount,
       totalGst: inv.gstAmount,
+      gstBreakdown: breakdownFromLines(inv.items.map((i) => (i.savedGst ? { gst_rate: i.savedGst.rate, tax_mode: i.savedGst.mode, taxable_value: i.savedGst.taxable, gst_amount: i.savedGst.amount } : {}))),
       total: inv.total,
       isCredit: inv.isCredit,
       creditDueDate: inv.creditDueDate,
