@@ -83,9 +83,9 @@ export default function CustomersView() {
       )}
 
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Customers</h2>
-          <p className="text-xs text-black/70 font-semibold mt-1">{loading ? 'Loading…' : 'Manage your customers and their special days'}</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">{loading ? 'Loading…' : 'Customers and their special days'}</p>
         </div>
         <PeriodBar preset={period} from={from} to={to} alignEnd
           onPreset={(p) => { const r = periodRange(p); setPeriod(p); setFrom(r.from); setTo(r.to) }}
@@ -96,6 +96,19 @@ export default function CustomersView() {
             <Plus size={14} /> Add Customer
           </button>
         </PeriodBar>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((c) => (
+          <div key={c.label} className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{c.label}</p>
+              <p className="mt-1.5 text-xl font-black text-black">{c.value}</p>
+              <p className="truncate text-[10px] font-semibold text-black/60">{c.sub}</p>
+            </div>
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/5 ${c.tile}`}><c.Icon size={18} /></div>
+          </div>
+        ))}
       </div>
 
       {/* Filters, labelled like Order History */}
@@ -128,19 +141,6 @@ export default function CustomersView() {
             <option value="off">Offers off</option>
           </select>
         </label>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((c) => (
-          <div key={c.label} className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
-            <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{c.label}</p>
-              <p className="mt-1.5 text-xl font-black text-black">{c.value}</p>
-              <p className="truncate text-[10px] font-semibold text-black/50">{c.sub}</p>
-            </div>
-            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 ${c.tile}`}><c.Icon size={18} /></div>
-          </div>
-        ))}
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">

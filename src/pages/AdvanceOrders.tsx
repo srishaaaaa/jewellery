@@ -278,9 +278,9 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
   return <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 animate-in fade-in duration-300">
     {/* Header: title left; period bar, export and refresh right (new advance orders are taken from the Billing Panel) */}
     <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
-      <div className="min-w-0">
+      <div className="min-w-0 xl:shrink-0">
         <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Advance Orders</h2>
-        <p className="text-xs text-black/70 font-semibold mt-1">Deposits are held here until the balance is collected, then they become a sale.</p>
+        <p className="text-xs text-black/70 font-semibold mt-1">Manage deposits and collect balances</p>
       </div>
       <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
       <PeriodBar

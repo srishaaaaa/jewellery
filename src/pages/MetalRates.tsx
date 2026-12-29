@@ -223,7 +223,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
 
   return <div className="space-y-5">
     <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-      <div className="min-w-0">
+      <div className="min-w-0 xl:shrink-0">
         <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Metal Rates</h2>
         <p className="text-xs text-black/70 font-semibold mt-1">New bills use the latest rate automatically. Old invoices always keep the rate they were billed at.</p>
       </div>

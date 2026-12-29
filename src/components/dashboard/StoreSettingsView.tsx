@@ -177,7 +177,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Store Settings</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">Shop profile used across invoices, receipts and the app header.</p>
         </div>
@@ -638,12 +638,12 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
   )
 }
 
-const inputCls = 'w-full px-3.5 py-2.5 bg-white border border-black/10 rounded-xl text-[13px] font-bold text-[#000000] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[var(--accent)] transition-colors'
+const inputCls = 'w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-[11px] font-black uppercase tracking-wider text-[#000000] mb-1.5">{label}</label>
+      <label className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">{label}</label>
       {children}
     </div>
   )
@@ -651,12 +651,12 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function SectionCard({ icon: Icon, title, subtitle, children }: { icon: typeof Store; title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-black/10 bg-white p-4 shadow-sm sm:p-5">
-      <div className="mb-4 flex items-center gap-3 border-b border-black/[0.06] pb-3.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-a10)] text-[var(--accent)]"><Icon size={16} /></span>
+    <div className="min-w-0 rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex items-start gap-2.5">
+        <span className="mt-0.5 shrink-0 text-shop"><Icon size={18} /></span>
         <div className="min-w-0">
-          <h3 className="text-[13px] font-black text-[#000000]">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[11px] font-semibold text-black/50">{subtitle}</p>}
+          <h3 className="text-base font-black text-black">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-[11px] font-medium text-black/60">{subtitle}</p>}
         </div>
       </div>
       {children}

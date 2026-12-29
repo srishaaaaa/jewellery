@@ -793,7 +793,7 @@ export default function Schemes() {
 
   return <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
     <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-      <div className="min-w-0">
+      <div className="min-w-0 xl:shrink-0">
         <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Schema</h2>
         <p className="text-xs text-black/70 font-semibold mt-1">Savings plans and deposits customers redeem on a jewellery bill, with a making / wastage benefit.</p>
       </div>

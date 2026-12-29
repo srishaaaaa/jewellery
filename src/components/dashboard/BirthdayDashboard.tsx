@@ -26,7 +26,7 @@ export default function BirthdayDashboard() {
       )}
 
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Special Occasions</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">Never miss a birthday or anniversary. Send a personal offer on WhatsApp in one tap.</p>
         </div>

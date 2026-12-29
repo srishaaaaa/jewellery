@@ -617,9 +617,9 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
           </div>
         ) : <span />
       ) : (
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{visibleTabs.length === 1 ? visibleTabs[0].label : 'Sales Desk'}</h2>
-          <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'quotations' ? 'Price offers for your customers: share, print and bill them at the quoted gold rate.' : 'Original invoices are never changed.'}</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'quotations' ? 'Price offers to share, print and bill' : 'Original invoices are never changed.'}</p>
         </div>
       )}
       <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
@@ -627,16 +627,22 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
           <PeriodBar preset={period} from={range.from} to={range.to} onPreset={setPeriod}
             onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
             onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
-            onExport={exportCsv} alignEnd />
+            onExport={exportCsv} alignEnd>
+          <button onClick={() => void load()} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh">
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+          </button>
+            </PeriodBar>
         )}
         {newButton && (
           <button onClick={newButton.onClick} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 disabled:opacity-50 cursor-pointer">
             <Plus size={14} /> {newButton.label}
           </button>
         )}
+        {!(tab === 'quotations' && !embedded) && (
         <button onClick={() => void load()} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh">
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
+        )}
       </div>
     </div>
 

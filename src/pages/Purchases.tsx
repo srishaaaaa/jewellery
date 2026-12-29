@@ -11,7 +11,7 @@ import { BRAND_EN } from '../lib/brand'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
 import { DocIcon, EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
-import { filterInput, inRange, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
+import { filterInput, filterLabel, inRange, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
 import { toWhatsAppUrl } from '../lib/phone'
 import { sharePurchaseWhatsApp } from '../lib/purchaseDocs'
 import { auditService } from '../services/auditService'
@@ -323,13 +323,13 @@ export default function Purchases() {
   }
   const seg = (active: boolean) => `flex-1 rounded-lg px-3 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${active ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`
   const statCard = (label: string, value: string, hint: string, Icon: typeof FileText, tone: string) => (
-    <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
+    <div className="bg-white border border-black/10 rounded-2xl px-4 py-4 shadow-sm flex justify-between items-center gap-3 min-w-0">
+      <div className="min-w-0">
         <p className="truncate text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="h-4 w-4" /></span>
+        <p className="mt-1.5 truncate text-xl font-black text-black">{value}</p>
+        <p className="mt-0.5 truncate text-[10px] font-semibold text-black/60">{hint}</p>
       </div>
-      <p className="mt-1 truncate text-2xl font-black tabular-nums text-[#000000]">{value}</p>
-      <p className="truncate text-[11px] font-semibold text-black/50">{hint}</p>
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-black/5 ${tone}`}><Icon className="h-5 w-5" /></span>
     </div>
   )
 
@@ -337,7 +337,7 @@ export default function Purchases() {
     {/* Header */}
     <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{tab === 'purchases' ? 'Purchase Bills' : 'Suppliers'}</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'purchases' ? 'Every supplier bill is one line: open it to see the gold, silver and stones bought, and the payments.' : 'Bullion dealers, manufacturers and stone suppliers you buy from.'}</p>
         </div>
@@ -369,40 +369,49 @@ export default function Purchases() {
         {statCard('Left to pay', formatCurrency(billSum.left), billSum.left > 0 ? 'Still owed to suppliers' : 'Nothing owed', AlertCircle, billSum.left > 0 ? 'bg-red-50 text-red-600' : 'bg-black/5 text-[#000000]')}
       </div>
 
-      {/* Filters */}
-      <div className="space-y-3 rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
-        <div className="flex flex-col gap-2.5 md:flex-row">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
-            <input value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} placeholder="Search supplier, bill no., purchase no. or item…" className={`${filterInput} h-10 pl-10`} />
-            {searchDraft && <button type="button" onClick={() => { setSearchDraft(''); setSearch('') }} aria-label="Clear search" className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md text-black/40 hover:bg-black/5 cursor-pointer"><X className="h-3.5 w-3.5" /></button>}
-          </div>
-          <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} aria-label="Supplier" className={`${filterInput} h-10 cursor-pointer md:w-56`}>
-            <option value="">All suppliers</option>
-            {suppliers.map((su) => <option key={su.id} value={su.id}>{su.name}</option>)}
-          </select>
+      {/* Filters, labelled as in Mr.Black */}
+      <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <label className="block min-w-0 lg:col-span-2">
+            <span className={filterLabel}>Search</span>
+            <span className="relative block">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+              <input value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} placeholder="Supplier, bill no., purchase no. or item…" className={`${filterInput} pl-9`} />
+            </span>
+          </label>
+          <label className="block min-w-0">
+            <span className={filterLabel}>Supplier</span>
+            <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className={`${filterInput} cursor-pointer`}>
+              <option value="">All suppliers</option>
+              {suppliers.map((su) => <option key={su.id} value={su.id}>{su.name}</option>)}
+            </select>
+          </label>
+          <label className="block min-w-0">
+            <span className={filterLabel}>Payment</span>
+            <select value={payFilter} onChange={(e) => setPayFilter(e.target.value as typeof payFilter)} className={`${filterInput} cursor-pointer`}>
+              <option value="all">All bills</option>
+              <option value="owed">To pay</option>
+              <option value="paid">Paid</option>
+            </select>
+          </label>
+          <label className="block min-w-0">
+            <span className={filterLabel}>From</span>
+            <input type="date" value={range.from} max={range.to || undefined} onChange={(e) => { setPeriodFrom(e.target.value); setPeriodTo(range.to); setPeriod('custom') }} className={`${filterInput} cursor-pointer`} />
+          </label>
+          <label className="block min-w-0">
+            <span className={filterLabel}>To</span>
+            <input type="date" value={range.to} min={range.from || undefined} onChange={(e) => { setPeriodTo(e.target.value); setPeriodFrom(range.from); setPeriod('custom') }} className={`${filterInput} cursor-pointer`} />
+          </label>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-[0.16em] text-black/45">Show</span>
-            <div className="flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
-              {([['all', 'All'], ['owed', 'To pay'], ['paid', 'Paid']] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setPayFilter(k)} className={seg(payFilter === k)}>{l}</button>)}
-            </div>
-          </div>
-          <div className="flex max-w-full flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-[0.16em] text-black/45">Dates</span>
-            <input type="date" value={range.from} max={range.to || undefined} onChange={(e) => { setPeriodFrom(e.target.value); setPeriodTo(range.to); setPeriod('custom') }} aria-label="From date" className={`${filterInput} w-[9.5rem] cursor-pointer`} />
-            <span className="text-black/30">–</span>
-            <input type="date" value={range.to} min={range.from || undefined} onChange={(e) => { setPeriodTo(e.target.value); setPeriodFrom(range.from); setPeriod('custom') }} aria-label="To date" className={`${filterInput} w-[9.5rem] cursor-pointer`} />
-          </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort" className={`${filterInput} w-auto cursor-pointer`}>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort" className={`${filterInput} !w-48 cursor-pointer`}>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="balance">Most left to pay</option>
             <option value="amount">Biggest bill</option>
           </select>
           {hasFilter && <button type="button" onClick={clearFilters} className="text-xs font-black text-[#A88426] hover:underline cursor-pointer">Clear filters</button>}
-          <button type="button" onClick={exportCsv} disabled={bills.length === 0} className="ml-auto inline-flex h-9 items-center gap-2 rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white disabled:opacity-40 cursor-pointer"><Download className="h-3.5 w-3.5" /> Export CSV</button>
+          <button type="button" onClick={exportCsv} disabled={bills.length === 0} className="ml-auto inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer disabled:opacity-40"><Download className="h-4 w-4" /> Export CSV</button>
         </div>
       </div>
 

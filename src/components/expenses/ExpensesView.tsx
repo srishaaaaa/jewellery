@@ -12,6 +12,7 @@ import { filterInput, type PeriodPreset } from '../filters/filterStyles'
 import { getPresetRange, toLocalDateStr } from '../../lib/dateRanges'
 import { getErrorMessage } from '../../lib/errorMessage'
 import { PaymentModePicker } from '../PaymentModePicker'
+import { StatCard } from '../StatCard'
 import { PAYMENT_MODES as PAYMENT_MODE_KEYS, paymentModeLabel, splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../../lib/paymentModes'
 
 type PeriodKey = PeriodPreset
@@ -150,10 +151,10 @@ export const ExpensesView: React.FC = () => {
     <div className="flex-1 flex flex-col w-full pb-8 animate-in fade-in duration-300">
       {/* Header: title left, one action right; the period bar on its own row (Mr.Black layout) */}
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Expense Tracker</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">
-            Record what the shop spends. Expenses are offset against sales to show your real Net Profit.
+            Track shop spending against sales
           </p>
         </div>
         <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
@@ -167,12 +168,20 @@ export const ExpensesView: React.FC = () => {
             onTo={v => { setEndDate(v); setStartDate(range.from); setPeriod('custom') }}
             onExport={() => exportExpensesToCSV(stats.filtered)}
             exportDisabled={stats.filtered.length === 0}
-          />
-      )}
+            alignEnd
+          >
         <button type="button" onClick={() => setView(view === 'expenses' ? 'categories' : 'expenses')}
           className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] transition-colors hover:bg-[#A88426]/10 disabled:opacity-50 cursor-pointer">
           {view === 'expenses' ? <><Tag className="w-3.5 h-3.5" /> Manage Categories</> : <><Receipt className="w-3.5 h-3.5" /> Back to Expenses</>}
         </button>
+          </PeriodBar>
+      )}
+      {view !== 'expenses' && (
+        <button type="button" onClick={() => setView('expenses')}
+          className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] transition-colors hover:bg-[#A88426]/10 disabled:opacity-50 cursor-pointer">
+          <Receipt className="w-3.5 h-3.5" /> Back to Expenses
+        </button>
+      )}
         </div>
       </div>
 
@@ -180,6 +189,13 @@ export const ExpensesView: React.FC = () => {
         <ExpenseCategoriesView categories={categories} expenses={expenses} onCategoriesUpdated={() => { void loadCategories(); void loadExpenses() }} />
       ) : (
         <>
+          {/* Summary cards, as in Mr.Black */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <StatCard label="Total Expenses" value={money(stats.total)} hint={`${period === 'custom' ? 'Selected' : period === 'all' ? 'All time' : 'This ' + period} period`} icon={<Coins className="w-5 h-5" />} tile="bg-[#FEE2E2] text-[#DC2626]" />
+            <StatCard label="Entries" value={stats.count} hint="Expenses recorded" icon={<Receipt className="w-5 h-5" />} tile="bg-[#DBEAFE] text-[#2563EB]" />
+            <StatCard label="Top Category" value={stats.topCategory} hint="Highest spend" icon={<Tag className="w-5 h-5" />} tile="bg-[#DCFCE7] text-[#16A34A]" />
+          </div>
+
           <FilterCard
             tabs={[{ id: 'ALL', label: 'All' }, ...PAYMENT_MODES.map(m => ({ id: m, label: m === 'MIXED' ? 'SPLIT' : m }))]}
             activeTab={modeFilter}
@@ -196,34 +212,6 @@ export const ExpensesView: React.FC = () => {
               </select>
             </FilterField>
           </FilterCard>
-
-          {/* Summary cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
-              <div className="flex justify-between items-start mb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Total Expenses</span>
-                <div className="w-8 h-8 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center"><Coins className="w-4 h-4" /></div>
-              </div>
-              <div className="text-2xl font-black text-black">{money(stats.total)}</div>
-              <div className="text-[9px] text-black/50 font-semibold mt-1 uppercase tracking-wider">{period} period</div>
-            </div>
-            <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
-              <div className="flex justify-between items-start mb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Entries</span>
-                <div className="w-8 h-8 rounded-full bg-black/5 flex items-center justify-center"><Receipt className="w-4 h-4 text-[#9a8c86]" /></div>
-              </div>
-              <div className="text-2xl font-black text-[#000000]">{stats.count}</div>
-              <div className="text-[9px] text-[#000000] font-semibold mt-1">Expenses recorded</div>
-            </div>
-            <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
-              <div className="flex justify-between items-start mb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Top Category</span>
-                <div className="w-8 h-8 rounded-full bg-black/5 flex items-center justify-center"><Tag className="w-4 h-4 text-[#9a8c86]" /></div>
-              </div>
-              <div className="text-lg font-black text-[#000000] truncate">{stats.topCategory}</div>
-              <div className="text-[9px] text-[#000000] font-semibold mt-1">Highest spend</div>
-            </div>
-          </div>
 
           {/* Add form + category breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">

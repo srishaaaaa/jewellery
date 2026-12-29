@@ -2471,7 +2471,7 @@ export default function Dashboard() {
         {tab === 'pos_analytics' && (
           <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-              <div className="min-w-0">
+              <div className="min-w-0 xl:shrink-0">
                 <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">POS Analytics</h2>
                 <p className="text-xs text-black/70 font-semibold mt-1">Sales, money in and money out for the shop, live.</p>
               </div>
@@ -3351,7 +3351,7 @@ export default function Dashboard() {
           <div className="flex flex-col w-full pb-4">
             {/* Header panel */}
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
-              <div className="min-w-0">
+              <div className="min-w-0 xl:shrink-0">
                 <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{l('Order History', 'ஆர்டர் வரலாறு')}</h2>
                 <p className="text-xs text-black/70 font-semibold mt-1">{l('Manage and track past invoices', 'பழைய பில்களை நிர்வகிக்கவும்')}</p>
               </div>
@@ -3679,7 +3679,7 @@ export default function Dashboard() {
           <div className="space-y-4">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-                <div className="min-w-0">
+                <div className="min-w-0 xl:shrink-0">
                   <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{l('Coupon Management', 'கூப்பன் மேலாண்மை')}</h2>
                   <p className="text-xs text-black/70 font-semibold mt-1">
                     {l('Create and manage discount codes. Applies to product subtotal only.', 'பொருட்களின் subtotal-க்கு மட்டும் கூப்பன் தள்ளுபடி பொருந்தும்.')}
@@ -3687,31 +3687,30 @@ export default function Dashboard() {
                 </div>
                 <button
                   onClick={() => void loadCoupons()}
-                  title="Refresh"
-                  className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] transition-colors hover:bg-[#A88426]/10 cursor-pointer"
                 >
-                  <RefreshCw size={16} />
+                  <RefreshCw size={14} /> {l('Refresh', 'புதுப்பி')}
                 </button>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {([
-                  ['Total Coupons', coupons.length, 'Configured promotional codes', <Tag key="t" className="w-4 h-4 text-[#000000]/60" />, 'bg-black/5', 'text-[#000000]'],
+                  ['Total Coupons', coupons.length, 'Configured promotional codes', <Tag key="t" className="w-5 h-5 text-[#A88426]" />, 'bg-[#FBF3DE]', 'text-[#000000]'],
                   ['Active Coupons', coupons.filter(c => c.is_active).length, 'Live & ready at POS checkout', <CheckCircle2 key="c" className="w-4 h-4 text-[#059669]" />, 'bg-[#059669]/10', 'text-[#059669]'],
                   ['Total Redemptions', coupons.reduce((acc, c) => acc + (c.usage_count || 0), 0), 'Total customer discount usages', <Percent key="p" className="w-4 h-4 text-[#A88426]" />, 'bg-[#FBF3DE]', 'text-[#A88426]'],
                 ] as const).map(([label, value, hint, icon, iconBg, valueColor]) => (
-                  <div key={label} className="bg-white border border-black/10 rounded-xl p-4 shadow-xs flex items-center justify-between gap-3">
+                  <div key={label} className="bg-white border border-black/10 rounded-2xl px-4 py-4 shadow-sm flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-black/55">{label}</p>
-                      <p className={`mt-1 text-2xl font-black ${valueColor}`}>{value}</p>
-                      <p className="mt-0.5 text-[10px] text-black/45">{hint}</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">{label}</p>
+                      <p className={`mt-1.5 text-xl font-black ${valueColor}`}>{value}</p>
+                      <p className="mt-0.5 text-[10px] font-semibold text-black/60">{hint}</p>
                     </div>
-                    <span className={`w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center shrink-0`}>{icon}</span>
+                    <span className={`w-10 h-10 rounded-lg border border-black/5 ${iconBg} flex items-center justify-center shrink-0`}>{icon}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center gap-2 bg-[#F9FAFB] border border-black/5 rounded-lg px-4 py-3 text-[11px] font-medium text-[#000000]">
+              <div className="flex items-center gap-2 bg-white border border-black/10 rounded-xl px-4 py-3 text-[11px] font-medium text-[#000000]">
                 <Info className="w-3.5 h-3.5 shrink-0" />
                 {l('Coupon discount applies to product subtotal only — delivery charges are excluded.', 'கூப்பன் தள்ளுபடி பொருட்களின் subtotal-க்கு மட்டும் பொருந்தும்.')}
               </div>

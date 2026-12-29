@@ -16,6 +16,7 @@ import { paymentLinkUrl } from '../../lib/upi'
 import { toWhatsAppUrl } from '../../lib/phone'
 import { useSettingsStore } from '../../store/store'
 import { ModalPortal } from '../ModalPortal'
+import { StatCard } from '../StatCard'
 import { PaymentModePicker } from '../PaymentModePicker'
 import { paymentModeLabel, splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../../lib/paymentModes'
 
@@ -221,10 +222,10 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
     <div className="flex-1 flex flex-col w-full pb-8 space-y-6 animate-in fade-in duration-300">
       {/* Header */}
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Outstanding Credits</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">
-            Credit sales still to be collected. Record each payment as it comes in: part now, the rest later.
+            Track credit bills, payment dues and settlements
           </p>
           {notice && <p role="status" className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">{notice}</p>}
         </div>
@@ -239,6 +240,14 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
           exportDisabled={(activeTab === 'outstanding' ? items.length : filteredHistory.length) === 0}
           alignEnd
         />
+      </div>
+
+      {/* Summary cards, as in Mr.Black */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard label="Amount Received" value={formatCurrency(filteredHistory.filter((o) => o.credit_status === 'paid').reduce((s, o) => s + Number(o.total || 0), 0))} hint={`${filteredHistory.filter((o) => o.credit_status === 'paid').length} settled invoices`} icon={<CheckCircle2 className="w-5 h-5" />} tile="bg-[#DCFCE7] text-[#16A34A]" />
+        <StatCard label="Outstanding Balance" value={formatCurrency(totalOutstanding)} hint={`${items.length} pending credit bill${items.length === 1 ? '' : 's'}`} icon={<IndianRupee className="w-5 h-5" />} tile="bg-[#FEF3C7] text-[#D97706]" />
+        <StatCard label="Total Credit Billed" value={formatCurrency(totalOutstanding + filteredHistory.filter((o) => o.credit_status === 'paid').reduce((s, o) => s + Number(o.total || 0), 0))} hint={`${items.length + filteredHistory.filter((o) => o.credit_status === 'paid').length} total invoices`} icon={<History className="w-5 h-5" />} tile="bg-[#DBEAFE] text-[#2563EB]" />
+        <StatCard label="Overdue Amount" value={formatCurrency(totalOverdue)} hint={`${overdueItems.length} overdue bill${overdueItems.length === 1 ? '' : 's'}`} icon={<AlertTriangle className="w-5 h-5" />} tile="bg-[#FEE2E2] text-[#DC2626]" />
       </div>
 
       <FilterCard
@@ -261,40 +270,14 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
         </FilterField>
       </FilterCard>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
-          <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Total Outstanding</span>
-            <div className="w-8 h-8 rounded-full bg-[#FBF3DE] text-[#A88426] flex items-center justify-center"><IndianRupee className="w-4 h-4" /></div>
-          </div>
-          <div className="text-2xl font-black text-black">{formatCurrency(totalOutstanding)}</div>
-          <div className="text-[9px] text-black/50 font-semibold mt-1 uppercase tracking-wider">{items.length} invoice{items.length === 1 ? '' : 's'} to collect</div>
-        </div>
-        <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
-          <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Overdue</span>
-            <div className="w-8 h-8 rounded-full bg-[#DC2626]/10 flex items-center justify-center"><AlertTriangle className="w-4 h-4 text-[#DC2626]" /></div>
-          </div>
-          <div className="text-2xl font-black text-[#DC2626]">{formatCurrency(totalOverdue)}</div>
-          <div className="text-[9px] text-[#000000] font-semibold mt-1">{overdueItems.length} bill{overdueItems.length === 1 ? '' : 's'} past the due date</div>
-        </div>
-        <div className="bg-white border border-black/10 rounded-xl p-5 shadow-sm">
-          <div className="flex justify-between items-start mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#A88426]">Paid Credits</span>
-            <div className="w-8 h-8 rounded-full bg-[#16A34A]/10 flex items-center justify-center"><CheckCircle2 className="w-4 h-4 text-[#16A34A]" /></div>
-          </div>
-          <div className="text-2xl font-black text-[#000000]">{filteredHistory.filter((o) => o.credit_status === 'paid').length}</div>
-          <div className="text-[9px] text-[#000000] font-semibold mt-1">Credit bills settled</div>
-        </div>
-      </div>
-
       {/* Outstanding Table */}
       {activeTab === 'outstanding' && (
-      <div className="bg-white border border-black/10 rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm">
         {items.length === 0 ? (
-          <div className="p-16 text-center text-gray-400 font-bold text-xs">
-            {searching ? 'No outstanding credit sales match your search.' : "No outstanding credit sales. Everything's settled!"}
+          <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 className="w-6 h-6" /></span>
+            <p className="mt-4 text-sm font-black text-black">{searching ? 'No credit bills match your search' : 'All credit invoices have been settled!'}</p>
+            <p className="mt-1 text-xs font-medium text-gray-400">New credit sales recorded at the billing counter will appear here automatically.</p>
           </div>
         ) : (
           <>

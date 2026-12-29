@@ -130,9 +130,9 @@ export default function UpiPaymentsView() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 xl:shrink-0">
           <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">UPI Payments</h2>
-          <p className="text-xs text-black/70 font-semibold mt-1">"Customer says paid by UPI" claims. Check your UPI app or bank statement before confirming — a claim, screenshot or QR scan is not proof of payment.</p>
+          <p className="text-xs text-black/70 font-semibold mt-1">Verify UPI claims against your bank before confirming</p>
         </div>
         <PeriodBar preset={period} from={range.from} to={range.to} onPreset={setPeriod} alignEnd
           onFrom={(v) => { setFrom(v); setTo(range.to); setPeriod('custom') }} onTo={(v) => { setTo(v); setFrom(range.from); setPeriod('custom') }}
