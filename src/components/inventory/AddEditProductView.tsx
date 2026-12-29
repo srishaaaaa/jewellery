@@ -664,7 +664,7 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
   const handleImageFile = async (file: File | undefined) => {
     if (!file) return
     if (!file.type.startsWith('image/')) { setStatusMessage({ type: 'error', text: 'Choose an image file (JPEG, PNG or WebP).' }); return }
-    if (file.size > 5_000_000) { setStatusMessage({ type: 'error', text: 'Image must be under 5 MB.' }); return }
+    if (file.size > 15_000_000) { setStatusMessage({ type: 'error', text: 'Image must be under 15 MB.' }); return }
     setImageUploading(true)
     try {
       setImageUrl(await uploadProductImage(file))

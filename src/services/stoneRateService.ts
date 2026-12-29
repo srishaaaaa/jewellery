@@ -375,7 +375,7 @@ export const certificateService = {
   async uploadFile(original: File): Promise<string> {
     if (!/^(image\/|application\/pdf)/.test(original.type)) throw new Error('Upload a PDF or an image.')
     const file = await compressImage(original, 1600)
-    if (file.size > 5 * 1024 * 1024) throw new Error('The file must be under 5 MB.')
+    if (file.size > 1024 * 1024) throw new Error(file.type === 'application/pdf' ? 'The PDF must be under 1 MB.' : 'The image is still over 1 MB after shrinking: use a smaller photo.')
     const path = `${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`
     const { error } = await supabase.storage.from('certificates').upload(path, file, { upsert: false, contentType: file.type, cacheControl: LONG_CACHE })
     if (error) throw new Error(/bucket/i.test(error.message) ? 'Certificate storage needs the database update: run supabase/migrations/jewellery_pos.sql again.' : error.message)

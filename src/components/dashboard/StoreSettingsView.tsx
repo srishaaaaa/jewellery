@@ -121,7 +121,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
 
   const handleLogoFile = async (file: File) => {
     setLogoErr('')
-    if (file.size > 5_000_000) { setLogoErr('Image must be under 5 MB.'); return }
+    if (file.size > 15_000_000) { setLogoErr('Image must be under 15 MB.'); return }
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'].includes(file.type)) {
       setLogoErr('Only JPEG, PNG, WebP, or SVG images are accepted.'); return
     }

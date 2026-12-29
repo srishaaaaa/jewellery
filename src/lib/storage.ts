@@ -11,7 +11,7 @@ const sanitizeFileName = (name: string) =>
 
 export const uploadProductImage = async (original: File) => {
   const file = await compressImage(original, 1200)
-  if (file.size > 2 * 1024 * 1024) throw new Error('The image must be under 2 MB.')
+  if (file.size > 1024 * 1024) throw new Error('The image is still over 1 MB after shrinking: use a smaller photo.')
   const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
   const safeName = sanitizeFileName(file.name.replace(/\.[^/.]+$/, ''))
   const filePath = `products/${Date.now()}-${safeName}.${ext}`

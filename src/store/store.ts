@@ -709,7 +709,7 @@ export const useSettingsStore = create<SettingsState>()((set) => ({
       return { url: null, error: 'Supabase is required to upload a logo' }
     }
     const file = await compressImage(original, 600, 0.9)
-    if (file.size > 1024 * 1024) return { url: null, error: 'The logo must be under 1 MB.' }
+    if (file.size > 1024 * 1024) return { url: null, error: 'The logo is still over 1 MB after shrinking: use a smaller image.' }
     const ext = file.name.split('.').pop() || 'png'
     const path = `logo-${Date.now()}.${ext}`
     const { error: uploadError } = await supabase.storage.from('branding').upload(path, file, { upsert: true, contentType: file.type, cacheControl: LONG_CACHE })

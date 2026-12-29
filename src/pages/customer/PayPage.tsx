@@ -59,12 +59,13 @@ export default function PayPage() {
     const amt = amount.trim() === '' || info?.kind === 'scheme' ? info?.amount || 0 : Number(amount)
     if (!(amt > 0) || amt > (info?.amount || 0)) { setError(`Enter an amount up to ${inr(info?.amount || 0)}.`); return }
     if (utr.trim() && !/^[A-Za-z0-9]{6,35}$/.test(utr.trim())) { setError('Enter the UPI transaction ID / UTR exactly as shown in your UPI app.'); return }
-    if (file && (file.size > 5 * 1024 * 1024 || !/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))) { setError('Screenshot must be a PNG, JPG, WEBP or PDF under 5 MB.'); return }
+    if (file && (file.size > 15 * 1024 * 1024 || !/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))) { setError('Screenshot must be a PNG, JPG, WEBP or PDF.'); return }
     setBusy(true)
     try {
       let path = ''
       if (file) {
         const small = await compressImage(file, 1400)
+        if (small.size > 1024 * 1024) throw new Error(small.type === 'application/pdf' ? 'The PDF must be under 1 MB: send a screenshot instead.' : 'The screenshot is too large: please send a smaller one.')
         path = `${token.slice(0, 12)}/${Date.now()}-${small.name.replace(/[^\w.-]+/g, '_')}`
         const up = await supabase.storage.from('payment-proofs').upload(path, small, { contentType: small.type, upsert: false })
         if (up.error) path = ''
