@@ -52,7 +52,7 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
   const [form, setForm] = useState({
     name: '', ownerName: '', phone: '', shopContactNumber: '', email: '', address: '', instagramHandle: '',
     businessType: '', accentColor: BRAND_ACCENT,
-    gstEnabled: false, lowStockThreshold: 5, expiryAlertDays: 30,
+    gstEnabled: false, defaultGstRate: 3, defaultGstMode: 'exclusive' as 'inclusive' | 'exclusive', lowStockThreshold: 5, expiryAlertDays: 30,
     gstin: '', stateName: '', stateCode: '', posPermissions: DEFAULT_POS_PERMISSIONS,
   })
   const [saveMsg, setSaveMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
@@ -81,6 +81,8 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
     businessType: s.businessType,
     accentColor: s.accentColor || BRAND_ACCENT,
     gstEnabled: s.gstEnabled,
+    defaultGstRate: s.defaultGstRate,
+    defaultGstMode: s.defaultGstMode,
     lowStockThreshold: s.lowStockThreshold,
     expiryAlertDays: s.expiryAlertDays,
     gstin: s.gstin,
@@ -343,6 +345,22 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
                       <span className="block text-[11px] text-[#000000]">When enabled, GST line items are computed on invoices.</span>
                     </span>
                   </label>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black">Default GST (products without their own rate)</label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select value={String(form.defaultGstRate)} onChange={(e) => setForm((f) => ({ ...f, defaultGstRate: Number(e.target.value) || 0 }))}
+                        className="h-10 w-32 rounded-xl border border-black/10 bg-white px-3 text-xs font-semibold text-black outline-none focus:border-[#D4AF37] cursor-pointer">
+                        {[0, 3, 5, 12, 18, 28].map((r) => <option key={r} value={String(r)}>{r === 0 ? 'No GST' : `${r}%`}</option>)}
+                      </select>
+                      <div className="flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+                        {([['exclusive', 'GST added on top'], ['inclusive', 'Price includes GST']] as const).map(([m, l]) => (
+                          <button key={m} type="button" onClick={() => setForm((f) => ({ ...f, defaultGstMode: m }))}
+                            className={`rounded-lg px-3 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${form.defaultGstMode === m ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>{l}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <p className="mt-1 text-[11px] text-black/60">Each product can have its own rate (Inventory → edit item), and each bill line can be changed on the bill.</p>
+                  </div>
                 </div>
               </SectionCard>
               {/* Product Catalogue */}

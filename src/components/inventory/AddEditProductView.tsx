@@ -161,6 +161,9 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
   const [categoryId, setCategoryId] = useState<number | ''>('')
   const [price, setPrice] = useState<string>('')
   const [purchasePrice, setPurchasePrice] = useState<string>('')
+  /** '' = use the shop default GST */
+  const [gstRate, setGstRate] = useState<string>('')
+  const [gstMode, setGstMode] = useState<'inclusive' | 'exclusive'>('exclusive')
   const [unitChoice, setUnitChoice] = useState<string>('pcs')
   const [customUnitLabel, setCustomUnitLabel] = useState<string>('')
   const [contentSize, setContentSize] = useState<string>('') // e.g. "200ml", "500g" for packets
@@ -256,6 +259,8 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
     setCategoryId('')
     setPrice('')
     setPurchasePrice('')
+    setGstRate('')
+    setGstMode('exclusive')
     setUnitChoice('pcs')
     setCustomUnitLabel('')
     setContentSize('')
@@ -311,6 +316,8 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
     setCategoryId(p.categoryId ? Number(p.categoryId) : '')
     setPrice(String(p.price || ''))
     setPurchasePrice(String(p.purchasePrice || ''))
+    setGstRate(p.gstPercent == null ? '' : String(p.gstPercent))
+    setGstMode(p.gstMode === 'inclusive' ? 'inclusive' : 'exclusive')
     const matchedUnit = findUnitOption(p.unitType || 'unit', p.unitLabel || 'piece')
     if (matchedUnit) {
       setUnitChoice(matchedUnit.value)
@@ -793,6 +800,8 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
               price: priceNum,
               offer_price: priceNum,
               purchase_price: costNum,
+              gst_percent: gstRate === '' ? null : Number(gstRate),
+              gst_mode: gstRate === '' ? null : gstMode,
               unit_type: selectedUnit.unitType,
               unit_label: selectedUnit.unit,
               unit: selectedUnit.unit,
@@ -990,6 +999,8 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
               price: priceNum,
               offer_price: priceNum,
               purchase_price: costNum,
+              gst_percent: gstRate === '' ? null : Number(gstRate),
+              gst_mode: gstRate === '' ? null : gstMode,
               unit_type: selectedUnit.unitType,
               unit_label: selectedUnit.unit,
               unit: selectedUnit.unit,
@@ -1032,6 +1043,8 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
               price: priceNum,
               offer_price: priceNum,
               purchase_price: costNum,
+              gst_percent: gstRate === '' ? null : Number(gstRate),
+              gst_mode: gstRate === '' ? null : gstMode,
               unit_type: selectedUnit.unitType,
               unit_label: selectedUnit.unit,
               unit: selectedUnit.unit,
@@ -1109,6 +1122,8 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
               price: priceNum,
               offer_price: priceNum,
               purchase_price: costNum,
+              gst_percent: gstRate === '' ? null : Number(gstRate),
+              gst_mode: gstRate === '' ? null : gstMode,
               unit_type: selectedUnit.unitType,
               unit_label: selectedUnit.unit,
               unit: selectedUnit.unit,
@@ -2184,6 +2199,24 @@ export const AddEditProductView: React.FC<{ onStockUpdated?: () => void }> = ({ 
                         onChange={(e) => setPurchasePrice(e.target.value)}
                         className="w-full h-10 px-3.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37]"
                       />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 flex h-4 items-center text-[9px] font-black uppercase tracking-wider text-black">GST</label>
+                      <div className="flex gap-1.5">
+                        <select value={gstRate} onChange={(e) => setGstRate(e.target.value)} title="GST for this product on bills"
+                          className="h-10 min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-2 text-xs font-bold text-gray-900 outline-none focus:border-[#D4AF37] cursor-pointer">
+                          <option value="">Shop default</option>
+                          {[0, 3, 5, 12, 18, 28].map((r) => <option key={r} value={String(r)}>{r === 0 ? 'No GST' : `${r}%`}</option>)}
+                        </select>
+                        {gstRate !== '' && Number(gstRate) > 0 && (
+                          <button type="button" onClick={() => setGstMode((m) => (m === 'inclusive' ? 'exclusive' : 'inclusive'))}
+                            title={gstMode === 'inclusive' ? 'The price already includes GST. Click for GST added on top.' : 'GST is added on top of the price. Click if the price includes GST.'}
+                            className="h-10 shrink-0 rounded-xl border border-black/10 bg-[#FBF3DE] px-2 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] cursor-pointer">
+                            {gstMode === 'inclusive' ? 'Incl.' : 'Excl.'}
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <div>

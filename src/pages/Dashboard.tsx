@@ -41,6 +41,7 @@ import { useAuthStore, useProductStore, useAdminAuthStore, useSettingsStore, DEF
 import { addBillPayments, emptyPaymentTotals, formatPaymentMode, formatCurrency, normalizeOrderMode, PAYMENT_BOXES, toNumber } from '../lib/retail'
 import { normalizeStructuredOrderItem, formatInvoiceNo, paymentSplitRows } from '../lib/retail'
 import { gstSplit } from '../lib/gst'
+import { RowActions } from '../components/RowActions'
 import { DetailDrawer } from '../components/DetailDrawer'
 import { Invoice } from '../components/Invoice'
 import { printThermalReceipt } from '../lib/thermalPrint'
@@ -3527,9 +3528,7 @@ export default function Dashboard() {
                                   {normalizeStatus(o.status) === 'completed' ? l('Completed', 'முடிந்தது') : normalizeStatus(o.status) === 'cancelled' ? l('Cancelled', 'ரத்து') : l('Pending', 'நிலுவை')}
                                 </span>
                               )}
-                              <button onClick={() => handleShareViaWhatsApp(o)} title="Send on WhatsApp" aria-label="Send on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
-                                <WhatsAppIcon className="w-4 h-4" />
-                              </button>
+                              <RowActions main={<>
                               <button onClick={() => void openOrderInvoice(o, 'view')} title="View invoice" aria-label="View invoice" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}>
                                 <DocIcon className="w-4 h-4" />
                               </button>
@@ -3537,11 +3536,16 @@ export default function Dashboard() {
                                 className={`${actionBtn} ${historyExpandedId === o.id ? 'bg-[var(--accent)] text-white' : 'bg-black/5 hover:bg-black/10 text-[#000000]'}`}>
                                 <EyeIcon className="w-4 h-4" />
                               </button>
+                              </>} more={<>
+                              <button onClick={() => handleShareViaWhatsApp(o)} title="Send on WhatsApp" aria-label="Send on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
+                                <WhatsAppIcon className="w-4 h-4" />
+                              </button>
                               {role === 'admin' && (
                                 <button onClick={() => void deleteOrder(o.id, o.invoice_no)} title="Delete order" aria-label="Delete order" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626]`}>
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               )}
+                              </>} />
                             </div>
                           </td>
                         </tr>

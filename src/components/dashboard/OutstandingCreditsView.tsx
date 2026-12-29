@@ -17,6 +17,7 @@ import { toWhatsAppUrl } from '../../lib/phone'
 import { useSettingsStore } from '../../store/store'
 import { ModalPortal } from '../ModalPortal'
 import { StatCard } from '../StatCard'
+import { RowActions } from '../RowActions'
 import { PaymentModePicker } from '../PaymentModePicker'
 import { paymentModeLabel, splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../../lib/paymentModes'
 
@@ -48,25 +49,26 @@ function ActionButtons({ order, onView, onPrint, onShare, onDelete, onPayLink }:
   onPayLink?: (order: DashboardOrder) => void
 }) {
   return (
-    <div className="flex items-center justify-center gap-1.5">
+    <RowActions className="!justify-center" main={<>
+      <button type="button" onClick={() => onView(order)} className={`${actionBtn} bg-[var(--accent-a10)] hover:bg-[var(--accent-a20)] text-[var(--accent)]`} title="View invoice">
+        <DocIcon className="w-4 h-4" />
+      </button>
       <button type="button" onClick={() => onShare(order)} className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send on WhatsApp">
         <WhatsAppIcon className="w-4 h-4" />
       </button>
+    </>} more={<>
       {onPayLink && (
         <button type="button" onClick={() => onPayLink(order)} className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Send UPI payment link on WhatsApp">
           <QrCode className="w-4 h-4" />
         </button>
       )}
-      <button type="button" onClick={() => onView(order)} className={`${actionBtn} bg-[var(--accent-a10)] hover:bg-[var(--accent-a20)] text-[var(--accent)]`} title="View invoice">
-        <DocIcon className="w-4 h-4" />
-      </button>
       <button type="button" onClick={() => onPrint(order)} className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`} title="Print receipt">
         <Printer className="w-4 h-4" />
       </button>
       <button type="button" onClick={() => onDelete(order)} className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626]`} title="Delete order">
         <Trash2 className="w-4 h-4" />
       </button>
-    </div>
+    </>} />
   )
 }
 

@@ -5,7 +5,7 @@ import { amountInWords } from '../lib/amountInWords'
 import { BilledTo, GrandTotal, PayRow, Sheet, SheetFooter, SheetHeader, TotalRow } from './invoice/InvoiceParts'
 import { LABEL, MONO, TD, TH, inr, useShopProfile } from './invoice/invoiceStyle'
 import { formatWeight, metalLabel, type JewellerySnapshot } from '../lib/jewellery'
-import { gstSplit } from '../lib/gst'
+import { breakdownFromLines, fmtRate, gstSplit } from '../lib/gst'
 
 export interface InvoiceItem {
   id?: number | string
@@ -23,6 +23,10 @@ export interface InvoiceItem {
   special_offer_note?: string | null
   special_offer_cost?: number | null
   jewellery?: JewellerySnapshot | null
+  gst_rate?: number
+  tax_mode?: 'inclusive' | 'exclusive'
+  taxable_value?: number
+  gst_amount?: number
 }
 
 export interface InvoiceProps {
@@ -159,6 +163,7 @@ export const Invoice: React.FC<InvoiceProps> = ({
   const reductions = schemeAmountUsed + advanceAmountUsed + exchangeAmount
   const amountPaid = Math.max(0, total - reductions)
   const gstParts = gstSplit(gstAmount, subtotal - discountAmount - manualDiscountAmount - schemeDiscount)
+  const gstByRate = gstAmount > 0 ? breakdownFromLines(items) : null
 
   const meta: Array<[string, React.ReactNode]> = [
     ['Date', billDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })],
@@ -261,7 +266,15 @@ export const Invoice: React.FC<InvoiceProps> = ({
           {discountAmount > 0 && <TotalRow label={`Coupon${couponCode ? ` (${couponCode})` : ''}`} value={`− ₹${inr(discountAmount)}`} />}
           {manualDiscountAmount > 0 && <TotalRow label="Discount" value={`− ₹${inr(manualDiscountAmount)}`} />}
           {schemeDiscount > 0 && <TotalRow label={`Scheme Benefit${schemeNumber ? ` (${schemeNumber})` : ''}`} value={`− ₹${inr(schemeDiscount)}`} />}
-          {gstAmount > 0 && (
+          {gstByRate && gstByRate.length > 0 && gstByRate.map((b) => (
+            <React.Fragment key={b.rate}>
+              {gstByRate.length > 1 && <TotalRow label={`Taxable @ ${fmtRate(b.rate)}`} value={`₹${inr(b.taxable)}`} />}
+              <TotalRow label={`CGST (${fmtRate(b.rate / 2)})${b.inclusive > 0 && b.exclusive === 0 ? ' incl.' : ''}`} value={`₹${inr(b.cgst)}`} />
+              <TotalRow label={`SGST (${fmtRate(b.rate / 2)})${b.inclusive > 0 && b.exclusive === 0 ? ' incl.' : ''}`} value={`₹${inr(b.sgst)}`} />
+            </React.Fragment>
+          ))}
+          {gstByRate && gstByRate.length > 0 && <TotalRow label={gstByRate.length === 1 ? `Total GST (${fmtRate(gstByRate[0].rate)})` : 'Total GST'} value={`₹${inr(gstAmount)}`} />}
+          {gstAmount > 0 && !(gstByRate && gstByRate.length > 0) && (
             <>
               <TotalRow label={gstParts.cgstLabel} value={`₹${inr(gstParts.cgst)}`} />
               <TotalRow label={gstParts.sgstLabel} value={`₹${inr(gstParts.sgst)}`} />

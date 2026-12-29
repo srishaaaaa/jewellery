@@ -24,7 +24,7 @@ const JEWELLERY_COLUMNS = [
 ].join(', ')
 
 /** Added in the second part of the jewellery update (other weight, hallmark, stones). */
-const JEWELLERY_EXTRA_COLUMNS = ['other_weight', 'hallmark_status', 'stone_details'].join(', ')
+const JEWELLERY_EXTRA_COLUMNS = ['other_weight', 'hallmark_status', 'stone_details', 'gst_percent', 'gst_mode'].join(', ')
 
 /** Piece status (reserved, under repair...), added with the inventory update. */
 const ITEM_STATUS_COLUMN = 'item_status'

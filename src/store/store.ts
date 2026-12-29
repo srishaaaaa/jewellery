@@ -77,7 +77,10 @@ export interface Product {
   brand?: string
   purchasePrice?: number
   mrp?: number
-  gstPercent?: number
+  /** Product's own GST rate; null = use the shop default (Store Settings) */
+  gstPercent?: number | null
+  /** Whether the product's price includes GST; null = shop default */
+  gstMode?: 'inclusive' | 'exclusive' | null
   openingStock?: number
   lowStockAlert?: number
   supplier?: string
@@ -154,6 +157,9 @@ export interface StoreSettings {
   address: string
   instagramHandle: string
   gstEnabled: boolean
+  /** GST for products that have no rate of their own */
+  defaultGstRate: number
+  defaultGstMode: 'inclusive' | 'exclusive'
   lowStockThreshold: number
   /** How many days before a product's expiry date it starts showing under "Expiring Soon". Customizable in Store Settings. */
   expiryAlertDays: number
@@ -261,6 +267,8 @@ export interface StoreSettingsInput {
   address: string
   instagramHandle: string
   gstEnabled: boolean
+  defaultGstRate: number
+  defaultGstMode: 'inclusive' | 'exclusive'
   lowStockThreshold: number
   expiryAlertDays: number
   accentColor: string
@@ -401,7 +409,8 @@ const mapDbProduct = (input: unknown, categoriesById: Record<string, string> = {
     brand: readString(p.brand),
     purchasePrice: toNumber(p.purchase_price, 0),
     mrp: toNumber(p.mrp, 0),
-    gstPercent: toNumber(p.gst_percent, 0),
+    gstPercent: p.gst_percent == null || p.gst_percent === '' ? null : toNumber(p.gst_percent, 0),
+    gstMode: p.gst_mode === 'inclusive' || p.gst_mode === 'exclusive' ? p.gst_mode : null,
     openingStock: toNumber(p.opening_stock, 0),
     lowStockAlert: toNumber(p.low_stock_alert, 5),
     supplier: readString(p.supplier),
@@ -620,6 +629,8 @@ export const useSettingsStore = create<SettingsState>()((set) => ({
             address: data.address,
             instagramHandle: String(data.instagram_handle || '').trim().replace(/^@+/, ''),
             gstEnabled: data.gst_enabled,
+            defaultGstRate: data.default_gst_rate == null ? 3 : Number(data.default_gst_rate),
+            defaultGstMode: data.default_gst_mode === 'inclusive' ? 'inclusive' : 'exclusive',
             lowStockThreshold: Number(data.low_stock_threshold ?? 5),
             expiryAlertDays: Number(data.expiry_alert_days ?? 30),
             logoUrl,
@@ -653,6 +664,8 @@ export const useSettingsStore = create<SettingsState>()((set) => ({
         address: BRAND_ADDRESS,
         instagramHandle: BRAND_INSTAGRAM,
         gstEnabled: false,
+        defaultGstRate: 3,
+        defaultGstMode: 'exclusive',
         lowStockThreshold: 5,
         expiryAlertDays: 30,
         logoUrl: null,
@@ -682,6 +695,8 @@ export const useSettingsStore = create<SettingsState>()((set) => ({
       address: input.address,
       instagram_handle: input.instagramHandle,
       gst_enabled: input.gstEnabled,
+      default_gst_rate: input.defaultGstRate,
+      default_gst_mode: input.defaultGstMode,
       low_stock_threshold: input.lowStockThreshold,
       expiry_alert_days: input.expiryAlertDays,
       accent_color: input.accentColor,

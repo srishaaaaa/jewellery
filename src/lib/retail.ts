@@ -30,6 +30,11 @@ export type StructuredOrderItem = {
   special_offer_cost?: number | null
   /** Jewellery pricing snapshot (rate, weights, charges) frozen at billing time. */
   jewellery?: JewellerySnapshot | null
+  /** This line's GST (product-wise GST); absent on bills saved before it */
+  gst_rate?: number
+  tax_mode?: 'inclusive' | 'exclusive'
+  taxable_value?: number
+  gst_amount?: number
 }
 
 type UnitFactors = Record<string, number>
@@ -535,6 +540,7 @@ export const buildStructuredOrderItem = (input: {
   specialOfferNote?: string | null
   specialOfferCost?: number | null
   jewellery?: JewellerySnapshot | null
+  gst?: { rate: number; mode: 'inclusive' | 'exclusive'; taxable: number; amount: number } | null
 }): StructuredOrderItem => {
   const safeQuantity = normalizeSelectedQuantity(
     input.quantity,
@@ -566,6 +572,7 @@ export const buildStructuredOrderItem = (input: {
     special_offer_note: input.specialOfferNote ? String(input.specialOfferNote) : null,
     special_offer_cost: input.specialOfferCost != null ? clampTo(toNumber(input.specialOfferCost, 0), 0) : null,
     ...(input.jewellery ? { jewellery: input.jewellery } : {}),
+    ...(input.gst ? { gst_rate: input.gst.rate, tax_mode: input.gst.mode, taxable_value: input.gst.taxable, gst_amount: input.gst.amount } : {}),
   }
 }
 
@@ -614,5 +621,11 @@ export const normalizeStructuredOrderItem = (raw: Record<string, unknown>): Stru
     special_offer_note: raw.special_offer_note ? String(raw.special_offer_note) : null,
     special_offer_cost: raw.special_offer_cost != null ? toNumber(raw.special_offer_cost, 0) : null,
     jewellery: readJewellerySnapshot(raw.jewellery),
+    ...(raw.gst_rate != null && raw.gst_rate !== '' && Number.isFinite(Number(raw.gst_rate)) ? {
+      gst_rate: Number(raw.gst_rate),
+      tax_mode: raw.tax_mode === 'inclusive' ? 'inclusive' as const : 'exclusive' as const,
+      taxable_value: toNumber(raw.taxable_value, 0),
+      gst_amount: toNumber(raw.gst_amount, 0),
+    } : {}),
   }
 }

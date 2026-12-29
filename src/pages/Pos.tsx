@@ -72,6 +72,8 @@ import { schemeService } from '../services/schemeService'
 import { advanceService, oldGoldService, quotationService, type CustomerAdvance, type OldGoldEntry, type Quotation } from '../services/salesDeskService'
 import { auditService } from '../services/auditService'
 import { cashLimitCheck, gstCashBlocked, useSettingsStore } from '../store/store'
+import { calcLineTaxBill, productTax, type TaxMode } from '../lib/gst'
+import { GstSummary, LineGstControl } from '../components/billing/LineGstControl'
 import { COUNTER_PAYMENT_METHODS, PAYMENT_REFERENCE_KEY, type CounterPaymentMethod } from '../lib/retail'
 import { calculateNetWeight, calculateOldGoldValue, normalizeMetalType, suggestOldGoldRate, STANDARD_PURITY, GOLD_PURITIES, ITEM_STATUS_LABELS, pieceLabel, samePiece, stoneTotals, type JewelleryPiece } from '../lib/jewellery'
 import { useCustomMetals } from '../lib/customMetals'
@@ -97,6 +99,11 @@ type PosItem = Product & {
   isFree?: boolean
   /** A loose stone sold on this line: marked sold in Loose Stones when the bill is completed */
   looseStone?: { id: string; code: string; quantity: number; carat: number } | null
+  /** GST chosen on this bill line (overrides the product's rate / the shop default) */
+  gstRate?: number
+  taxMode?: TaxMode
+  /** The GST worked out for this line when the bill was saved (for the invoice preview) */
+  savedGst?: { rate: number; mode: TaxMode; taxable: number; amount: number } | null
 }
 
 type InvoiceSnap = {
@@ -444,6 +451,8 @@ export default function Pos(props: PosProps = {}) {
   const [quoteNotes, setQuoteNotes] = useState('')
   const [quoteSaved, setQuoteSaved] = useState('')
   const posPermissions = useSettingsStore((st) => st.settings?.posPermissions)
+  const shopGstRate = useSettingsStore((st) => st.settings?.defaultGstRate ?? 3)
+  const shopGstMode = useSettingsStore((st) => st.settings?.defaultGstMode ?? 'exclusive')
   const [creditDueDate, setCreditDueDate] = useState('')
   const [saving, setSaving] = useState(false)
   const [shipping, setShipping] = useState<string>('0')
@@ -466,8 +475,6 @@ export default function Pos(props: PosProps = {}) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null)
   const [variantPickerQty, setVariantPickerQty] = useState(1)
   const [billGstEnabled, setBillGstEnabled] = useState(false)
-  const [gstInput, setGstInput] = useState('')
-  const [gstType, setGstType] = useState<'percent' | 'flat'>('percent')
   const [catalogOpen, setCatalogOpen] = useState(false)
   const [calculatorOpen, setCalculatorOpen] = useState(false)
   const [addUnregisteredOpen, setAddUnregisteredOpen] = useState(false)
@@ -589,12 +596,19 @@ export default function Pos(props: PosProps = {}) {
 
   const discountedSubtotal = Math.max(0, subtotal - couponDiscount - manualDiscountAmount - schemeDiscount)
 
-  const totalGst = billGstEnabled
-    ? (gstType === 'percent'
-      ? Math.max(0, Math.round((discountedSubtotal * (Math.max(0, Number(gstInput) || 0) / 100)) * 100) / 100)
-      : Math.max(0, Number(gstInput) || 0))
-    : 0
-  const total = Math.max(0, discountedSubtotal + (Number(shipping || 0) || 0) + totalGst)
+  // Product-wise GST: each line's own rate (the product's, else the shop default), discounts shared out before GST.
+  const lineGst = (item: PosItem): { rate: number; mode: TaxMode } => item.gstRate != null
+    ? { rate: item.gstRate, mode: item.taxMode || shopGstMode }
+    : productTax(item, { rate: shopGstRate, mode: shopGstMode })
+  const taxBill = calcLineTaxBill(billItems.map((i) => ({ amount: i.lineTotal, ...lineGst(i) })), subtotal - discountedSubtotal)
+  const lineGstFor = (idx: number) => billGstEnabled && taxBill.lines[idx]
+    ? { rate: taxBill.lines[idx].rate, mode: taxBill.lines[idx].mode, taxable: taxBill.lines[idx].taxable, amount: taxBill.lines[idx].gst }
+    : null
+  const setLineGst = (id: PosItem['id'], next: { rate: number; mode: TaxMode }) =>
+    setItems((cur) => cur.map((i) => (i.id === id ? { ...i, gstRate: next.rate, taxMode: next.mode } : i)))
+  const totalGst = billGstEnabled ? taxBill.gst : 0
+  // Inclusive GST is already inside the prices; only exclusive GST is added on top.
+  const total = Math.max(0, Math.round((discountedSubtotal + (Number(shipping || 0) || 0) + (billGstEnabled ? taxBill.addedGst : 0)) * 100) / 100)
 
   // Scheme by grams (admin only): the grams saved, at today's rate for the scheme's purity.
   const schemeGoldRate = appliedScheme ? rates[rateKey('gold', appliedScheme.goldPurity)]?.ratePerGram || 0 : 0
@@ -1148,8 +1162,6 @@ export default function Pos(props: PosProps = {}) {
     setReferenceNumber('')
     setBillingDate('')
     setBillGstEnabled(false)
-    setGstInput('')
-    setGstType('percent')
     setOrdermode('offline')
     setMobilePanelView('catalogue')
     setCustomerSchemes([])
@@ -1190,11 +1202,11 @@ export default function Pos(props: PosProps = {}) {
     try {
       const quote = await quotationService.create({
         customerName: customer.name.trim(), phone: normalizePhone(customer.phone || '') || customer.phone.trim(),
-        items: billItems.map((item) => buildStructuredOrderItem({
+        items: billItems.map((item, idx) => buildStructuredOrderItem({
           productId: item.parentProductId ? item.parentProductId : toProductId(item.id), variantId: item.variantId ?? null, variantName: item.variantName ?? null,
           name: item.name, quantity: item.qty, unit: item.selectedUnit, unitType: item.unitType, baseQuantity: item.baseQuantity,
           basePrice: Number(item.basePrice) || 0, imageUrl: item.imageUrl || item.image || null, source: item.source || 'catalogue',
-          category: item.category || null, note: item.note || null, jewellery: item.jewellery || null,
+          category: item.category || null, note: item.note || null, jewellery: item.jewellery || null, gst: lineGstFor(idx),
         })) as unknown as Array<Record<string, unknown>>,
         subtotal, discount: Math.round((couponDiscount + manualDiscountAmount) * 100) / 100, gst: totalGst, total,
         validUntil: quoteValidUntil || null, notes: quoteNotes.trim(),
@@ -1448,7 +1460,8 @@ export default function Pos(props: PosProps = {}) {
         customerName: customer.name.trim() || 'Walk-in Customer',
         phone: normalizedPhone,
         address: customer.address.trim() || 'POS Counter',
-        items: billItems.map(item => buildStructuredOrderItem({
+        items: billItems.map((item, idx) => buildStructuredOrderItem({
+          gst: lineGstFor(idx),
           productId:    item.parentProductId ? item.parentProductId : toProductId(item.id),
           variantId:    item.variantId   ?? null,
           variantName:  item.variantName ?? null,
@@ -1575,7 +1588,7 @@ export default function Pos(props: PosProps = {}) {
         invoiceNo: created.invoiceNo,
         orderType: getOrderType(),
         date: billingDate.trim() ? new Date(billingDate).toISOString() : created.createdAt,
-        items: [...billItems],
+        items: billItems.map((it, idx) => ({ ...it, savedGst: lineGstFor(idx) })),
         subtotal,
         shipping: Number(shipping || 0),
         couponCode: appliedCoupon?.code,
@@ -1782,6 +1795,7 @@ export default function Pos(props: PosProps = {}) {
       special_offer_note: item.specialOfferNote,
       special_offer_cost: item.specialOfferCost,
       jewellery: item.jewellery || null,
+      ...(item.savedGst ? { gst_rate: item.savedGst.rate, tax_mode: item.savedGst.mode, taxable_value: item.savedGst.taxable, gst_amount: item.savedGst.amount } : {}),
     }))
 
     return (
@@ -2076,7 +2090,7 @@ export default function Pos(props: PosProps = {}) {
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-a10)] text-[var(--accent)]"><Receipt className="h-4 w-4" /></span>
                   Order Items
                   <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-black">{items.length}</span>
-                  {items.length > 0 && <span className="ml-1 text-sm font-black font-mono text-[#000000]">{formatCurrency(subtotal)}</span>}
+                  {items.length > 0 && <span className="ml-1 hidden text-sm font-black font-mono text-[#000000] 2xl:inline">{formatCurrency(subtotal)}</span>}
                 </h3>
                 <div className="flex flex-wrap xl:flex-nowrap items-center gap-1 sm:justify-end">
                   <button type="button" onClick={() => setCalculatorOpen(true)} title="Calculator" aria-label="Calculator" className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border border-black/10 bg-white text-[#000000] transition-colors hover:bg-black/5 cursor-pointer"><Calculator className="h-4 w-4" /></button>
@@ -2094,9 +2108,10 @@ export default function Pos(props: PosProps = {}) {
             </div>
 
             {/* Table Header */}
-            <div className="hidden md:grid grid-cols-[1fr_100px_120px_40px] gap-4 mx-4 sm:mx-6 pb-3 pt-4 border-b border-black/10 text-[9px] font-black text-[#000000] uppercase tracking-wider">
+            <div className={`hidden md:grid ${billGstEnabled ? 'grid-cols-[1fr_100px_92px_120px_40px]' : 'grid-cols-[1fr_100px_120px_40px]'} gap-4 mx-4 sm:mx-6 pb-3 pt-4 border-b border-black/10 text-[9px] font-black text-[#000000] uppercase tracking-wider`}>
               <span className="pl-2">Item Name / Jewellery Details</span>
               <span className="text-center">Price (₹)</span>
+              {billGstEnabled && <span className="text-center">GST</span>}
               <span className="text-center">Qty</span>
               <span></span>
             </div>
@@ -2211,6 +2226,13 @@ export default function Pos(props: PosProps = {}) {
                       </div>
                     </div>
 
+                    {billGstEnabled && (
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[12px] font-black uppercase tracking-wider text-[#000000]">GST</p>
+                        <div className="w-32"><LineGstControl idPrefix={`m-line-${item.id}`} rate={lineGst(item).rate} mode={lineGst(item).mode} onChange={(next) => setLineGst(item.id, next)} /></div>
+                      </div>
+                    )}
+
                     <div>
                       <p className="text-[13px] font-black uppercase tracking-wider text-[#000000] mb-1">
                         Quantity {item.allowDecimalQuantity ? `(${item.unitLabel})` : ''}
@@ -2241,7 +2263,7 @@ export default function Pos(props: PosProps = {}) {
                     </div>
                   </div>
 
-                  <div className="hidden md:grid grid-cols-[1fr_100px_120px_40px] items-center gap-3 p-2 bg-white border border-black/10 rounded-xl hover:border-[var(--accent-a50)] transition-colors">
+                  <div className={`hidden md:grid ${billGstEnabled ? 'grid-cols-[1fr_100px_92px_120px_40px]' : 'grid-cols-[1fr_100px_120px_40px]'} items-center gap-3 p-2 bg-white border border-black/10 rounded-xl hover:border-[var(--accent-a50)] transition-colors`}>
                     {/* Item Name */}
                     <div className="min-w-0 flex flex-col gap-1 py-1">
                       <div className="flex items-center gap-2">
@@ -2326,6 +2348,10 @@ export default function Pos(props: PosProps = {}) {
                         ₹{Number(item.basePrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
                       </span>
                     </div>
+
+                    {billGstEnabled && (
+                      <LineGstControl idPrefix={`line-${item.id}`} rate={lineGst(item).rate} mode={lineGst(item).mode} onChange={(next) => setLineGst(item.id, next)} />
+                    )}
 
                     {/* Quantity Controls */}
                     <div className="flex items-center justify-between border border-black/10 rounded-lg px-2 py-1 bg-white">
@@ -2428,26 +2454,7 @@ export default function Pos(props: PosProps = {}) {
               </div>
 
               {billGstEnabled && (
-                <div className="mt-2 flex gap-2">
-                  <div className="relative shrink-0 z-20">
-                    <select
-                      value={gstType}
-                      onChange={e => setGstType(e.target.value as 'flat'|'percent')}
-                      className="appearance-none h-10 bg-white border border-black/10 rounded-lg pl-2 pr-7 text-[12px] font-black text-[#000000] focus:outline-none focus:border-[var(--accent)] touch-manipulation"
-                    >
-                      <option value="percent">%</option>
-                      <option value="flat">₹</option>
-                    </select>
-                    <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#000000] pointer-events-none" />
-                  </div>
-                  <input
-                    type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()}
-                    value={gstInput}
-                    onChange={e => setGstInput(e.target.value)}
-                    placeholder={gstType === 'percent' ? "e.g. 6" : "0"}
-                    className="w-full h-10 px-3 bg-white border border-black/10 rounded-lg text-[12px] font-black text-[#000000] text-right focus:outline-none focus:border-[var(--accent)]"
-                  />
-                </div>
+                <p className="mt-2 text-[11px] font-semibold text-black/60">GST is set per item in Order Items (products without their own rate use {shopGstRate}% {shopGstMode === 'inclusive' ? 'incl.' : 'excl.'}).</p>
               )}
               </div>
 
@@ -2752,12 +2759,7 @@ export default function Pos(props: PosProps = {}) {
                   </div>
                 )}
 
-                {billGstEnabled && totalGst > 0 && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-semibold text-black/65">GST Amount</span>
-                    <span className="text-[12px] font-black text-[#000000] font-mono">{formatCurrency(totalGst)}</span>
-                  </div>
-                )}
+                {billGstEnabled && <GstSummary breakdown={taxBill.breakdown} />}
 
                 <div className="flex items-center justify-between">
                   <span className="text-[12px] font-semibold text-black/65">Delivery</span>
