@@ -208,9 +208,8 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
         <div className="p-10 text-center text-xs font-bold text-[#000000]">Loading settings...</div>
       ) : (
         <form id="store-settings-form" onSubmit={handleSave} className="space-y-6">
-          {/* Two independent columns: each card is only as tall as its content, so there are no gaps */}
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-            <div className="min-w-0 space-y-6">
+          {/* Balanced two-column flow: each card goes into the shorter column, so neither side is left with a blank gap */}
+          <div className="gap-6 lg:columns-2 [&>*]:mb-6 [&>*]:break-inside-avoid [&>*]:min-w-0">
               {/* Shop Profile */}
               <SectionCard icon={Store} title="Shop Profile" subtitle="Logo, owner and shop name">
                 <div className="flex items-center gap-4 mb-5">
@@ -404,8 +403,6 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
                   ))}
                 </div>
               </SectionCard>
-            </div>
-            <div className="min-w-0 space-y-6">
               {/* Contact Details */}
               <SectionCard icon={Phone} title="Contact Details" subtitle="Shop contact only — customer details are unaffected">
                 <div className="space-y-3.5">
@@ -565,17 +562,11 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
                   </div>
                 </div>
               </SectionCard>
-            </div>
+              {role === 'admin' && <UpiSettingsCard />}
+              {role === 'admin' && <CustomerRemindersCard />}
           </div>
 
-
           {/* Login passcodes + staff access (admin); other logins just change their own password */}
-          {role === 'admin' && (
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <UpiSettingsCard />
-              <CustomerRemindersCard />
-            </div>
-          )}
           {role === 'admin' ? <LoginAccessSettings /> : (
           <div className="bg-white rounded-xl border border-black/10 p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">

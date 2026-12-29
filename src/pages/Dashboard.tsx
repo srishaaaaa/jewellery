@@ -2033,10 +2033,10 @@ export default function Dashboard() {
               </div>
               <div className="flex items-center gap-2">
                 {/* Compact period filter */}
-                <div className="flex gap-1">
+                <div className="flex gap-1 rounded-xl bg-[#F3F4F6] p-1">
                   {(['all', 'today', 'week', 'month'] as const).map(preset => (
                     <button key={preset} type="button" onClick={() => applyAnalyticsPreset(preset)}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-colors ${analyticsDatePreset === preset ? 'bg-[var(--accent)] text-white' : 'bg-white text-[#000000] hover:bg-[#E5E7EB]/40'}`}>
+                      className={`rounded-lg px-3.5 py-1.5 text-xs whitespace-nowrap transition-all cursor-pointer ${analyticsDatePreset === preset ? 'bg-white font-black text-[#111111] shadow-xs' : 'font-bold text-black/55 hover:text-black'}`}>
                       {preset === 'all' ? l('All','எல்லாம்') : preset === 'today' ? l('Today','இன்று') : preset === 'week' ? l('Week','வாரம்') : l('Month','மாதம்')}
                     </button>
                   ))}

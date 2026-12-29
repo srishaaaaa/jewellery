@@ -1,6 +1,6 @@
 import { looseStoneService, type MaterialCategory } from '../services/stoneRateService'
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { AlertCircle, BadgeCheck, Check, ChevronDown, Download, Edit2, FileText, Package, Search, Hash, IndianRupee, MapPin, PackagePlus, Phone, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
+import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { AlertCircle, BadgeCheck, Check, ChevronDown, Edit2, FileText, Package, Search, IndianRupee, PackagePlus, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
 import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency, formatPaymentMode } from '../lib/retail'
 import { csvDate, csvPhone, downloadCsv } from '../lib/csv'
@@ -10,8 +10,9 @@ import { useAdminAuthStore, useProductStore, useSettingsStore } from '../store/s
 import { BRAND_EN } from '../lib/brand'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
-import { DocIcon, EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
+import { EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
 import { filterInput, filterLabel, inRange, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
+import { FilterCard, FilterField, PeriodBar } from '../components/filters/PageFilters'
 import { toWhatsAppUrl } from '../lib/phone'
 import { sharePurchaseWhatsApp } from '../lib/purchaseDocs'
 import { auditService } from '../services/auditService'
@@ -358,7 +359,8 @@ export default function Purchases() {
       </div>
     </div>
 
-    <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
+    <div className="flex flex-col items-start gap-3">
+    <div className="inline-flex w-fit items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
       {([['bills', 'Bills', FileText], ['vendors', 'By vendor', Truck], ['suppliers', 'Suppliers', Users]] as const).map(([key, label, Icon]) => {
         const active = key === 'suppliers' ? tab === 'suppliers' : tab === 'purchases' && billView === key
         return (
@@ -366,6 +368,14 @@ export default function Purchases() {
             className={`${seg(active)} flex items-center gap-1.5 px-4`}><Icon size={14} /> {label}</button>
         )
       })}
+    </div>
+      {tab === 'purchases' && billView === 'bills' && (
+        <PeriodBar preset={period} from={range.from} to={range.to}
+          onPreset={(p) => setPeriod(p)}
+          onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
+          onTo={(v) => { setPeriodTo(v); setPeriodFrom(range.from); setPeriod('custom') }}
+          onExport={exportCsv} exportDisabled={bills.length === 0} fill />
+      )}
     </div>
 
     {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
@@ -417,31 +427,41 @@ export default function Purchases() {
                 <Truck className="h-6 w-6 text-black/25" />
                 <p className="mt-2 text-sm font-bold text-black/60">{vq || owedOnly ? 'No suppliers match.' : 'No supplier bills yet.'}</p>
               </div>
-            ) : rows.map((r) => (
-              <div key={r.s.id} className="rounded-2xl border border-black/10 bg-white px-4 py-3.5 transition-shadow hover:border-black/20 hover:shadow-sm">
-                <div className="grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_19rem_auto] md:gap-5">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]"><Truck className="h-4 w-4" /></span>
-                    <div className="min-w-0">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-[15px] font-black text-[#000000]">{r.s.name}</span>
-                        {r.s.code && <span className="flex shrink-0 items-center gap-1 rounded-md bg-black/5 px-1.5 py-0.5 text-[10px] font-black text-black/55"><Hash className="h-2.5 w-2.5" />{r.s.code}</span>}
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-black/55">{r.bills} bill{r.bills === 1 ? '' : 's'}{r.last ? ` · last ${fmtDate(r.last)}` : ''}{r.unpaid.length ? ` · ${r.unpaid.length} to pay` : ''}</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 pl-11 text-right md:pl-0">
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Bought</p><p className="truncate text-sm font-black tabular-nums text-[#000000]">{formatCurrency(r.bought)}</p></div>
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Paid</p><p className="truncate text-sm font-black tabular-nums text-emerald-700">{formatCurrency(r.paid)}</p></div>
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Owed</p><p className={`truncate text-sm font-black tabular-nums ${r.left > 0 ? 'text-red-600' : 'text-black/30'}`}>{r.left > 0 ? formatCurrency(r.left) : '—'}</p></div>
-                  </div>
-                  <div className="flex items-center justify-end gap-2 pl-11 md:pl-0">
-                    <button type="button" onClick={() => { setSupplierFilter(r.s.id); setBillView('bills') }} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white cursor-pointer"><FileText className="h-3.5 w-3.5" /> View bills</button>
-                    {r.unpaid[0] && <button type="button" onClick={() => void openDetail(r.unpaid[0])} title={`Pay the oldest unpaid bill (${r.unpaid[0].purchaseNumber})`} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer"><IndianRupee className="h-3.5 w-3.5" /> Pay</button>}
-                  </div>
-                </div>
-              </div>
-            ))}
+            ) : (
+            <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-white border-b border-black/10 select-none">
+                    {['Code', 'Supplier', 'Last Bill'].map((h) => <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>)}
+                    {['Bills', 'Bought', 'Paid', 'Owed'].map((h) => <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">{h}</th>)}
+                    <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/5 bg-white">
+                  {rows.map((r) => (
+                    <tr key={r.s.id} className="text-left hover:bg-black/[0.03]">
+                      <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-[#000000]">{r.s.code || '—'}</td>
+                      <td className="max-w-[220px] px-4 py-4">
+                        <p className="truncate text-xs font-bold text-[#000000]">{r.s.name}</p>
+                        {r.unpaid.length > 0 && <p className="text-[10px] font-semibold text-red-600">{r.unpaid.length} bill{r.unpaid.length === 1 ? '' : 's'} to pay</p>}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 text-xs font-bold text-[#000000]">{r.last ? fmtDate(r.last) : '—'}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-[#000000]">{r.bills}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-black text-[#000000]">{formatCurrency(r.bought)}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-black text-emerald-700">{formatCurrency(r.paid)}</td>
+                      <td className={`whitespace-nowrap px-4 py-4 text-right text-sm font-black ${r.left > 0 ? 'text-red-600' : 'text-black/30'}`}>{r.left > 0 ? formatCurrency(r.left) : '—'}</td>
+                      <td className="whitespace-nowrap px-4 py-4">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button type="button" onClick={() => { setSupplierFilter(r.s.id); setBillView('bills') }} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#A88426] bg-white px-3 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white cursor-pointer"><FileText className="h-3.5 w-3.5" /> View bills</button>
+                          {r.unpaid[0] && <button type="button" onClick={() => void openDetail(r.unpaid[0])} title={`Pay the oldest unpaid bill (${r.unpaid[0].purchaseNumber})`} className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-xl bg-[#A88426] px-3 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer"><IndianRupee className="h-3.5 w-3.5" /> Pay</button>}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            )}
         </div>
       </>
     })()}
@@ -455,98 +475,103 @@ export default function Purchases() {
         {statCard('Left to pay', formatCurrency(billSum.left), billSum.left > 0 ? 'Still owed to suppliers' : 'Nothing owed', AlertCircle, billSum.left > 0 ? 'bg-red-50 text-red-600' : 'bg-black/5 text-[#000000]')}
       </div>
 
-      {/* Filters, labelled as in Mr.Black */}
-      <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          <label className="block min-w-0 lg:col-span-2">
-            <span className={filterLabel}>Search</span>
-            <span className="relative block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
-              <input value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} placeholder="Supplier, bill no., purchase no. or item…" className={`${filterInput} pl-9`} />
-            </span>
-          </label>
-          <label className="block min-w-0">
-            <span className={filterLabel}>Supplier</span>
-            <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className={`${filterInput} cursor-pointer`}>
-              <option value="">All suppliers</option>
-              {suppliers.map((su) => <option key={su.id} value={su.id}>{su.name}</option>)}
-            </select>
-          </label>
-          <label className="block min-w-0">
-            <span className={filterLabel}>Payment</span>
-            <select value={payFilter} onChange={(e) => setPayFilter(e.target.value as typeof payFilter)} className={`${filterInput} cursor-pointer`}>
-              <option value="all">All bills</option>
-              <option value="owed">To pay</option>
-              <option value="paid">Paid</option>
-            </select>
-          </label>
-          <label className="block min-w-0">
-            <span className={filterLabel}>From</span>
-            <input type="date" value={range.from} max={range.to || undefined} onChange={(e) => { setPeriodFrom(e.target.value); setPeriodTo(range.to); setPeriod('custom') }} className={`${filterInput} cursor-pointer`} />
-          </label>
-          <label className="block min-w-0">
-            <span className={filterLabel}>To</span>
-            <input type="date" value={range.to} min={range.from || undefined} onChange={(e) => { setPeriodTo(e.target.value); setPeriodFrom(range.from); setPeriod('custom') }} className={`${filterInput} cursor-pointer`} />
-          </label>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort" className={`${filterInput} !w-48 cursor-pointer`}>
+      {/* Filters, as on Order History */}
+      <FilterCard
+        tabs={[{ id: 'all' as const, label: 'All Bills' }, { id: 'owed' as const, label: 'To Pay' }, { id: 'paid' as const, label: 'Paid' }]}
+        activeTab={payFilter}
+        onTab={setPayFilter}
+        onSearch={() => setSearch(searchDraft)}
+      >
+        <FilterField label="Search Bill" search>
+          <input value={searchDraft} onChange={(e) => { setSearchDraft(e.target.value); setSearch(e.target.value) }} placeholder="Bill no., purchase no. or item…" className={`${filterInput} pl-9`} />
+        </FilterField>
+        <FilterField label="Supplier">
+          <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className={`${filterInput} cursor-pointer`}>
+            <option value="">All suppliers</option>
+            {suppliers.map((su) => <option key={su.id} value={su.id}>{su.code ? `${su.code} · ` : ''}{su.name}</option>)}
+          </select>
+        </FilterField>
+        <FilterField label="Sort By">
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className={`${filterInput} cursor-pointer`}>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="balance">Most left to pay</option>
             <option value="amount">Biggest bill</option>
           </select>
-          {hasFilter && <button type="button" onClick={clearFilters} className="text-xs font-black text-[#A88426] hover:underline cursor-pointer">Clear filters</button>}
-          <button type="button" onClick={exportCsv} disabled={bills.length === 0} className="ml-auto inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer disabled:opacity-40"><Download className="h-4 w-4" /> Export CSV</button>
-        </div>
-      </div>
+        </FilterField>
+      </FilterCard>
 
-      {/* One line per purchase */}
-      <div className="space-y-2.5">
-        {loading && purchases.length === 0 ? <p className="rounded-2xl border border-black/10 bg-white py-14 text-center text-sm font-semibold text-black/50">Loading purchase bills…</p>
-          : bills.length === 0 ? (
-            <div className="grid place-items-center rounded-2xl border border-dashed border-black/15 bg-white px-4 py-14 text-center">
-              <FileText className="h-6 w-6 text-black/25" />
-              <p className="mt-2 text-sm font-bold text-black/60">{hasFilter ? 'No bills match these filters' : 'No purchases yet. Add a supplier, then click New Purchase.'}</p>
-              {hasFilter && <button type="button" onClick={clearFilters} className="mt-1 text-xs font-black text-[#A88426] hover:underline cursor-pointer">Clear filters</button>}
-            </div>
-          ) : bills.map((p) => {
-            const isOpen = open === p.id
-            const badge = p.due <= 0 ? ['Paid', 'bg-emerald-50 text-emerald-700'] : p.amountPaid > 0 ? ['Part paid', 'bg-amber-50 text-amber-700'] : ['Not paid', 'bg-red-50 text-red-600']
-            const overdue = p.due > 0 && p.dueDate && p.dueDate < today()
-            const names = p.items.map((i) => i.description).filter(Boolean)
-            return (
-              <div key={p.id} className={`overflow-hidden rounded-2xl border bg-white transition-shadow ${isOpen ? 'border-[#D4AF37] shadow-md' : 'border-black/10 hover:border-black/20 hover:shadow-sm'}`}>
-                <button type="button" onClick={() => setOpen(isOpen ? null : p.id)} aria-expanded={isOpen} className="grid w-full items-center gap-3 px-4 py-3.5 text-left md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)_19rem] md:gap-5 cursor-pointer">
-                  <div className="flex min-w-0 items-start gap-2.5">
-                    <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-black/40 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                    <div className="min-w-0">
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                        <span className="truncate text-[15px] font-black text-[#000000]">{supplierById.get(p.supplierId)?.name || 'Supplier'}</span>
-                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${badge[1]}`}>{badge[0]}</span>
-                        {overdue && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Overdue</span>}
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-black/55">
-                        {fmtDate(p.purchaseDate)} · {p.purchaseNumber} · {p.supplierInvoiceNo ? `Bill ${p.supplierInvoiceNo}` : 'No bill no.'}
-                        {names.length > 0 && <span className="text-black/70"> · {names.slice(0, 3).join(' · ')}{names.length > 3 ? ` +${names.length - 3} more` : ''}</span>}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex min-w-0 flex-wrap gap-1.5 pl-6 md:pl-0">
-                    {metalChips(p).map(([label, v]) => (
-                      <span key={label} className="max-w-full truncate rounded-full bg-[#FBF3DE] px-2.5 py-1 text-[11px] text-black/70">
-                        <b className="font-black">{label}</b> <span className="font-bold tabular-nums text-[#8A6A1E]">{v.w > 0 ? formatWeight(v.w) : `${v.pcs} pcs`}</span>
-                      </span>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 pl-6 text-right md:pl-0">
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Total</p><p className="truncate text-sm font-black tabular-nums text-[#000000]">{formatCurrency(p.totalAmount)}</p></div>
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Paid</p><p className="truncate text-sm font-black tabular-nums text-emerald-700">{formatCurrency(p.amountPaid)}</p></div>
-                    <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-black/40">Left</p><p className={`truncate text-sm font-black tabular-nums ${p.due > 0 ? 'text-red-600' : 'text-black/30'}`}>{p.due > 0 ? formatCurrency(p.due) : '—'}</p></div>
-                  </div>
-                </button>
-                {isOpen && (
-                  <div className="space-y-3 border-t border-black/10 bg-[#FAFAF7] px-4 py-4">
+      {/* One row per purchase bill */}
+      {loading && purchases.length === 0 ? <p className="rounded-2xl border border-black/10 bg-white py-14 text-center text-sm font-semibold text-black/50">Loading purchase bills…</p>
+        : bills.length === 0 ? (
+          <div className="grid place-items-center rounded-2xl border border-dashed border-black/15 bg-white px-4 py-14 text-center">
+            <FileText className="h-6 w-6 text-black/25" />
+            <p className="mt-2 text-sm font-bold text-black/60">{hasFilter ? 'No bills match these filters' : 'No purchases yet. Add a supplier, then click New Purchase.'}</p>
+            {hasFilter && <button type="button" onClick={clearFilters} className="mt-1 text-xs font-black text-[#A88426] hover:underline cursor-pointer">Clear filters</button>}
+          </div>
+        ) : (
+        <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="bg-white border-b border-black/10 select-none">
+                {['Purchase No', 'Date', 'Supplier', 'Items'].map((h) => <th key={h} className="px-3 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>)}
+                {['Total', 'Paid', 'Left'].map((h) => <th key={h} className="px-3 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">{h}</th>)}
+                <th className="px-3 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">Status</th>
+                <th className="px-3 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/5 bg-white">
+              {bills.map((p) => {
+                const isOpen = open === p.id
+                const badge = p.due <= 0 ? ['Paid', 'bg-emerald-50 text-emerald-700 border-emerald-200'] : p.amountPaid > 0 ? ['Part Paid', 'bg-amber-50 text-amber-700 border-amber-200'] : ['Not Paid', 'bg-red-50 text-red-600 border-red-200']
+                const overdue = p.due > 0 && p.dueDate && p.dueDate < today()
+                const names = p.items.map((i) => i.description).filter(Boolean)
+                const sup = supplierById.get(p.supplierId)
+                return (
+                  <Fragment key={p.id}>
+                    <tr className={`text-left cursor-pointer ${isOpen ? 'bg-[#FBF3DE]/40' : 'hover:bg-black/[0.03]'}`} onClick={() => setOpen(isOpen ? null : p.id)}>
+                      <td className="whitespace-nowrap px-3 py-4">
+                        <p className="flex items-center gap-1 text-xs font-semibold text-[#000000]"><ChevronDown className={`h-3.5 w-3.5 shrink-0 text-black/40 transition-transform ${isOpen ? 'rotate-180' : ''}`} />{p.purchaseNumber}</p>
+                        <p className="text-[10px] font-semibold text-black/60">{p.supplierInvoiceNo ? `Bill ${p.supplierInvoiceNo}` : 'No bill no.'}</p>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4">
+                        <p className="text-xs font-bold text-[#000000]">{fmtDate(p.purchaseDate)}</p>
+                        {p.dueDate && p.due > 0 && <p className={`text-[10px] font-semibold ${overdue ? 'text-red-600' : 'text-black/60'}`}>Due {fmtDate(p.dueDate)}</p>}
+                      </td>
+                      <td className="max-w-[180px] px-3 py-4">
+                        <p className="truncate text-xs font-bold text-[#000000]">{sup?.name || 'Supplier'}</p>
+                        {sup?.code && <p className="text-[10px] font-semibold text-black/60">{sup.code}</p>}
+                      </td>
+                      <td className="max-w-[200px] px-3 py-4">
+                        <p className="truncate text-xs font-semibold text-[#000000]" title={names.join(', ')}>{names.slice(0, 2).join(', ') || '—'}{names.length > 2 ? ` +${names.length - 2}` : ''}</p>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {metalChips(p).map(([label, v]) => (
+                            <span key={label} className="whitespace-nowrap rounded-md border border-[#A88426]/30 bg-[#FBF3DE] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#8A6A1E]">{label} {v.w > 0 ? formatWeight(v.w) : `${v.pcs} pcs`}</span>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-right text-sm font-black text-[#000000]">{formatCurrency(p.totalAmount)}</td>
+                      <td className="whitespace-nowrap px-3 py-4 text-right text-sm font-black text-emerald-700">{formatCurrency(p.amountPaid)}</td>
+                      <td className={`whitespace-nowrap px-3 py-4 text-right text-sm font-black ${p.due > 0 ? 'text-red-600' : 'text-black/30'}`}>{p.due > 0 ? formatCurrency(p.due) : '—'}</td>
+                      <td className="whitespace-nowrap px-3 py-4">
+                        <div className="flex flex-col items-start gap-1">
+                          <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${badge[1]}`}>{badge[0]}</span>
+                          {overdue && <span className="rounded-md bg-red-600 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">Overdue</span>}
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-1.5">
+                          {p.due > 0 && <button type="button" onClick={() => void openDetail(p)} title="Pay supplier" className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#A88426] px-3 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer"><IndianRupee className="h-3.5 w-3.5" /> Pay</button>}
+                          <button type="button" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send to supplier on WhatsApp" onClick={() => sharePurchaseWhatsApp(p, sup, shopName, `${window.location.origin}/purchase/${p.id}`)}><WhatsAppIcon className="w-4 h-4" /></button>
+                          <button type="button" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`} title="Payments" onClick={() => void openDetail(p)}><EyeIcon className="w-4 h-4" /></button>
+                          <button type="button" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete purchase' : 'Only the admin can delete'} onClick={() => void deletePurchase(p)}><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                      </td>
+                    </tr>
+                    {isOpen && (
+                      <tr>
+                        <td colSpan={9} className="p-0">
+                  <div className="space-y-3 bg-[#FAFAF7] px-3 py-4">
                     <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
                       <table className="w-full text-left text-xs">
                         <thead className="bg-white text-[11px] font-black uppercase tracking-wider text-black"><tr>{['Item', 'Metal / Purity', 'Gross', 'Net', 'Rate', 'Making + Other', 'Pcs', 'Amount'].map((h, k) => <th key={h} className={`px-3 py-2.5 whitespace-nowrap ${k >= 2 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
@@ -582,11 +607,16 @@ export default function Purchases() {
                       </div>
                     </div>
                   </div>
-                )}
-              </div>
-            )
-          })}
-      </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        )}
     </>}
 
     {tab === 'suppliers' && (() => {
@@ -595,7 +625,7 @@ export default function Purchases() {
       const sField = 'w-full h-10 rounded-xl border border-black/10 bg-[#FAFAF7] px-3 text-sm font-semibold text-[#000000] outline-none transition-colors focus:border-[#D4AF37] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/20 placeholder:font-normal placeholder:text-black/35'
       const sLabel = 'mb-1.5 block text-[10px] font-black uppercase tracking-wider text-black/55'
       return (
-        <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
           {/* Add / edit supplier */}
           <form onSubmit={submitSupplier} className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm lg:sticky lg:top-4">
             <div className="mb-4 flex items-center justify-between gap-2">
@@ -630,43 +660,48 @@ export default function Purchases() {
             </div>
             {loading ? <p className="rounded-2xl border border-black/10 bg-white py-12 text-center text-sm text-black/50">Loading…</p>
               : visibleSuppliers.length === 0 ? <p className="rounded-2xl border border-dashed border-black/15 bg-white py-12 text-center text-sm text-black/50">{suppliers.length ? 'No suppliers match.' : 'No suppliers yet. Add your first supplier.'}</p> : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {visibleSuppliers.map((s) => {
-                  const o = owedBySupplier.get(s.id)
-                  const due = o?.due || 0
-                  return (
-                    <div key={s.id} className={`flex flex-col rounded-2xl border bg-white p-4 shadow-xs transition-colors ${sForm.id === s.id ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/20' : 'border-black/10 hover:border-[#D4AF37]/60'} ${s.isActive ? '' : 'opacity-60'}`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]"><Truck className="h-4 w-4" /></span>
-                          <p className="truncate font-black text-[#000000]">{s.name}</p>
-                        </div>
-                        {s.isActive ? (s.code ? <span className="flex shrink-0 items-center gap-1 rounded-md bg-black/5 px-1.5 py-0.5 text-[10px] font-black text-black/55"><Hash className="h-2.5 w-2.5" />{s.code}</span> : null)
-                          : <span className="shrink-0 rounded-md bg-black/10 px-1.5 py-0.5 text-[10px] font-black uppercase text-black/60">Inactive</span>}
-                      </div>
-                      <div className="mt-3 flex-1 space-y-1 text-xs text-black/60">
-                        {s.phone && <p className="flex items-center gap-1.5"><Phone className="h-3 w-3 shrink-0" />{s.phone}</p>}
-                        {s.address && <p className="flex items-start gap-1.5"><MapPin className="mt-0.5 h-3 w-3 shrink-0" />{s.address}</p>}
-                        {s.gstin && <p className="font-mono text-[11px] text-black/45">{s.gstin}</p>}
-                        {!s.phone && !s.address && !s.gstin && <p className="text-black/35">No contact details</p>}
-                      </div>
-                      <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-black/10 bg-black/10 text-xs">
-                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">Purchased · {o?.count || 0} bill{(o?.count || 0) === 1 ? '' : 's'}</p><p className="font-black">{formatCurrency(o?.total || 0)}</p></div>
-                        <div className="bg-white px-3 py-2"><p className="text-[9px] font-black uppercase tracking-wider text-black/45">You owe</p><p className={`font-black ${due > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{due > 0 ? formatCurrency(due) : 'Nothing'}</p></div>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/5 pt-3">
-                        <button type="button" onClick={() => { setSupplierFilter(s.id); setTab('purchases'); setBillView('bills'); setSupplierEdit(null) }} className="inline-flex items-center gap-1 text-[11px] font-black text-[#A88426] hover:text-[#8A6A1E] cursor-pointer"><FileText className="h-3.5 w-3.5" /> View bills</button>
-                        <div className="flex items-center gap-1.5">
-                          <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!s.phone} title={s.phone ? 'Chat on WhatsApp' : 'No phone number'} onClick={() => window.open(toWhatsAppUrl(s.phone, `Hello ${s.name},`), '_blank', 'noopener,noreferrer')}><WhatsAppIcon className="w-4 h-4" /></button>
-                          <button className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`} title="Supplier statement (CSV)" onClick={() => downloadCsv(`supplier-${s.name.replace(/\W+/g, '-')}-${today()}`, [['Purchase', 'Date', 'Supplier bill', 'Total', 'Paid', 'Owed'], ...purchases.filter((pu) => pu.supplierId === s.id).map((pu) => [pu.purchaseNumber, pu.purchaseDate, pu.supplierInvoiceNo, pu.totalAmount, pu.amountPaid, pu.due])])}><DocIcon className="w-4 h-4" /></button>
-                          <button className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Edit supplier" onClick={() => { setModalError(''); setSupplierEdit({ id: s.id, form: { code: s.code, name: s.name, phone: s.phone, gstin: s.gstin, address: s.address, notes: s.notes } }) }}><Edit2 className="w-4 h-4" /></button>
-                          <button className={`${actionBtn} ${s.isActive ? 'bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 text-[#D97706]' : 'bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]'}`} title={s.isActive ? 'Deactivate supplier' : 'Activate supplier'} onClick={() => void toggleSupplier(s)}>{s.isActive ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}</button>
-                          <button className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete supplier' : 'Only the admin can delete'} onClick={() => void deleteSupplier(s)}><Trash2 className="w-4 h-4" /></button>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
+              <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-white border-b border-black/10 select-none">
+                      {['Code', 'Supplier', 'Phone'].map((h) => <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-left">{h}</th>)}
+                      {['Purchased', 'You Owe'].map((h) => <th key={h} className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">{h}</th>)}
+                      <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/5 bg-white">
+                    {visibleSuppliers.map((s) => {
+                      const o = owedBySupplier.get(s.id)
+                      const due = o?.due || 0
+                      return (
+                        <tr key={s.id} className={`text-left ${sForm.id === s.id ? 'bg-[#FBF3DE]/50' : 'hover:bg-black/[0.03]'} ${s.isActive ? '' : 'opacity-60'}`}>
+                          <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-[#000000]">{s.code || '—'}</td>
+                          <td className="max-w-[200px] px-4 py-4">
+                            <p className="truncate text-xs font-bold text-[#000000]">{s.name}</p>
+                            {s.gstin && <p className="font-mono text-[10px] text-black/60">{s.gstin}</p>}
+                            {s.address && <p className="truncate text-[10px] font-semibold text-black/60" title={s.address}>{s.address}</p>}
+                            {!s.isActive && <span className="mt-1 inline-block rounded-md bg-black/10 px-1.5 py-0.5 text-[9px] font-black uppercase text-black/60">Inactive</span>}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-[#000000]">{s.phone || '—'}</td>
+                          <td className="whitespace-nowrap px-4 py-4 text-right">
+                            <p className="text-sm font-black text-[#000000]">{formatCurrency(o?.total || 0)}</p>
+                            <p className="text-[10px] font-semibold text-black/60">{o?.count || 0} bill{(o?.count || 0) === 1 ? '' : 's'}</p>
+                          </td>
+                          <td className={`whitespace-nowrap px-4 py-4 text-right text-sm font-black ${due > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{due > 0 ? formatCurrency(due) : 'Nothing'}</td>
+                          <td className="whitespace-nowrap px-4 py-4">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button type="button" className={`${actionBtn} bg-[#A88426]/10 hover:bg-[#A88426]/20 text-[#8A6A1E]`} title="View bills" onClick={() => { setSupplierFilter(s.id); setTab('purchases'); setBillView('bills'); setSupplierEdit(null) }}><FileText className="w-4 h-4" /></button>
+                              <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!s.phone} title={s.phone ? 'Chat on WhatsApp' : 'No phone number'} onClick={() => window.open(toWhatsAppUrl(s.phone, `Hello ${s.name},`), '_blank', 'noopener,noreferrer')}><WhatsAppIcon className="w-4 h-4" /></button>
+                              <button className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Edit supplier" onClick={() => { setModalError(''); setSupplierEdit({ id: s.id, form: { code: s.code, name: s.name, phone: s.phone, gstin: s.gstin, address: s.address, notes: s.notes } }) }}><Edit2 className="w-4 h-4" /></button>
+                              <button className={`${actionBtn} ${s.isActive ? 'bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 text-[#D97706]' : 'bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]'}`} title={s.isActive ? 'Deactivate supplier' : 'Activate supplier'} onClick={() => void toggleSupplier(s)}>{s.isActive ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}</button>
+                              <button className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete supplier' : 'Only the admin can delete'} onClick={() => void deleteSupplier(s)}><Trash2 className="w-4 h-4" /></button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>
