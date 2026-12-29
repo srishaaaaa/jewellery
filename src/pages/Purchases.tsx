@@ -1,6 +1,6 @@
 import { looseStoneService, type MaterialCategory } from '../services/stoneRateService'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { AlertCircle, BadgeCheck, Check, ChevronDown, Download, Edit2, FileText, Handshake, Package, Search, Hash, IndianRupee, MapPin, PackagePlus, Phone, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
+import { AlertCircle, BadgeCheck, Check, ChevronDown, Download, Edit2, FileText, Package, Search, Hash, IndianRupee, MapPin, PackagePlus, Phone, Plus, RefreshCw, Trash2, Truck, Users, X } from 'lucide-react'
 import { getErrorMessage } from '../lib/errorMessage'
 import { formatCurrency, formatPaymentMode } from '../lib/retail'
 import { csvDate, csvPhone, downloadCsv } from '../lib/csv'
@@ -335,18 +335,17 @@ export default function Purchases() {
 
   return <div className="space-y-5">
     {/* Header */}
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FBF3DE] text-[#A88426]">{tab === 'purchases' ? <FileText className="h-5 w-5" /> : <Handshake className="h-5 w-5" />}</span>
         <div className="min-w-0">
-          <h2 className="text-2xl font-black tracking-tight text-[#000000]">{tab === 'purchases' ? 'Purchase Bills' : 'Suppliers'}</h2>
-          <p className="mt-0.5 text-xs font-semibold text-black/55">{tab === 'purchases' ? 'Every supplier bill is one line: open it to see the gold, silver and stones bought, and the payments.' : 'Bullion dealers, manufacturers and stone suppliers you buy from.'}</p>
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{tab === 'purchases' ? 'Purchase Bills' : 'Suppliers'}</h2>
+          <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'purchases' ? 'Every supplier bill is one line: open it to see the gold, silver and stones bought, and the payments.' : 'Bullion dealers, manufacturers and stone suppliers you buy from.'}</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => void load()} className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-white text-[#000000] hover:bg-black/5 cursor-pointer" title="Refresh"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></button>
-        <button onClick={() => openPurchase()} className="flex h-10 items-center gap-2 rounded-xl bg-[#A88426] px-4 text-xs font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer">
-          <Plus size={16} /> New Purchase
+      <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
+        <button onClick={() => void load()} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></button>
+        <button onClick={() => openPurchase()} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 disabled:opacity-50 cursor-pointer">
+          <Plus size={14} /> New Purchase
         </button>
       </div>
     </div>

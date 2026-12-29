@@ -222,21 +222,21 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
   }
 
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Metal Rates</h2>
+    <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+      <div className="min-w-0">
+        <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Metal Rates</h2>
         <p className="text-xs text-black/70 font-semibold mt-1">New bills use the latest rate automatically. Old invoices always keep the rate they were billed at.</p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
         {role === 'admin' ? (
-        <button onClick={openUpdate} className="flex items-center gap-2 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white transition-colors cursor-pointer">
-          <Gem size={16} /> Update Rates
+        <button onClick={openUpdate} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 disabled:opacity-50 cursor-pointer">
+          <Gem size={14} /> Update Rates
         </button>
         ) : (
           <span className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-bold text-[#000000]">View only — rates are updated by the admin</span>
         )}
-        <button onClick={refresh} className="rounded-xl border bg-white p-3 text-[#000000] cursor-pointer" title="Refresh">
-          <RefreshCw size={18} className={ratesLoading || historyLoading ? 'animate-spin' : ''} />
+        <button onClick={refresh} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh">
+          <RefreshCw size={16} className={ratesLoading || historyLoading ? 'animate-spin' : ''} />
         </button>
       </div>
     </div>

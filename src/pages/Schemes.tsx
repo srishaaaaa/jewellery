@@ -792,21 +792,21 @@ export default function Schemes() {
   )
 
   return <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="min-w-0 flex-1">
-        <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Schema</h2>
-        <p className="mt-1 text-xs font-semibold text-black/70">Savings plans and deposits customers redeem on a jewellery bill, with a making / wastage benefit.</p>
+    <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+      <div className="min-w-0">
+        <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Schema</h2>
+        <p className="text-xs text-black/70 font-semibold mt-1">Savings plans and deposits customers redeem on a jewellery bill, with a making / wastage benefit.</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
         {isAdmin && (
-          <button onClick={() => { setRulesForm(rules); setModalError(''); setRulesOpen(true) }} className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-black/5 cursor-pointer" title="Scheme Rules">
+          <button onClick={() => { setRulesForm(rules); setModalError(''); setRulesOpen(true) }} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Scheme Rules">
             <Settings size={16} />
           </button>
         )}
-        <button onClick={() => { void load(); if (view === 'payments') void loadPayments() }} className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-black/5 cursor-pointer" title="Refresh">
+        <button onClick={() => { void load(); if (view === 'payments') void loadPayments() }} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh">
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
-        <button onClick={openCreate} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#A88426] px-5 text-[11px] font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#8A6A1E] cursor-pointer">
+        <button onClick={openCreate} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 disabled:opacity-50 cursor-pointer">
           <Plus size={14} /> New Scheme
         </button>
       </div>

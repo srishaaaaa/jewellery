@@ -25,12 +25,12 @@ export default function BirthdayDashboard() {
           onSaved={() => { setAdding(false); setReloadKey((k) => k + 1) }} />
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
         <div className="min-w-0">
-          <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">Special Occasions</h2>
-          <p className="mt-1 text-xs font-semibold text-black/70">Never miss a birthday or anniversary. Send a personal offer on WhatsApp in one tap.</p>
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Special Occasions</h2>
+          <p className="text-xs text-black/70 font-semibold mt-1">Never miss a birthday or anniversary. Send a personal offer on WhatsApp in one tap.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
           <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
             {TABS.map(({ id, label, Icon }) => (
               <button key={id} type="button" onClick={() => setActiveTab(id)}

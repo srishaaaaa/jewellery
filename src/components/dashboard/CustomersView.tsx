@@ -82,17 +82,17 @@ export default function CustomersView() {
           onSaved={(saved) => { upsert(saved); setAdding(false); setSelected(saved) }} />
       )}
 
-      <div className="flex flex-col items-start justify-between gap-4 xl:flex-row xl:items-center">
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
         <div className="min-w-0">
-          <h2 className="whitespace-nowrap text-[28px] font-black leading-tight tracking-tight text-black">Customers</h2>
-          <p className="mt-1 text-xs font-semibold text-black/70">{loading ? 'Loading…' : 'Manage your customers and their special days'}</p>
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Customers</h2>
+          <p className="text-xs text-black/70 font-semibold mt-1">{loading ? 'Loading…' : 'Manage your customers and their special days'}</p>
         </div>
         <PeriodBar preset={period} from={from} to={to} alignEnd
           onPreset={(p) => { const r = periodRange(p); setPeriod(p); setFrom(r.from); setTo(r.to) }}
           onFrom={(v) => { setFrom(v); setPeriod('custom') }} onTo={(v) => { setTo(v); setPeriod('custom') }}
           onExport={exportCsv} exportDisabled={matches.length === 0}>
           <button type="button" onClick={() => setAdding(true)}
-            className="flex h-9 items-center gap-1.5 rounded-xl bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white shadow-sm hover:bg-[#8A6A1E] cursor-pointer">
+            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 disabled:opacity-50 cursor-pointer">
             <Plus size={14} /> Add Customer
           </button>
         </PeriodBar>

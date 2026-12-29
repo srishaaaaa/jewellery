@@ -176,22 +176,22 @@ export default function StoreSettingsView({ onAddProduct }: StoreSettingsViewPro
 
   return (
     <div className="w-full space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Store Settings</h2>
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+        <div className="min-w-0">
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Store Settings</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">Shop profile used across invoices, receipts and the app header.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
           <button
             type="button"
             onClick={handleReset}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-black/10 rounded-xl text-xs font-bold text-[#000000] hover:bg-black/[0.03] transition-colors shadow-sm"
+            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] transition-colors hover:bg-[#A88426]/10 disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Reset
           </button>
           <button
             type="submit" form="store-settings-form" disabled={saving}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-dark)] text-white rounded-xl text-xs font-bold shadow-sm transition-colors disabled:opacity-60"
+            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             <Save size={14} /> {saving ? 'Saving...' : 'Save'}
           </button>

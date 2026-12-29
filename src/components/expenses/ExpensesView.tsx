@@ -149,23 +149,15 @@ export const ExpensesView: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col w-full pb-8 animate-in fade-in duration-300">
       {/* Header: title left, one action right; the period bar on its own row (Mr.Black layout) */}
-      <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
-        <div>
-          <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-            <Wallet className="w-7 h-7 text-[#A88426]" />
-            Expense Tracker
-          </h2>
-          <p className="text-xs text-black/60 font-semibold mt-1">
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
+        <div className="min-w-0">
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Expense Tracker</h2>
+          <p className="text-xs text-black/70 font-semibold mt-1">
             Record what the shop spends. Expenses are offset against sales to show your real Net Profit.
           </p>
         </div>
-        <button type="button" onClick={() => setView(view === 'expenses' ? 'categories' : 'expenses')}
-          className="inline-flex h-10 items-center gap-1.5 px-4 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111111] rounded-xl text-xs font-bold transition-colors cursor-pointer">
-          {view === 'expenses' ? <><Tag className="w-3.5 h-3.5" /> Manage Categories</> : <><Receipt className="w-3.5 h-3.5" /> Back to Expenses</>}
-        </button>
-      </div>
+        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
       {view === 'expenses' && (
-        <div className="mb-5">
           <PeriodBar
             preset={period}
             from={range.from}
@@ -175,10 +167,14 @@ export const ExpensesView: React.FC = () => {
             onTo={v => { setEndDate(v); setStartDate(range.from); setPeriod('custom') }}
             onExport={() => exportExpensesToCSV(stats.filtered)}
             exportDisabled={stats.filtered.length === 0}
-            fill
           />
-        </div>
       )}
+        <button type="button" onClick={() => setView(view === 'expenses' ? 'categories' : 'expenses')}
+          className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#A88426] transition-colors hover:bg-[#A88426]/10 disabled:opacity-50 cursor-pointer">
+          {view === 'expenses' ? <><Tag className="w-3.5 h-3.5" /> Manage Categories</> : <><Receipt className="w-3.5 h-3.5" /> Back to Expenses</>}
+        </button>
+        </div>
+      </div>
 
       {view === 'categories' ? (
         <ExpenseCategoriesView categories={categories} expenses={expenses} onCategoriesUpdated={() => { void loadCategories(); void loadExpenses() }} />

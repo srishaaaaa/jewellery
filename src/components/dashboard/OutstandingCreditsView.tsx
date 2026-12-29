@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Banknote, CheckCircle2, AlertTriangle, IndianRupee, Printer, Download, Trash2, History } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, IndianRupee, Printer, Download, Trash2, History } from 'lucide-react'
 import { DocIcon, WhatsAppIcon, actionBtn } from '../ActionIcons'
 import { creditService, toDaysOverdue } from '../../services/creditService'
 import { formatCurrency, formatInvoiceNo } from '../../lib/retail'
@@ -220,13 +220,10 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
   return (
     <div className="flex-1 flex flex-col w-full pb-8 space-y-6 animate-in fade-in duration-300">
       {/* Header */}
-      <div className="flex flex-col gap-4">
-        <div>
-          <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-            <Banknote className="w-7 h-7 text-[#A88426]" />
-            Outstanding Credits
-          </h2>
-          <p className="text-xs text-[#000000] font-semibold mt-1">
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+        <div className="min-w-0">
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Outstanding Credits</h2>
+          <p className="text-xs text-black/70 font-semibold mt-1">
             Credit sales still to be collected. Record each payment as it comes in: part now, the rest later.
           </p>
           {notice && <p role="status" className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">{notice}</p>}
@@ -240,6 +237,7 @@ export const OutstandingCreditsView: React.FC<OutstandingCreditsViewProps> = ({
           onTo={v => { setToDate(v); setDatePreset('custom') }}
           onExport={exportCsv}
           exportDisabled={(activeTab === 'outstanding' ? items.length : filteredHistory.length) === 0}
+          alignEnd
         />
       </div>
 

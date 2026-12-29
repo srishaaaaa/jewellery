@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, Copy, Image as ImageIcon, QrCode, RefreshCw, UserPlus, XCircle } from 'lucide-react'
+import { CheckCircle2, Copy, Image as ImageIcon, RefreshCw, UserPlus, XCircle } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { paymentLinkUrl } from '../../lib/upi'
 import { formatCurrency, formatInvoiceNo } from '../../lib/retail'
@@ -129,18 +129,18 @@ export default function UpiPaymentsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4">
-        <div>
-          <h2 className="flex items-center gap-3 text-[28px] font-black tracking-tight text-[#000000]"><QrCode className="w-7 h-7 text-[#A88426]" /> UPI Payments</h2>
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+        <div className="min-w-0">
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">UPI Payments</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">"Customer says paid by UPI" claims. Check your UPI app or bank statement before confirming — a claim, screenshot or QR scan is not proof of payment.</p>
         </div>
-        <PeriodBar preset={period} from={range.from} to={range.to} onPreset={setPeriod}
+        <PeriodBar preset={period} from={range.from} to={range.to} onPreset={setPeriod} alignEnd
           onFrom={(v) => { setFrom(v); setTo(range.to); setPeriod('custom') }} onTo={(v) => { setTo(v); setFrom(range.from); setPeriod('custom') }}
           onExport={() => downloadCsv(`upi-claims-${new Date().toISOString().slice(0, 10)}`, [
             ['Submitted', 'Invoice', 'Customer', 'Mobile', 'Amount', 'UTR', 'Status', 'Reviewed by', 'Reviewed at', 'Reason'],
             ...claims.filter((c) => inRange(c.created_at.slice(0, 10), range.from, range.to)).map((c) => [csvDate(c.created_at, true), formatInvoiceNo(c.orders?.invoice_no || ''), c.orders?.customer_name || '', c.orders?.phone || '', c.amount, c.utr, c.status, c.reviewed_by || '', c.reviewed_at ? csvDate(c.reviewed_at, true) : '', c.review_reason]),
           ])}>
-          <button type="button" onClick={() => void load()} title="Refresh" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] px-3 text-xs font-bold text-[#111111] cursor-pointer"><RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh</button>
+          <button type="button" onClick={() => void load()} title="Refresh" className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"><RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /></button>
         </PeriodBar>
       </div>
       {error && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}

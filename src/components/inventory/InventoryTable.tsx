@@ -262,15 +262,12 @@ export const InventoryTable: React.FC = () => {
       {activeTab === 'stock' && (
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Title */}
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-            <div>
-              <h2 className="text-[28px] font-black text-[#000000] tracking-tight flex items-center gap-3">
-                <Boxes className="w-7 h-7 text-[var(--accent)]" />
-                Inventory
-              </h2>
-              <p className="text-xs text-[#000000] font-semibold mt-1">Jewellery stock, weights, barcodes and stock levels — add, edit and delete.</p>
+          <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+            <div className="min-w-0">
+              <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Inventory</h2>
+              <p className="text-xs text-black/70 font-semibold mt-1">Jewellery stock, weights, barcodes and stock levels — add, edit and delete.</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
               <div className="relative flex-1 lg:flex-none">
                 <Search className="w-3.5 h-3.5 text-[#000000]/40 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -278,7 +275,7 @@ export const InventoryTable: React.FC = () => {
                   placeholder="Search item, HUID, barcode…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 pr-3 py-2 bg-white border border-black/10 rounded-lg text-xs font-semibold focus:outline-none focus:border-[var(--accent)] w-full lg:w-56"
+                  className="pl-9 pr-3 py-2.5 bg-white border border-black/10 rounded-xl text-xs font-semibold text-black focus:outline-none focus:border-[#D4AF37] w-full lg:w-56"
                 />
               </div>
               {role === 'admin' && (

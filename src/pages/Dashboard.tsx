@@ -93,7 +93,7 @@ import {
 import { DocIcon, EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
 import { DocumentPreviewModal } from '../components/invoice/InvoiceParts'
 import { ModalPortal } from '../components/ModalPortal'
-import { FilterCard, FilterField } from '../components/filters/PageFilters'
+import { FilterCard, FilterField, PeriodBar } from '../components/filters/PageFilters'
 import { filterInput } from '../components/filters/filterStyles'
 import { PrintSettingsModal } from '../components/invoice/PrintSettingsModal'
 import { thermalWidth } from '../lib/printPrefs'
@@ -2470,10 +2470,10 @@ export default function Dashboard() {
         {/* ——— POS ANALYTICS ——— */}
         {tab === 'pos_analytics' && (
           <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
               <div className="min-w-0">
-                <h2 className="text-[28px] font-black leading-tight tracking-tight text-black">POS Analytics</h2>
-                <p className="mt-1 text-xs font-semibold text-black/70">Sales, money in and money out for the shop, live.</p>
+                <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">POS Analytics</h2>
+                <p className="text-xs text-black/70 font-semibold mt-1">Sales, money in and money out for the shop, live.</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -3359,39 +3359,23 @@ export default function Dashboard() {
         {tab === 'history' && (
           <div className="flex flex-col w-full pb-4">
             {/* Header panel */}
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-              <div className="shrink-0">
-                <h2 className="text-[28px] font-black text-[#000000] tracking-tight">{l('Order History', 'ஆர்டர் வரலாறு')}</h2>
+            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
+              <div className="min-w-0">
+                <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{l('Order History', 'ஆர்டர் வரலாறு')}</h2>
                 <p className="text-xs text-black/70 font-semibold mt-1">{l('Manage and track past invoices', 'பழைய பில்களை நிர்வகிக்கவும்')}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                <div className="flex flex-wrap items-center bg-white border border-black/10 rounded-xl p-1 gap-1 max-w-full">
-                  <span className="text-[9px] font-bold text-[#000000] uppercase tracking-wider px-2">Period:</span>
-                  {([['', 'All Time'], ['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['year', 'This Year']] as const).map(([p, label]) => (
-                    <button key={label} type="button" onClick={() => applyDatePreset(p || 'all')}
-                      className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${datePreset === p ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[#000000] hover:bg-black/5'}`}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center border rounded-xl px-3 py-1.5 gap-2 shadow-sm bg-white border-black/10 min-w-0">
-                  <div className="flex items-center gap-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">From:</span>
-                    <input type="date" value={search.dateFrom}
-                      onChange={e => { setDatePreset('custom'); setSearch(s => ({ ...s, dateFrom: e.target.value })) }}
-                      className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[118px]" />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">To:</span>
-                    <input type="date" value={search.dateTo}
-                      onChange={e => { setDatePreset('custom'); setSearch(s => ({ ...s, dateTo: e.target.value })) }}
-                      className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[118px]" />
-                  </div>
-                </div>
-                <button type="button" onClick={() => exportCSV(filteredSearchResults)} disabled={filteredSearchResults.length === 0}
-                  className="flex items-center gap-1.5 px-4 py-2 border-2 border-[var(--accent)] bg-transparent text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm disabled:opacity-40">
-                  <Download className="w-3.5 h-3.5" /> Export CSV
-                </button>
+              <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
+                <PeriodBar
+                  preset={datePreset || 'all'}
+                  from={search.dateFrom}
+                  to={search.dateTo}
+                  onPreset={(p) => applyDatePreset(p)}
+                  onFrom={(v) => { setDatePreset('custom'); setSearch(s => ({ ...s, dateFrom: v })) }}
+                  onTo={(v) => { setDatePreset('custom'); setSearch(s => ({ ...s, dateTo: v })) }}
+                  onExport={() => exportCSV(filteredSearchResults)}
+                  exportDisabled={filteredSearchResults.length === 0}
+                  alignEnd
+                />
               </div>
             </div>
             <div>
@@ -3703,19 +3687,19 @@ export default function Dashboard() {
         {tab === 'coupons' && (
           <div className="space-y-4">
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <h2 className="text-[22px] font-black text-[#000000] tracking-tight">{l('Coupon Management', 'கூப்பன் மேலாண்மை')}</h2>
-                  <p className="max-w-2xl text-xs font-medium text-[#000000]/70">
+              <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+                <div className="min-w-0">
+                  <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{l('Coupon Management', 'கூப்பன் மேலாண்மை')}</h2>
+                  <p className="text-xs text-black/70 font-semibold mt-1">
                     {l('Create and manage discount codes. Applies to product subtotal only.', 'பொருட்களின் subtotal-க்கு மட்டும் கூப்பன் தள்ளுபடி பொருந்தும்.')}
                   </p>
                 </div>
                 <button
                   onClick={() => void loadCoupons()}
-                  className="inline-flex items-center gap-2 rounded-lg border border-black/10 bg-white px-3.5 py-2 text-xs font-bold text-[#000000] shadow-sm transition-colors hover:bg-black/5 cursor-pointer"
+                  title="Refresh"
+                  className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
                 >
-                  <RefreshCw size={13} />
-                  Refresh
+                  <RefreshCw size={16} />
                 </button>
               </div>
 

@@ -604,7 +604,7 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
 
   const visibleTabs = TABS.filter((t) => sections.includes(t.key))
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
       {embedded ? (
         visibleTabs.length > 1 ? (
           <div className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-1">
@@ -618,11 +618,11 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
         ) : <span />
       ) : (
         <div className="min-w-0">
-          <h2 className="text-[28px] font-black text-[#000000] tracking-tight">{visibleTabs.length === 1 ? visibleTabs[0].label : 'Sales Desk'}</h2>
+          <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">{visibleTabs.length === 1 ? visibleTabs[0].label : 'Sales Desk'}</h2>
           <p className="text-xs text-black/70 font-semibold mt-1">{tab === 'quotations' ? 'Price offers for your customers: share, print and bill them at the quoted gold rate.' : 'Original invoices are never changed.'}</p>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
         {tab === 'quotations' && !embedded && (
           <PeriodBar preset={period} from={range.from} to={range.to} onPreset={setPeriod}
             onFrom={(v) => { setPeriodFrom(v); setPeriodTo(range.to); setPeriod('custom') }}
@@ -630,12 +630,12 @@ export default function SalesDesk({ onBillQuotation, sections = ['quotations'], 
             onExport={exportCsv} alignEnd />
         )}
         {newButton && (
-          <button onClick={newButton.onClick} className="flex h-10 items-center gap-2 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] px-4 text-xs font-black uppercase tracking-wider text-white cursor-pointer">
-            <Plus size={16} /> {newButton.label}
+          <button onClick={newButton.onClick} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 disabled:opacity-50 cursor-pointer">
+            <Plus size={14} /> {newButton.label}
           </button>
         )}
-        <button onClick={() => void load()} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] px-3 text-xs font-bold text-[#111111] cursor-pointer" title="Refresh">
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
+        <button onClick={() => void load()} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh">
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
     </div>

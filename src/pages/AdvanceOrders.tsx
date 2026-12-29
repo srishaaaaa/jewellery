@@ -276,18 +276,13 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
   const columns = 'md:grid-cols-[1.1fr_1.3fr_1.5fr_1.5fr_0.9fr_1.1fr_1.4fr]'
 
   return <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 animate-in fade-in duration-300">
-    {/* Header: title and refresh, then the period bar (new advance orders are taken from the Billing Panel) */}
-    <div className="flex items-center justify-between gap-4 mb-4">
+    {/* Header: title left; period bar, export and refresh right (new advance orders are taken from the Billing Panel) */}
+    <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
       <div className="min-w-0">
-        <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Advance Orders</h2>
+        <h2 className="text-[28px] font-black text-black tracking-tight leading-tight whitespace-nowrap">Advance Orders</h2>
         <p className="text-xs text-black/70 font-semibold mt-1">Deposits are held here until the balance is collected, then they become a sale.</p>
       </div>
-      <button type="button" onClick={() => void load()} title="Refresh" aria-label="Refresh"
-        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] px-3 text-xs font-bold text-[#111111] cursor-pointer">
-        <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
-      </button>
-    </div>
-    <div className="mb-5">
+      <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
       <PeriodBar
         preset={dateFilter}
         from={dateFilter === 'custom' ? fromDate : periodRange(dateFilter).from}
@@ -297,8 +292,13 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
         onTo={v => { setDateFilter('custom'); setToDate(v) }}
         onExport={exportCsv}
         exportDisabled={filtered.length === 0}
-        fill
-      />
+        alignEnd
+      >
+        <button type="button" onClick={() => void load()} title="Refresh" aria-label="Refresh" className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer">
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+        </button>
+      </PeriodBar>
+      </div>
     </div>
 
     {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
