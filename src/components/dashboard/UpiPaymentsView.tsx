@@ -10,6 +10,7 @@ import { useAdminAuthStore, useSettingsStore } from '../../store/store'
 import { WhatsAppIcon, actionBtn } from '../ActionIcons'
 import { FilterCard, FilterField, PeriodBar } from '../filters/PageFilters'
 import { filterInput, inRange, periodRange, type PeriodPreset } from '../filters/filterStyles'
+import { RowActions } from '../RowActions'
 
 type OrderRef = { invoice_no: string; customer_name: string; phone: string; total: number; credit_paid_amount: number; credit_status: string | null } | null
 type Claim = {
@@ -192,11 +193,11 @@ export default function UpiPaymentsView() {
                     <td className="px-4 py-3 font-bold">{l.orders?.customer_name || '—'}</td><td className="px-4 py-3">{formatInvoiceNo(l.orders?.invoice_no || '')}</td>
                     <td className="px-4 py-3 font-black">{formatCurrency(l.amount)}</td><td className="px-4 py-3 whitespace-nowrap">{new Date(l.expires_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
                     <td className="px-4 py-3 font-bold">{st}</td>
-                    <td className="px-4 py-3"><div className="flex gap-1.5">
+                    <td className="px-4 py-3"><RowActions align="start" main={null} more={<>
                       <button type="button" disabled={st !== 'Active'} title="Send on WhatsApp" onClick={() => shareLink(l)} className={`${actionBtn} bg-[#10B981]/10 text-[#10B981] disabled:opacity-30`}><WhatsAppIcon className="w-4 h-4" /></button>
                       <button type="button" disabled={st !== 'Active'} title="Copy link" onClick={() => { void navigator.clipboard?.writeText(paymentLinkUrl(l.token)); setNotice('Payment link copied.') }} className={`${actionBtn} bg-black/5 disabled:opacity-30`}><Copy className="w-4 h-4" /></button>
                       {isAdmin && st === 'Active' && <button type="button" title="Cancel link" onClick={() => void revoke(l)} className={`${actionBtn} bg-[#DC2626]/10 text-[#DC2626]`}><XCircle className="w-4 h-4" /></button>}
-                    </div></td>
+                    </>} /></td>
                   </tr>
                 )
               })}

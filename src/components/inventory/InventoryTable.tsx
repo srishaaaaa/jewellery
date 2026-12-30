@@ -503,6 +503,8 @@ export const InventoryTable: React.FC = () => {
                         <td className="px-3 py-3 whitespace-nowrap text-right">
                           <RowActions
                             main={<>
+                            </>}
+                            more={<>
                             {/* Adjust Stock (Admin Only) */}
                             {role === 'admin' && (
                               <button
@@ -526,8 +528,6 @@ export const InventoryTable: React.FC = () => {
                               <History className="w-3 h-3" />
                               History
                             </button>
-                            </>}
-                            more={<>
                             {/* Print Barcode */}
                             {item.barcode && (
                             <button
@@ -548,7 +548,7 @@ export const InventoryTable: React.FC = () => {
                                 type="button"
                                 onClick={() => handleDeleteItem(item)}
                                 className="text-[10px] font-bold px-2.5 py-1.5 rounded uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1 text-[#DC2626] hover:text-white hover:bg-[#DC2626] border border-[#DC2626]/30"
-                                title={`Delete "${item.variant_name ? `${item.name} (${item.variant_name})` : item.name}"`}
+                                title="Delete"
                               >
                                 <Trash2 className="w-3 h-3" />
                                 Delete

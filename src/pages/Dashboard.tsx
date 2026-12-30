@@ -3541,12 +3541,12 @@ export default function Dashboard() {
                                 </span>
                               )}
                               <RowActions main={<>
-                              <button onClick={() => void openOrderInvoice(o, 'view')} title="View invoice" aria-label="View invoice" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}>
-                                <DocIcon className="w-4 h-4" />
-                              </button>
                               <button onClick={() => setHistoryExpandedId(historyExpandedId === o.id ? null : o.id)} title="Order details" aria-label="Order details"
                                 className={`${actionBtn} ${historyExpandedId === o.id ? 'bg-[var(--accent)] text-white' : 'bg-black/5 hover:bg-black/10 text-[#000000]'}`}>
                                 <EyeIcon className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => void openOrderInvoice(o, 'view')} title="View invoice" aria-label="View invoice" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}>
+                                <DocIcon className="w-4 h-4" />
                               </button>
                               </>} more={<>
                               <button onClick={() => handleShareViaWhatsApp(o)} title="Send on WhatsApp" aria-label="Send on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
@@ -3917,15 +3917,6 @@ export default function Dashboard() {
                           <RowActions className="shrink-0 px-4 pb-3.5 sm:pb-0"
                             main={<>
                             <button
-                              type="button"
-                              onClick={() => setSendingCoupon(coupon)}
-                              disabled={!coupon.is_active || isExpired || isExhausted}
-                              title={!coupon.is_active || isExpired || isExhausted ? 'Only active coupons can be sent' : 'Send to a customer on WhatsApp'}
-                              className="flex h-8 items-center gap-1 rounded-lg bg-[#25D366] px-3 text-[10px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1EBE5B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                            >
-                              <MessageCircle size={13} /> {l('Send', 'அனுப்பு')}
-                            </button>
-                            <button
                               onClick={() => void toggleCoupon(coupon)}
                               title={coupon.is_active ? 'Turn off' : 'Turn on'}
                               className={`h-8 rounded-lg px-2.5 text-[10px] font-black uppercase tracking-[0.14em] transition-colors cursor-pointer ${coupon.is_active ? 'bg-[#A88426] text-white hover:bg-[#8A6A1E]' : 'border border-black/15 bg-white text-black/60 hover:bg-black/5'}`}
@@ -3934,6 +3925,15 @@ export default function Dashboard() {
                             </button>
                             </>}
                             more={<>
+                            <button
+                              type="button"
+                              onClick={() => setSendingCoupon(coupon)}
+                              disabled={!coupon.is_active || isExpired || isExhausted}
+                              title={!coupon.is_active || isExpired || isExhausted ? 'Only active coupons can be sent' : 'Send to a customer on WhatsApp'}
+                              className="flex h-8 items-center gap-1 rounded-lg bg-[#25D366] px-3 text-[10px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#1EBE5B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                            >
+                              <MessageCircle size={13} /> {l('Send', 'அனுப்பு')}
+                            </button>
                             <button
                               onClick={() => startEditCoupon(coupon)}
                               title="Edit"

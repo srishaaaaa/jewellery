@@ -356,3 +356,36 @@
     padding: 0 !important;
   }
 }
+
+/* "…" dropdown of a table row (RowActions): each action as a full-width row with its icon and name */
+.row-more-menu > button,
+.row-more-menu > a {
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 10px;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  font-size: 0 !important; /* hides a button's own short text; the name comes from its title */
+  white-space: nowrap;
+}
+.row-more-menu > button > svg,
+.row-more-menu > a > svg { flex-shrink: 0; width: 15px; height: 15px; }
+.row-more-menu > button::after,
+.row-more-menu > a::after {
+  content: attr(title);
+  font-size: 12px;
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-more-menu > button:disabled::after { color: rgba(0, 0, 0, 0.4); }
+.row-more-menu > span { padding: 8px 10px; font-size: 11px !important; }

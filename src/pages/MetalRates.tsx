@@ -24,6 +24,7 @@ import {
 import { useRatedMetals } from '../lib/customMetals'
 import { PeriodBar } from '../components/filters/PageFilters'
 import { filterInput, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
+import { RowActions } from '../components/RowActions'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#000000]">{label}</span>{children}</label> }
 const inputClass = 'w-full bg-white border border-black/10 focus:border-[#D4AF37] rounded-lg px-4 py-2.5 text-[#000000] text-sm font-semibold focus:outline-none transition-colors placeholder:text-black/40 placeholder:font-normal shadow-sm'
@@ -317,7 +318,7 @@ Use this for a wrong entry. If it is the current rate, the previous rate becomes
                 </td>
                 <td className="p-4 text-xs text-[#000000]">{row.createdBy || '—'}</td>
                 <td className="p-4 text-xs text-[#000000] max-w-[240px] truncate" title={row.note}>{row.note || '—'}</td>
-                {role === 'admin' && <td className="p-4"><button type="button" title="Delete this rate entry (a wrong entry)" onClick={() => void deleteRate(row)} className="flex h-8 w-8 items-center justify-center rounded-md bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20 cursor-pointer"><Trash2 size={16} /></button></td>}
+                {role === 'admin' && <td className="p-4"><RowActions align="start" main={null} more={<button type="button" title="Delete" onClick={() => void deleteRate(row)} className="flex h-8 w-8 items-center justify-center rounded-md bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20 cursor-pointer"><Trash2 size={16} /></button>} /></td>}
               </tr>
             ))}
           </tbody>

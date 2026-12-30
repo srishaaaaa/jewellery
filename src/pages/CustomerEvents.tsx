@@ -9,6 +9,7 @@ import { toWhatsAppUrl, formatPhoneDisplay } from '../lib/phone'
 import { BRAND_EN } from '../lib/brand'
 import { DateInputDDMMYYYY } from '../components/DateInputDDMMYYYY'
 import { ModalPortal } from '../components/ModalPortal'
+import { RowActions } from '../components/RowActions'
 
 type FilterKey = 'all' | 'birthday' | 'anniversary' | 'today'
 type DatePreset = 'thisMonth' | 'thisYear' | 'all' | 'custom'
@@ -377,7 +378,7 @@ export default function CustomerEvents() {
                         </span>
                       </td>
                       <td className="p-4">
-                        <div className="flex items-center gap-1.5">
+                        <RowActions align="start" main={<>
                           {isBirthdayToday && (
                             <button
                               type="button"
@@ -395,6 +396,7 @@ export default function CustomerEvents() {
                           >
                             <Eye size={12} />
                           </button>
+                        </>} more={<>
                           <button
                             type="button"
                             onClick={() => openEdit(c)}
@@ -412,7 +414,7 @@ export default function CustomerEvents() {
                           >
                             {deletingId === c.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
                           </button>
-                        </div>
+                        </>} />
                       </td>
                     </tr>
                   )
@@ -466,7 +468,7 @@ export default function CustomerEvents() {
                         </span>
                       </td>
                       <td className="p-4">
-                        <div className="flex items-center gap-1.5">
+                        <RowActions align="start" main={<>
                           {isAnniversaryToday && (
                             <button
                               type="button"
@@ -484,6 +486,7 @@ export default function CustomerEvents() {
                           >
                             <Eye size={12} />
                           </button>
+                        </>} more={<>
                           <button
                             type="button"
                             onClick={() => openEdit(c)}
@@ -501,7 +504,7 @@ export default function CustomerEvents() {
                           >
                             {deletingId === c.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
                           </button>
-                        </div>
+                        </>} />
                       </td>
                     </tr>
                   )

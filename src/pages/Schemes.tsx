@@ -922,13 +922,13 @@ export default function Schemes() {
                         <button type="button" onClick={() => void openDetail(s)} title="View details" aria-label="View details" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}>
                           <EyeIcon className="w-4 h-4" />
                         </button>
-                        <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'whatsapp')} title={s.installmentsPaid ? 'Send latest receipt on WhatsApp' : 'No payments yet'} aria-label="Send latest receipt on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`}>
-                          <WhatsAppIcon className="w-4 h-4" />
+                        <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'print')} title={s.installmentsPaid ? 'View / print latest receipt' : 'No payments yet'} aria-label="Print latest receipt" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000] disabled:opacity-30 disabled:cursor-not-allowed`}>
+                          <ReceiptText className="w-4 h-4" />
                         </button>
                         </>}
                         more={<>
-                        <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'print')} title={s.installmentsPaid ? 'View / print latest receipt' : 'No payments yet'} aria-label="Print latest receipt" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000] disabled:opacity-30 disabled:cursor-not-allowed`}>
-                          <ReceiptText className="w-4 h-4" />
+                        <button type="button" disabled={s.installmentsPaid === 0} onClick={() => void latestReceipt(s, 'whatsapp')} title={s.installmentsPaid ? 'Send latest receipt on WhatsApp' : 'No payments yet'} aria-label="Send latest receipt on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`}>
+                          <WhatsAppIcon className="w-4 h-4" />
                         </button>
                         <button type="button" onClick={() => openEdit(s)} title="Edit scheme" aria-label="Edit scheme" className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`}>
                           <Edit2 className="w-4 h-4" />

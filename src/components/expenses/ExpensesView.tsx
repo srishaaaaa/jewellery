@@ -14,6 +14,7 @@ import { getErrorMessage } from '../../lib/errorMessage'
 import { PaymentModePicker } from '../PaymentModePicker'
 import { StatCard } from '../StatCard'
 import { PAYMENT_MODES as PAYMENT_MODE_KEYS, paymentModeLabel, splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../../lib/paymentModes'
+import { RowActions } from '../RowActions'
 
 type PeriodKey = PeriodPreset
 const PAYMENT_MODES = ['CASH', 'UPI', 'CARD', 'BANK', 'CHEQUE', 'MIXED']
@@ -348,10 +349,10 @@ export const ExpensesView: React.FC = () => {
                       <td className="p-3 text-[10px] font-bold uppercase tracking-wider text-[#000000]">{paymentModeLabel(modeKey(e.payment_mode))}</td>
                       <td className="p-3 text-sm font-black text-[var(--accent)] text-right">{money(e.amount)}</td>
                       <td className="p-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                        <RowActions main={null} more={<>
                           <button type="button" onClick={() => startEdit(e)} title="Edit" className="flex items-center justify-center w-8 h-8 bg-black/5 hover:bg-black/10 text-[#000000] rounded-md transition-colors cursor-pointer"><Edit2 className="w-4 h-4" /></button>
                           <button type="button" onClick={() => void deleteExpense(e.id)} title="Delete" className="flex items-center justify-center w-8 h-8 bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] rounded-md transition-colors cursor-pointer"><Trash2 className="w-4 h-4" /></button>
-                        </div>
+                        </>} />
                       </td>
                     </tr>
                   ))}

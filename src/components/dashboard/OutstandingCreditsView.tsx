@@ -53,10 +53,10 @@ function ActionButtons({ order, onView, onPrint, onShare, onDelete, onPayLink }:
       <button type="button" onClick={() => onView(order)} className={`${actionBtn} bg-[var(--accent-a10)] hover:bg-[var(--accent-a20)] text-[var(--accent)]`} title="View invoice">
         <DocIcon className="w-4 h-4" />
       </button>
+    </>} more={<>
       <button type="button" onClick={() => onShare(order)} className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send on WhatsApp">
         <WhatsAppIcon className="w-4 h-4" />
       </button>
-    </>} more={<>
       {onPayLink && (
         <button type="button" onClick={() => onPayLink(order)} className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Send UPI payment link on WhatsApp">
           <QrCode className="w-4 h-4" />
