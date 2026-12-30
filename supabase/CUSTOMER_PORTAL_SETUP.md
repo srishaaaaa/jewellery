@@ -107,7 +107,15 @@ Meta requires customers to have agreed to WhatsApp messages from the shop. Get t
 ## 11. Automatic SMS reminders (optional)
 Off by default; switch on in Settings. Each message is charged by your provider.
 - **Twilio:** nothing more to add.
-- **MSG91:** add `MSG91_REMINDER_TEMPLATE_ID`: a DLT-approved template with one variable (`var1`, up to 30 characters), for example `Reminder from Nandi Jewellers: {#var#}. Please contact the shop for details.`
+- **MSG91:** run `supabase/migrations/sms_msg91.sql`, then add one DLT-approved template per message (each variable up to 30 characters, filled in this order as var1, var2, ...):
+
+| Secret | When | Template text | Variables in order |
+|---|---|---|---|
+| `MSG91_PAYMENT_REMINDER_TEMPLATE_ID` | credit bill, before and on the due date | Dear {#var#}, your pending payment of ₹{#var#} for invoice {#var#} is due on {#var#}. Kindly clear your balance. Thank you. | name, amount, invoice, due date |
+| `MSG91_INSTALLMENT_REMINDER_TEMPLATE_ID` | scheme installment, before and on the due date | Dear {#var#}, your installment payment of ₹{#var#} is due on {#var#} for plan {#var#}. Kindly make the payment on time. Thank you. | name, amount, due date, plan |
+| `MSG91_ORDER_READY_TEMPLATE_ID` | advance order moved to Ready for Pickup | Dear {#var#}, your jewellery order {#var#} is ready for collection. Thank you for choosing us! | name, order ID |
+
+A message whose template is not added yet waits (up to 3 days) and goes out once it is. Every SMS, OTPs included (never the code), is logged in the `sms_log` view: customer, mobile, type, related record, status, sent time, failure reason. Reminders already paid, cancelled or collected when their turn comes are logged as `skipped` and not sent. A failed send is tried again up to 3 times, 30 minutes apart.
 
 ## 12. Phone alerts when the portal is closed
 1. Make the keys, once:
@@ -120,6 +128,9 @@ Customers then switch on **Alerts on this device** in their portal profile. On i
 
 ## 13. Schedule the sending
 Needed for steps 10 to 12.
+`sms_msg91.sql` already enables pg_cron and pg_net and schedules both jobs (daily reminders at 9:00 AM IST, sending every 5 minutes). The job reads its secret from Vault (`reminder_cron_secret`); add the same value as the Edge Function secret `REMINDER_CRON_SECRET`.
+
+Without `sms_msg91.sql`, set it up by hand:
 1. Add a secret `REMINDER_CRON_SECRET`: long random text.
 2. Database → Extensions → enable **pg_net**.
 3. In the SQL Editor, with your secret in place of `YOUR_SECRET`:

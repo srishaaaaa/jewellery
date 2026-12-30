@@ -47,19 +47,49 @@ export async function sendSmsOtp(phone91: string, code: string, minutes: number)
   return ''
 }
 
-/** SMS reminder. Twilio takes the full text; an Indian DLT template (MSG91) takes only a short title in its one variable. */
-export const smsRemindersReady = () => smsProvider() === 'twilio' || Boolean(smsProvider() === 'msg91' && env('MSG91_REMINDER_TEMPLATE_ID'))
+/** Customer SMS types and their exact text. MSG91 sends a DLT-approved template, filled with the values in order (var1, var2, ...). */
+export type SmsKind = 'credit_due' | 'credit_due_today' | 'scheme_due' | 'scheme_due_today' | 'order_ready'
+export type SmsVars = { name?: string; amount?: string; invoice?: string; date?: string; plan?: string; order?: string }
 
-export async function sendSmsReminder(phone91: string, title: string, body: string) {
-  if (smsProvider() === 'twilio') return twilioText(phone91, `${body} - ${shopName()}`)
+const SMS_TYPES: Record<SmsKind, { templateEnv: string; values: (keyof SmsVars)[]; text: (v: SmsVars) => string }> = {
+  credit_due: { templateEnv: 'MSG91_PAYMENT_REMINDER_TEMPLATE_ID', values: ['name', 'amount', 'invoice', 'date'],
+    text: (v) => `Dear ${v.name}, your pending payment of ₹${v.amount} for invoice ${v.invoice} is due on ${v.date}. Kindly clear your balance. Thank you.` },
+  credit_due_today: { templateEnv: 'MSG91_PAYMENT_REMINDER_TEMPLATE_ID', values: ['name', 'amount', 'invoice', 'date'],
+    text: (v) => `Dear ${v.name}, your pending payment of ₹${v.amount} for invoice ${v.invoice} is due on ${v.date}. Kindly clear your balance. Thank you.` },
+  scheme_due: { templateEnv: 'MSG91_INSTALLMENT_REMINDER_TEMPLATE_ID', values: ['name', 'amount', 'date', 'plan'],
+    text: (v) => `Dear ${v.name}, your installment payment of ₹${v.amount} is due on ${v.date} for plan ${v.plan}. Kindly make the payment on time. Thank you.` },
+  scheme_due_today: { templateEnv: 'MSG91_INSTALLMENT_REMINDER_TEMPLATE_ID', values: ['name', 'amount', 'date', 'plan'],
+    text: (v) => `Dear ${v.name}, your installment payment of ₹${v.amount} is due on ${v.date} for plan ${v.plan}. Kindly make the payment on time. Thank you.` },
+  order_ready: { templateEnv: 'MSG91_ORDER_READY_TEMPLATE_ID', values: ['name', 'order'],
+    text: (v) => `Dear ${v.name}, your jewellery order ${v.order} is ready for collection. Thank you for choosing us!` },
+}
+
+/** The SMS types that can go out now: with MSG91, only those whose template ID is set. */
+export const smsKindsReady = (): SmsKind[] => {
+  const kinds = Object.keys(SMS_TYPES) as SmsKind[]
+  if (smsProvider() === 'twilio') return kinds
+  if (smsProvider() !== 'msg91' || !env('MSG91_AUTH_KEY')) return []
+  return kinds.filter((k) => env(SMS_TYPES[k].templateEnv))
+}
+export const smsRemindersReady = () => smsKindsReady().length > 0
+
+/** Template values are short single lines. */
+const smsValue = (s: string | undefined) => String(s || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 30)
+
+export async function sendSmsMessage(phone91: string, kind: SmsKind, vars: SmsVars) {
+  const type = SMS_TYPES[kind]
+  if (!type) throw new Error(`Unknown SMS type ${kind}`)
+  if (smsProvider() === 'twilio') return twilioText(phone91, type.text(vars))
+  const recipient: Record<string, string> = { mobiles: phone91 }
+  type.values.forEach((key, i) => { recipient[`var${i + 1}`] = smsValue(vars[key]) })
   const res = await fetch('https://control.msg91.com/api/v5/flow', {
     method: 'POST',
-    headers: { authkey: env('MSG91_AUTH_KEY'), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ template_id: env('MSG91_REMINDER_TEMPLATE_ID'), short_url: '0', recipients: [{ mobiles: phone91, var1: title.slice(0, 30) }] }),
+    headers: { authkey: env('MSG91_AUTH_KEY'), 'Content-Type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ template_id: env(type.templateEnv), short_url: '0', recipients: [recipient] }),
   })
   const out = await res.json().catch(() => ({}))
   if (!res.ok || out?.type === 'error') throw new Error(out?.message || `MSG91 error ${res.status}`)
-  return String(out?.message || '')
+  return String(out?.request_id || out?.message || '')
 }
 
 /** WhatsApp template values may not hold line breaks, tabs or long runs of spaces. */

@@ -65,7 +65,7 @@ export function CustomerRemindersCard() {
         <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#000000]"><BellRing className="h-4 w-4" /> Automatic Customer Reminders</h3>
         <button type="button" onClick={() => void load()} aria-label="Refresh reminders" title="Refresh" className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 hover:bg-black/5 cursor-pointer"><RefreshCw className="h-3.5 w-3.5" /></button>
       </div>
-      <p className="text-[11px] font-semibold text-[#000000]/60">Scheme installments and credit bills, on the days chosen in the reminder schedule, between 9 AM and 8 PM. Customers can switch these off in their portal.</p>
+      <p className="text-[11px] font-semibold text-[#000000]/60">Scheme installments and credit bills, on the days chosen in the reminder schedule, between 9 AM and 8 PM. SMS also tells the customer when an advance order is ready for collection. Customers can switch these off in their portal.</p>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p>}
       <div className="grid gap-3 md:grid-cols-2">
         <div key="whatsapp">{channelBox({ title: 'WhatsApp reminders', channel: 'whatsapp', hint: 'Sent with your approved WhatsApp template.', on: whatsapp, connected: Boolean(status?.whatsapp), onChange: (v) => void toggle('whatsapp_reminders_enabled', v, setWhatsapp) })}</div>

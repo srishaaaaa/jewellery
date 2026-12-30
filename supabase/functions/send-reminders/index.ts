@@ -7,11 +7,15 @@
 // Secrets:
 //   REMINDER_CRON_SECRET   long random text; also goes in the pg_cron job
 //   WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TEMPLATE_NAME, WHATSAPP_TEMPLATE_LANG (default en), WHATSAPP_API_VERSION (optional)
-//   SMS_PROVIDER + its keys (see customer-otp); MSG91 also needs MSG91_REMINDER_TEMPLATE_ID
+//   SMS_PROVIDER + its keys (see customer-otp). SMS go only to customers, one DLT template per type:
+//     MSG91_PAYMENT_REMINDER_TEMPLATE_ID      pending payment on a credit bill (before / on the due date)
+//     MSG91_INSTALLMENT_REMINDER_TEMPLATE_ID  scheme installment (before / on the due date)
+//     MSG91_ORDER_READY_TEMPLATE_ID           advance order ready for collection
+//   A type whose template is not set waits, unsent, until it is.
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: address)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { corsHeaders, env, json } from '../_shared/http.ts'
-import { sendSmsReminder, sendWhatsAppReminder, smsRemindersReady, whatsappReady } from '../_shared/senders.ts'
+import { sendSmsMessage, sendWhatsAppReminder, smsKindsReady, whatsappReady, type SmsKind, type SmsVars } from '../_shared/senders.ts'
 import { sendPush, type PushTarget } from '../_shared/webpush.ts'
 
 type Item = { delivery_id: string; title: string; body: string; phone: string; targets: PushTarget[] | null }
@@ -48,13 +52,43 @@ async function drain(admin: Admin, channel: string, send: (item: Item) => Promis
   return count
 }
 
+type SmsItem = { delivery_id: string; kind: SmsKind; phone: string; vars: SmsVars | null }
+
+/** SMS: the database picks each message once and checks it is still due; a failed send is retried by a later run (3 tries at most). */
+async function drainSms(admin: Admin) {
+  const count = { sent: 0, failed: 0, skipped: 0 }
+  const kinds = smsKindsReady()
+  for (let i = 0; i < MAX_BATCHES; i++) {
+    const { data, error } = await admin.rpc('claim_sms_messages', { p_kinds: kinds, p_limit: BATCH })
+    if (error) throw new Error(`sms: ${error.message}`)
+    const items = (data || []) as SmsItem[]
+    for (const item of items) {
+      if (!item.vars) {
+        await admin.rpc('record_delivery', { p_id: item.delivery_id, p_status: 'skipped', p_ref: '', p_error: 'No longer due' })
+        count.skipped++
+        continue
+      }
+      try {
+        const ref = await sendSmsMessage(`91${item.phone}`, item.kind, item.vars)
+        await admin.rpc('record_delivery', { p_id: item.delivery_id, p_status: 'sent', p_ref: ref, p_error: '' })
+        count.sent++
+      } catch (err) {
+        await admin.rpc('record_delivery', { p_id: item.delivery_id, p_status: 'failed', p_ref: '', p_error: (err as Error).message })
+        count.failed++
+      }
+    }
+    if (items.length < BATCH) break
+  }
+  return count
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
   const input = await req.json().catch(() => ({}))
 
   if (input?.status === true) {
-    return json({ whatsapp: whatsappReady(), sms: smsRemindersReady(), push: pushReady(), scheduled: Boolean(env('REMINDER_CRON_SECRET')), vapid_public_key: env('VAPID_PUBLIC_KEY') })
+    return json({ whatsapp: whatsappReady(), sms: smsKindsReady().length > 0, sms_types: smsKindsReady(), push: pushReady(), scheduled: Boolean(env('REMINDER_CRON_SECRET')), vapid_public_key: env('VAPID_PUBLIC_KEY') })
   }
 
   // No secret configured means nobody can trigger a send.
@@ -66,7 +100,7 @@ Deno.serve(async (req) => {
   try {
     if (inSendingHours()) {
       if (whatsappReady()) result.whatsapp = await drain(admin, 'whatsapp', async (m) => ({ ref: await sendWhatsAppReminder(`91${m.phone}`, m.title, m.body) }))
-      if (smsRemindersReady()) result.sms = await drain(admin, 'sms', async (m) => ({ ref: await sendSmsReminder(`91${m.phone}`, m.title, m.body) }))
+      if (smsKindsReady().length) result.sms = await drainSms(admin)
     }
     if (pushReady()) {
       const vapid = { publicKey: env('VAPID_PUBLIC_KEY'), privateKey: env('VAPID_PRIVATE_KEY'), subject: env('VAPID_SUBJECT') }

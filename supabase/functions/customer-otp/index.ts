@@ -32,6 +32,9 @@ Deno.serve(async (req) => {
   try { input = await req.json() } catch { return json({ error: 'Bad request' }, 400) }
   const text = (k: string) => String(input?.[k] || '').trim()
   const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } })
+  // SMS log (never the code). A logging problem must not stop the login.
+  const logSms = (phone: string, kind: string, err?: unknown) =>
+    admin.rpc('log_sms', { p_phone: phone, p_kind: kind, p_status: err ? 'failed' : 'sent', p_ref: '', p_error: err ? (err as Error).message : '' }).then(() => undefined, () => undefined)
   const done = (otp: Otp) => json({ ok: true, expires_in_seconds: otp.expires_in_seconds, resend_in_seconds: otp.resend_in_seconds })
 
   // ── Logged-in customer proving a new address ──
@@ -44,8 +47,9 @@ Deno.serve(async (req) => {
     const otp = data as Otp
     try {
       if (channel === 'email_change') await emailCode(otp.key as string, otp, 'verify this email for your customer account')
-      else await sendSmsOtp(`91${otp.key}`, otp.code, Math.round(otp.expires_in_seconds / 60))
+      else { await sendSmsOtp(`91${otp.key}`, otp.code, Math.round(otp.expires_in_seconds / 60)); await logSms(otp.key as string, 'otp_phone_change') }
     } catch (err) {
+      if (channel === 'phone_change') await logSms(otp.key as string, 'otp_phone_change', err)
       await admin.rpc('otp_discard', { p_channel: channel, p_key: otp.key })
       return json({ error: `The code could not be sent: ${(err as Error).message}` }, 502)
     }
@@ -88,7 +92,9 @@ Deno.serve(async (req) => {
   const otp = data as Otp
   try {
     await sendSmsOtp(`91${digits}`, otp.code, Math.round(otp.expires_in_seconds / 60))
+    await logSms(digits, 'otp')
   } catch (err) {
+    await logSms(digits, 'otp', err)
     // Not sent: remove the code so the customer can try again straight away.
     await admin.rpc('customer_discard_otp', { p_phone: digits })
     return json({ error: `The OTP could not be sent: ${(err as Error).message}` }, 502)
