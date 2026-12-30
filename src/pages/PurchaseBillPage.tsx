@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, Copy, MessageCircle, Printer } from 'lucide-react'
+import { ArrowLeft, Check, Copy, Printer } from 'lucide-react'
 import { purchaseService, supplierService, type Purchase, type Supplier, type SupplierPayment } from '../services/purchaseService'
 import { PurchaseBillSheet } from '../components/invoice/PurchaseBillSheet'
 import { PrintSettingsModal } from '../components/invoice/PrintSettingsModal'
 import { toolbarBtn, toolbarBtnDark } from '../components/invoice/invoiceStyle'
 import { printSheet, thermalWidth } from '../lib/printPrefs'
-import { printPurchaseThermal, sharePurchaseWhatsApp } from '../lib/purchaseDocs'
+import { printPurchaseThermal } from '../lib/purchaseDocs'
 import { getErrorMessage } from '../lib/errorMessage'
-import { useSettingsStore } from '../store/store'
-import { BRAND_EN } from '../lib/brand'
 
 /** Full-page purchase bill: opened from the purchase preview's "Open Full Page". */
 export default function PurchaseBillPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const shopName = useSettingsStore(s => s.settings?.name) || BRAND_EN
   const [purchase, setPurchase] = useState<Purchase | null>(null)
   const [supplier, setSupplier] = useState<Supplier | null>(null)
   const [payments, setPayments] = useState<SupplierPayment[]>([])
@@ -63,7 +60,6 @@ export default function PurchaseBillPage() {
             <ArrowLeft className="w-4 h-4" /> Return to Purchases
           </button>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={!purchase} onClick={() => purchase && sharePurchaseWhatsApp(purchase, supplier, shopName, window.location.href)} className={toolbarBtn}><MessageCircle className="w-4 h-4" /> Share WhatsApp</button>
             <button type="button" onClick={() => void copyLink()} className={toolbarBtn}>
               {copied ? <><Check className="w-4 h-4" /> Copied</> : <><Copy className="w-4 h-4" /> Copy Link</>}
             </button>

@@ -6,16 +6,13 @@ import { formatCurrency, formatPaymentMode } from '../lib/retail'
 import { csvDate, csvPhone, downloadCsv } from '../lib/csv'
 import { formatWeight, GOLD_PURITIES, metalLabel, normalizeMetalType } from '../lib/jewellery'
 import { ModalPortal } from '../components/ModalPortal'
-import { useAdminAuthStore, useProductStore, useSettingsStore } from '../store/store'
-import { BRAND_EN } from '../lib/brand'
+import { useAdminAuthStore, useProductStore } from '../store/store'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { splitError, splitSummary, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
-import { EyeIcon, WhatsAppIcon, actionBtn } from '../components/ActionIcons'
+import { EyeIcon, actionBtn } from '../components/ActionIcons'
 import { filterInput, filterLabel, inRange, periodRange, type PeriodPreset } from '../components/filters/filterStyles'
 import { FilterCard, FilterField, PeriodBar } from '../components/filters/PageFilters'
 import { RowActions } from '../components/RowActions'
-import { toWhatsAppUrl } from '../lib/phone'
-import { sharePurchaseWhatsApp } from '../lib/purchaseDocs'
 import { auditService } from '../services/auditService'
 import {
   purchaseService, supplierService,
@@ -272,7 +269,6 @@ export default function Purchases() {
   const [payForm, setPayForm] = useState({ amount: '', method: 'bank', reference: '' })
   const [payMode, setPayMode] = useState<PaymentMode>('bank')
   const [paySplit, setPaySplit] = useState<SplitAmounts>({})
-  const shopName = useSettingsStore(s => s.settings?.name) || BRAND_EN
   const openDetail = async (p: Purchase) => {
     setDetail(p)
     setDetailPayments([])
@@ -565,7 +561,6 @@ export default function Purchases() {
                           {p.due > 0 && <button type="button" onClick={() => void openDetail(p)} title="Pay supplier" className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#A88426] px-3 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer"><IndianRupee className="h-3.5 w-3.5" /> Pay</button>}
                         </>} more={<>
                           <button type="button" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`} title="Payments" onClick={() => void openDetail(p)}><EyeIcon className="w-4 h-4" /></button>
-                          <button type="button" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send to supplier on WhatsApp" onClick={() => sharePurchaseWhatsApp(p, sup, shopName, `${window.location.origin}/purchase/${p.id}`)}><WhatsAppIcon className="w-4 h-4" /></button>
                           <button type="button" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete purchase' : 'Only the admin can delete'} onClick={() => void deletePurchase(p)}><Trash2 className="w-4 h-4" /></button>
                         </>} />
                       </td>
@@ -604,7 +599,6 @@ export default function Purchases() {
                       <div className="flex flex-wrap items-center gap-2">
                         {p.due > 0 && <button type="button" onClick={() => void openDetail(p)} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer"><IndianRupee className="h-3.5 w-3.5" /> Pay supplier</button>}
                         <button type="button" onClick={() => void openDetail(p)} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#A88426] bg-white px-3 text-[11px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:text-white cursor-pointer"><EyeIcon className="h-3.5 w-3.5" /> Payments</button>
-                        <button type="button" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send to supplier on WhatsApp" onClick={() => sharePurchaseWhatsApp(p, supplierById.get(p.supplierId), shopName, `${window.location.origin}/purchase/${p.id}`)}><WhatsAppIcon className="w-4 h-4" /></button>
                         <button type="button" className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete purchase' : 'Only the admin can delete'} onClick={() => void deletePurchase(p)}><Trash2 className="w-4 h-4" /></button>
                       </div>
                     </div>
@@ -694,7 +688,6 @@ export default function Purchases() {
                             <RowActions main={<>
                             </>} more={<>
                               <button type="button" className={`${actionBtn} bg-[#A88426]/10 hover:bg-[#A88426]/20 text-[#8A6A1E]`} title="View bills" onClick={() => { setSupplierFilter(s.id); setTab('purchases'); setBillView('bills'); setSupplierEdit(null) }}><FileText className="w-4 h-4" /></button>
-                              <button className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!s.phone} title={s.phone ? 'Chat on WhatsApp' : 'No phone number'} onClick={() => window.open(toWhatsAppUrl(s.phone, `Hello ${s.name},`), '_blank', 'noopener,noreferrer')}><WhatsAppIcon className="w-4 h-4" /></button>
                               <button className={`${actionBtn} bg-[#2563EB]/10 hover:bg-[#2563EB]/20 text-[#2563EB]`} title="Edit supplier" onClick={() => { setModalError(''); setSupplierEdit({ id: s.id, form: { code: s.code, name: s.name, phone: s.phone, gstin: s.gstin, address: s.address, notes: s.notes } }) }}><Edit2 className="w-4 h-4" /></button>
                               <button className={`${actionBtn} ${s.isActive ? 'bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 text-[#D97706]' : 'bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]'}`} title={s.isActive ? 'Deactivate supplier' : 'Activate supplier'} onClick={() => void toggleSupplier(s)}>{s.isActive ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}</button>
                               <button className={`${actionBtn} bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed`} disabled={!isAdmin} title={isAdmin ? 'Delete supplier' : 'Only the admin can delete'} onClick={() => void deleteSupplier(s)}><Trash2 className="w-4 h-4" /></button>
@@ -845,9 +838,6 @@ export default function Purchases() {
         <div className="flex items-start justify-between">
           <div><p className="text-xs font-black text-[var(--accent-dark)]">{detail.purchaseNumber} • {fmtDate(detail.purchaseDate)}</p><h3 className="text-2xl font-black">{supplierById.get(detail.supplierId)?.name || 'Supplier'}</h3>{detail.supplierInvoiceNo && <p className="text-xs text-[#000000]">Supplier bill {detail.supplierInvoiceNo}</p>}</div>
           <button onClick={() => setDetail(null)}><X /></button>
-        </div>
-        <div className="mt-4">
-          <button type="button" onClick={() => sharePurchaseWhatsApp(detail, supplierById.get(detail.supplierId), shopName, `${window.location.origin}/purchase/${detail.id}`)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] hover:bg-[#059669] py-3 text-[11px] font-black uppercase tracking-wider text-white cursor-pointer"><WhatsAppIcon className="w-4 h-4" /> WhatsApp</button>
         </div>
         {modalError && <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</div>}
         <div className="mt-4 overflow-x-auto rounded-xl border border-black/10">
