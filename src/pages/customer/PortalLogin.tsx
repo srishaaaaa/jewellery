@@ -189,8 +189,8 @@ export default function PortalLogin() {
 
         {step === 'start' && (
           <>
-            <div role="tablist" aria-label="How to log in" className="mb-5 grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
-              {([['password', 'Password', Lock], ['mobile', 'Mobile OTP', Phone], ['link', 'Magic Link', Mail]] as const).map(([value, label, Icon]) => (
+            <div role="tablist" aria-label="How to log in" className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+              {([['password', 'Password', Lock], ['mobile', 'Mobile OTP', Phone]] as const).map(([value, label, Icon]) => (
                 <button key={value} type="button" role="tab" aria-selected={method === value} onClick={() => { setMethod(value); setError(''); setNotice('') }}
                   className={`flex items-center justify-center gap-1 rounded-lg px-1 py-2 text-[10px] font-black uppercase tracking-wide cursor-pointer ${method === value ? 'bg-[#A88426] text-white shadow-sm' : 'text-white/60 hover:text-white'}`}>
                   <Icon className="h-3.5 w-3.5 shrink-0" /> {label}

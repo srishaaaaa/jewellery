@@ -15,6 +15,8 @@ import { deskRows, printDeskReceipt, storeDeskDoc, type DeskReceipt } from '../l
 import { useNavigate } from 'react-router-dom'
 import { EyeIcon, WhatsAppIcon } from '../components/ActionIcons'
 import { RowActions } from '../components/RowActions'
+import { QuotationEditor } from '../components/quotations/QuotationEditor'
+import { QuotationCreatedModal, QuotationDetailsModal } from '../components/quotations/QuotationModals'
 import { PaymentModePicker } from '../components/PaymentModePicker'
 import { DetailDrawer, DrawerTable } from '../components/DetailDrawer'
 import { splitError, splitSummary, stripSplitNote, type PaymentMode, type SplitAmounts } from '../lib/paymentModes'
@@ -70,12 +72,8 @@ const iconBtn = 'w-8 h-8 rounded-md flex items-center justify-center transition-
  * Sales Desk. The page shows Quotations; the Billing Panel opens the same desk with
  * Returns & Exchanges and Old Gold (sections + initialTab, embedded without the page heading).
  */
-export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuotation, sections = ['quotations'], initialTab, embedded = false }: {
+export default function SalesDesk({ onBillQuotation, sections = ['quotations'], initialTab, embedded = false }: {
   onBillQuotation?: (quotation: Quotation) => void
-  /** Opens the quotation in the billing panel, where every billing tool can change it. */
-  onEditQuotation?: (quotation: Quotation) => void
-  /** Opens the billing panel to build a new quotation. */
-  onNewQuotation?: () => void
   sections?: DeskTab[]
   initialTab?: DeskTab
   embedded?: boolean
@@ -121,6 +119,13 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
   const [previewDoc, setPreviewDoc] = useState<DeskReceipt | null>(null)
   const [printDoc, setPrintDoc] = useState<DeskReceipt | null>(null)
   const viewDoc = (d: DeskReceipt) => setPreviewDoc(d)
+  // Quotations (as in Akshaya): editor window, details popup (eye) and the popup shown after creating one.
+  const [qEditor, setQEditor] = useState<{ initial: Quotation | null } | null>(null)
+  const [qDetails, setQDetails] = useState<Quotation | null>(null)
+  const [qCreated, setQCreated] = useState<Quotation | null>(null)
+  const [qCreatedBy, setQCreatedBy] = useState<'all' | 'admin' | 'staff'>('all')
+  const [qGst, setQGst] = useState<'all' | 'gst' | 'non'>('all')
+  const isStaffQuote = (x: Quotation) => /staff/i.test(x.createdBy || '')
   const [period, setPeriod] = useState<PeriodPreset>('all')
   const [periodFrom, setPeriodFrom] = useState('')
   const [periodTo, setPeriodTo] = useState('')
@@ -591,8 +596,8 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
           <button onClick={() => void load()} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" title="Refresh">
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
-          {onNewQuotation && (
-            <button onClick={onNewQuotation} className="inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 cursor-pointer">
+          {(
+            <button onClick={() => { setModalError(''); setQEditor({ initial: null }) }} className="inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border-2 border-[#A88426] bg-[#A88426] px-4 text-[11px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#8A6A1E] hover:border-[#8A6A1E] active:scale-95 cursor-pointer">
               <Plus size={14} /> New Quotation
             </button>
           )}
@@ -684,7 +689,7 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
       const setLive = (patch: Partial<typeof draft>) => { const next = { ...draft, ...patch }; setDraft(next); setQuery(next) }
       const lab = 'mb-1.5 block text-[9px] font-black uppercase tracking-wider text-black/70'
       return (
-        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-black/10 bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-black/10 bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:grid-cols-6">
           <label className="col-span-2 block sm:col-span-1">
             <span className={lab}>Search QT No</span>
             <span className="relative block">
@@ -701,6 +706,16 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
               <option value="expired">Expired ({count('expired')})</option>
               <option value="converted">Billed ({count('converted')})</option>
               <option value="cancelled">Cancelled ({count('cancelled')})</option>
+            </select>
+          </label>
+          <label className="block"><span className={lab}>Created By</span>
+            <select className={`${filterInput} h-10 cursor-pointer font-bold`} value={qCreatedBy} onChange={(e) => setQCreatedBy(e.target.value as typeof qCreatedBy)}>
+              <option value="all">All</option><option value="admin">Admin</option><option value="staff">Staff</option>
+            </select>
+          </label>
+          <label className="block"><span className={lab}>GST</span>
+            <select className={`${filterInput} h-10 cursor-pointer font-bold`} value={qGst} onChange={(e) => setQGst(e.target.value as typeof qGst)}>
+              <option value="all">All</option><option value="gst">GST</option><option value="non">Non-GST</option>
             </select>
           </label>
         </div>
@@ -749,7 +764,9 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
             const todayIso = new Date().toISOString().slice(0, 10)
             const qStatus = (x: Quotation) => x.status === 'open' && x.validUntil && x.validUntil < todayIso ? 'expired' : x.status
             const list = quotations.filter((x) => matches(x.quotationNumber, x.customerName, x.phone)
-              && pass(x.createdAt, [x.quotationNumber], x.customerName, x.phone, qStatus(x)))
+              && pass(x.createdAt, [x.quotationNumber], x.customerName, x.phone, qStatus(x))
+              && (qCreatedBy === 'all' || (qCreatedBy === 'staff') === isStaffQuote(x))
+              && (qGst === 'all' || (qGst === 'gst') === (x.gst > 0)))
             const STATUS: Record<string, [string, string]> = {
               open: ['Open', 'border-[#D4AF37]/60 bg-[#FBF3DE] text-[#8A6A1E]'], expired: ['Expired', 'border-amber-300 bg-amber-50 text-amber-700'],
               converted: ['Billed', 'border-emerald-200 bg-emerald-50 text-emerald-700'], cancelled: ['Cancelled', 'border-black/10 bg-black/5 text-black/55'],
@@ -779,14 +796,14 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                         <td className={cell}><span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${STATUS[st]?.[1] || STATUS.cancelled[1]}`}>{STATUS[st]?.[0] || st}</span></td>
                         <td className={`${cell} pr-4`}><RowActions align="center"
                           main={<>
-                          {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
+                          <button className={`${iconBtn} bg-black/5 text-[#000000] hover:bg-black/10`} title="Quotation details" onClick={() => setQDetails(x)}><EyeIcon className="w-4 h-4" /></button>
                           {x.status === 'open' && onBillQuotation
                             ? <button className="ml-1 inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-lg bg-[#A88426] px-2.5 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer" title={st === 'expired' ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={13} /> Bill</button>
                             : <span className="ml-1 inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-black/5 px-2.5 text-[10px] font-black uppercase tracking-wider text-black/55">{x.status === 'converted' ? 'Billed' : x.status === 'cancelled' ? 'Cancelled' : 'Open'}</span>}
                           </>}
                           more={<>
                             <button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View quotation preview" onClick={() => viewDoc(quotationDoc(x))}><FileText size={15} /></button>
-                          <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-40`} disabled={x.status !== 'open' || !onEditQuotation} title={x.status === 'open' ? 'Edit quotation' : 'Billed or cancelled quotations cannot be edited'} onClick={() => onEditQuotation?.(x)}><Edit2 className="w-4 h-4" /></button>
+                          <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-40`} disabled={x.status !== 'open'} title={x.status === 'open' ? 'Edit quotation' : 'Billed or cancelled quotations cannot be edited'} onClick={() => { setModalError(''); setQEditor({ initial: x }) }}><Edit2 className="w-4 h-4" /></button>
                             {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}
                             {x.status === 'open' && <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Mark as billed" onClick={() => void setQuotationStatus(x, 'converted')}><CheckCircle2 size={15} /></button>}
                             {x.status === 'open' && <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Cancel quotation" onClick={() => void setQuotationStatus(x, 'cancelled')}><XCircle size={15} /></button>}
@@ -1163,6 +1180,11 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
       )
     })()}
 
+    {qEditor && <QuotationEditor initial={qEditor.initial} onClose={() => setQEditor(null)}
+      onSaved={(q, isNew) => { setQEditor(null); void load(); if (isNew) setQCreated(q); else setNotice(`${q.quotationNumber} updated.`) }} />}
+    {qDetails && <QuotationDetailsModal quotation={qDetails} onClose={() => setQDetails(null)} />}
+    {qCreated && <QuotationCreatedModal quotation={qCreated} onClose={() => setQCreated(null)}
+      onView={() => viewDoc(quotationDoc(qCreated))} onPrint={() => setPrintDoc(quotationDoc(qCreated))} onWhatsApp={() => quotationWhatsApp(qCreated)} />}
     {printDoc && (
       <PrintSettingsModal onClose={() => setPrintDoc(null)} onPrint={(prefs) => { if (prefs.paper === 'thermal') printDeskReceipt(printDoc, thermalWidth(prefs)); else { storeDeskDoc(printDoc); navigate(`/document?print=${prefs.size}`) } }} />
     )}
