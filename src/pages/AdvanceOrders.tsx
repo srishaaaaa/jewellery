@@ -401,11 +401,11 @@ export default function AdvanceOrders({ onOrderCompleted }: AdvanceOrdersProps =
               <button type="button" onClick={() => setSelected(order)} title="View details" className={`${actionBtn} bg-black/5 hover:bg-black/10 text-[#000000]`}>
                 <Eye className="w-4 h-4" />
               </button>
+              </>}
+              more={<>
               <button type="button" onClick={() => setPreviewOrder(order)} title={order.status === 'completed' ? 'Open advance order bill' : 'Open advance receipt'} className={`${actionBtn} bg-[var(--accent-a10)] hover:bg-[var(--accent-a20)] text-[var(--accent)]`}>
                 <DocIcon className="w-4 h-4" />
               </button>
-              </>}
-              more={<>
               <button type="button" onClick={() => shareReceipt(order)} title="Send on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
                 <WhatsAppIcon className="w-4 h-4" />
               </button>

@@ -3545,10 +3545,10 @@ export default function Dashboard() {
                                 className={`${actionBtn} ${historyExpandedId === o.id ? 'bg-[var(--accent)] text-white' : 'bg-black/5 hover:bg-black/10 text-[#000000]'}`}>
                                 <EyeIcon className="w-4 h-4" />
                               </button>
+                              </>} more={<>
                               <button onClick={() => void openOrderInvoice(o, 'view')} title="View invoice" aria-label="View invoice" className={`${actionBtn} bg-black/10 hover:bg-black/15 text-[#000000]`}>
                                 <DocIcon className="w-4 h-4" />
                               </button>
-                              </>} more={<>
                               <button onClick={() => handleShareViaWhatsApp(o)} title="Send on WhatsApp" aria-label="Send on WhatsApp" className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`}>
                                 <WhatsAppIcon className="w-4 h-4" />
                               </button>

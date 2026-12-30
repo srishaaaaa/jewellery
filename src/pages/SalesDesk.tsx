@@ -780,12 +780,12 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                         <td className={`${cell} pr-4`}><RowActions align="center"
                           main={<>
                           {eyeBtn(quotationDoc(x), () => quotationWhatsApp(x))}
-                            <button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View quotation preview" onClick={() => viewDoc(quotationDoc(x))}><FileText size={15} /></button>
                           {x.status === 'open' && onBillQuotation
                             ? <button className="ml-1 inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-lg bg-[#A88426] px-2.5 text-[10px] font-black uppercase tracking-wider text-white hover:bg-[#8A6A1E] cursor-pointer" title={st === 'expired' ? 'Bill now (expired: priced at today\'s rate)' : 'Bill now at the quoted prices'} onClick={() => onBillQuotation(x)}><Receipt size={13} /> Bill</button>
                             : <span className="ml-1 inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-black/5 px-2.5 text-[10px] font-black uppercase tracking-wider text-black/55">{x.status === 'converted' ? 'Billed' : x.status === 'cancelled' ? 'Cancelled' : 'Open'}</span>}
                           </>}
                           more={<>
+                            <button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View quotation preview" onClick={() => viewDoc(quotationDoc(x))}><FileText size={15} /></button>
                           <button className={`${iconBtn} bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-40`} disabled={x.status !== 'open' || !onEditQuotation} title={x.status === 'open' ? 'Edit quotation' : 'Billed or cancelled quotations cannot be edited'} onClick={() => onEditQuotation?.(x)}><Edit2 className="w-4 h-4" /></button>
                             {waBtn(quotationDoc(x), () => quotationWhatsApp(x))}
                             {x.status === 'open' && <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Mark as billed" onClick={() => void setQuotationStatus(x, 'converted')}><CheckCircle2 size={15} /></button>}
@@ -812,8 +812,8 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                     <td className="p-4 font-black font-mono">{formatCurrency(x.refundAmount)}</td>
                     <td className="p-4">{statusChip(x.status === 'approved' ? 'Approved' : x.status === 'rejected' ? 'Rejected' : 'Pending approval', x.status === 'approved' ? 'green' : x.status === 'rejected' ? 'gray' : 'amber')}{x.approvedBy && <p className="mt-1 text-[10px] text-[#000000]">by {x.approvedBy}</p>}</td>
                     <td className="p-4"><RowActions align="start"
-                      main={<>{eyeBtn(returnDoc(x))}<button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(returnDoc(x))}><FileText size={15} /></button></>}
-                      more={<>{waBtn(returnDoc(x))}
+                      main={<>{eyeBtn(returnDoc(x))}</>}
+                      more={<><button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(returnDoc(x))}><FileText size={15} /></button>{waBtn(returnDoc(x))}
                         {isAdmin && x.status === 'pending' && <button className={`${iconBtn} bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20`} title="Approve" onClick={() => void decideReturn(x, true)}><CheckCircle2 size={15} /></button>}
                         {editBtn('sales_returns', x.id, x.returnNumber, x.customerName, x.phone, x.reason)}
                         {isAdmin && x.status === 'pending' && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Reject" onClick={() => void decideReturn(x, false)}><XCircle size={15} /></button>}
@@ -840,8 +840,8 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                     <td className="p-4 text-xs">Melting {x.meltingDeductionPercent}%<br />Other {formatCurrency(x.otherDeduction)}</td>
                     <td className="p-4 font-black font-mono">{formatCurrency(x.netValue)}</td>
                     <td className="p-4"><RowActions align="start"
-                      main={<>{eyeBtn(oldGoldDoc(x))}<button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(oldGoldDoc(x))}><FileText size={15} /></button></>}
-                      more={<>{waBtn(oldGoldDoc(x))}{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}
+                      main={<>{eyeBtn(oldGoldDoc(x))}</>}
+                      more={<><button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(oldGoldDoc(x))}><FileText size={15} /></button>{waBtn(oldGoldDoc(x))}{editBtn('old_gold_exchanges', x.id, x.exchangeNumber, x.customerName, x.phone, x.description)}
                         {isAdmin && (x.source === 'billing'
                         ? <span className="text-[10px] font-semibold text-[#000000]" title="Part-payment on a bill: delete the bill to remove it">On bill</span>
                         : deleteBtn(() => void deleteRecord('old_gold_exchanges', x.id, x.exchangeNumber, 'old gold purchase', x.settlement === 'credit' ? 'Its store credit is removed too (not allowed once the credit is used on a bill).' : '')))}</>} /></td>
@@ -863,8 +863,8 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                     <td className="p-4 text-xs"><p>Used {formatCurrency(x.amountUsed)}</p><p className="font-black text-emerald-700">Balance {formatCurrency(x.balance)}</p></td>
                     <td className="p-4">{statusChip(x.status === 'active' ? 'Available' : x.status === 'used' ? 'Fully used' : 'Cancelled', x.status === 'active' ? 'green' : 'gray')}</td>
                     <td className="p-4"><RowActions align="start"
-                      main={<>{eyeBtn(advanceDoc(x), () => whatsappAdvance(x))}<button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(advanceDoc(x))}><FileText size={15} /></button></>}
-                      more={<>{waBtn(advanceDoc(x), () => whatsappAdvance(x))}{editBtn('customer_advances', x.id, x.receiptNumber, x.customerName, x.phone, x.purpose)}
+                      main={<>{eyeBtn(advanceDoc(x), () => whatsappAdvance(x))}</>}
+                      more={<><button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(advanceDoc(x))}><FileText size={15} /></button>{waBtn(advanceDoc(x), () => whatsappAdvance(x))}{editBtn('customer_advances', x.id, x.receiptNumber, x.customerName, x.phone, x.purpose)}
                         {isAdmin && x.status === 'active' && x.amountUsed === 0 && <button className={`${iconBtn} bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20`} title="Cancel / refund advance" onClick={() => void cancelAdvance(x)}><XCircle size={15} /></button>}
                         {isAdmin && x.amountUsed === 0 && x.source !== 'old_gold' && deleteBtn(() => void deleteRecord('customer_advances', x.id, x.receiptNumber, 'advance', x.status === 'active' ? 'Only delete an advance entered by mistake. To give money back, use Cancel / refund instead.' : ''))}</>} /></td>
                   </tr>
@@ -890,8 +890,8 @@ export default function SalesDesk({ onBillQuotation, onEditQuotation, onNewQuota
                       </select>
                     </td>
                     <td className="p-4"><RowActions align="start"
-                      main={<>{eyeBtn(repairDoc(x), () => whatsappRepair(x))}<button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(repairDoc(x))}><FileText size={15} /></button></>}
-                      more={<>{waBtn(repairDoc(x), () => whatsappRepair(x))}
+                      main={<>{eyeBtn(repairDoc(x), () => whatsappRepair(x))}</>}
+                      more={<><button className={`${iconBtn} bg-[#FBF3DE] text-[#8A6A1E] hover:bg-[#F3E5AB]`} title="View document" onClick={() => viewDoc(repairDoc(x))}><FileText size={15} /></button>{waBtn(repairDoc(x), () => whatsappRepair(x))}
                         <button className={`${iconBtn} bg-[#F59E0B]/10 text-[#D97706] hover:bg-[#F59E0B]/20`} title="Update charges" onClick={() => { setRepairEdit(x); setRepairEditForm({ charge: String(x.repairCharge), advance: String(x.advancePaid), expectedDate: x.expectedDate || '', assignedTo: x.assignedTo }); setModalError('') }}><Wallet size={15} /></button>
                         {editBtn('repairs', x.id, x.repairNumber, x.customerName, x.phone, x.notes)}
                         {deleteBtn(() => void deleteRecord('repairs', x.id, x.repairNumber, 'repair'))}</>} /></td>

@@ -50,10 +50,10 @@ function ActionButtons({ order, onView, onPrint, onShare, onDelete, onPayLink }:
 }) {
   return (
     <RowActions className="!justify-center" main={<>
+    </>} more={<>
       <button type="button" onClick={() => onView(order)} className={`${actionBtn} bg-[var(--accent-a10)] hover:bg-[var(--accent-a20)] text-[var(--accent)]`} title="View invoice">
         <DocIcon className="w-4 h-4" />
       </button>
-    </>} more={<>
       <button type="button" onClick={() => onShare(order)} className={`${actionBtn} bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981]`} title="Send on WhatsApp">
         <WhatsAppIcon className="w-4 h-4" />
       </button>
